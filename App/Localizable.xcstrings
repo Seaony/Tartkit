@@ -1345,6 +1345,38 @@
         }
       }
     },
+    "删除后无法再用此快照恢复。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除后无法再用此快照恢复。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once deleted, this snapshot can no longer be restored."
+          }
+        }
+      }
+    },
+    "删除快照": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除快照"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Snapshot"
+          }
+        }
+      }
+    },
     "删除所选虚拟机…": {
       "localizations": {
         "zh-Hans": {
@@ -1857,6 +1889,22 @@
         }
       }
     },
+    "备注（可选）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注（可选）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note (optional)"
+          }
+        }
+      }
+    },
     "复制 IP": {
       "localizations": {
         "zh-Hans": {
@@ -1884,7 +1932,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy command"
+            "value": "Copy Command"
           }
         }
       }
@@ -2689,6 +2737,38 @@
         }
       }
     },
+    "快照已创建，备注和原 MAC 未保存。可重新编辑备注。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快照已创建，备注和原 MAC 未保存。可重新编辑备注。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The snapshot was created, but the note and original MAC address could not be saved. Edit the note to retry."
+          }
+        }
+      }
+    },
+    "快照已删除，但未能清除本地备注。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快照已删除，但未能清除本地备注。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The snapshot was deleted, but its local note could not be removed."
+          }
+        }
+      }
+    },
     "恢复": {
       "localizations": {
         "zh-Hans": {
@@ -2701,6 +2781,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resume"
+          }
+        }
+      }
+    },
+    "恢复…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore…"
+          }
+        }
+      }
+    },
+    "恢复会覆盖当前虚拟机的磁盘和配置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复会覆盖当前虚拟机的磁盘和配置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring replaces the virtual machine’s current disk and configuration."
+          }
+        }
+      }
+    },
+    "恢复命令报错，目标磁盘已更换。请核对磁盘并重试恢复 MAC。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复命令报错，目标磁盘已更换。请核对磁盘并重试恢复 MAC。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The restore command failed after replacing the destination disk. Check the disk, then retry restoring the MAC address."
+          }
+        }
+      }
+    },
+    "恢复快照": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复快照"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Snapshot"
           }
         }
       }
@@ -2797,6 +2941,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "After resizing, extend the partition inside the VM."
+          }
+        }
+      }
+    },
+    "找不到这台虚拟机的快照。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到这台虚拟机的快照。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This snapshot could not be found for this virtual machine."
           }
         }
       }
@@ -3101,6 +3261,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "New…"
+          }
+        }
+      }
+    },
+    "新建快照": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建快照"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create Snapshot"
+          }
+        }
+      }
+    },
+    "新建快照…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建快照…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create Snapshot…"
           }
         }
       }
@@ -3517,6 +3709,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Starting"
+          }
+        }
+      }
+    },
+    "此快照没有原 MAC 记录，将保留虚拟机当前的 MAC。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此快照没有原 MAC 记录，将保留虚拟机当前的 MAC。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This snapshot has no recorded MAC address. The virtual machine will keep its current address."
           }
         }
       }
@@ -3985,6 +4193,38 @@
         }
       }
     },
+    "磁盘已恢复，原 MAC 尚未恢复。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘已恢复，原 MAC 尚未恢复。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disk was restored, but the original MAC address has not been restored yet."
+          }
+        }
+      }
+    },
+    "磁盘已恢复，原 MAC 尚未恢复。请重试恢复 MAC。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘已恢复，原 MAC 尚未恢复。请重试恢复 MAC。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disk was restored. Retry restoring the original MAC address."
+          }
+        }
+      }
+    },
     "磁盘格式": {
       "localizations": {
         "zh-Hans": {
@@ -4333,6 +4573,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit launch profile…"
+          }
+        }
+      }
+    },
+    "编辑备注": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑备注"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Note"
+          }
+        }
+      }
+    },
+    "编辑备注…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑备注…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Note…"
           }
         }
       }
@@ -4877,6 +5149,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop the VM before editing its configuration."
+          }
+        }
+      }
+    },
+    "请先关闭虚拟机，再创建或恢复快照。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先关闭虚拟机，再创建或恢复快照。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shut down the virtual machine to create or restore a snapshot."
+          }
+        }
+      }
+    },
+    "请先关闭虚拟机，再操作快照。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先关闭虚拟机，再操作快照。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shut down the virtual machine before changing snapshots."
           }
         }
       }
@@ -5581,6 +5885,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Generate a new serial number"
+          }
+        }
+      }
+    },
+    "重试恢复 MAC": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试恢复 MAC"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry Restoring MAC"
           }
         }
       }

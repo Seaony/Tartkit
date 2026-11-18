@@ -183,8 +183,9 @@ final class AppModel {
             try Task.checkCancellation()
             guard isCurrentHome(generation) else { return }
             images = all.filter { $0.source == "oci" }
-            let local = all.filter { $0.source == "local" && !$0.name.contains(".snap-") }
-            snapshots = all.filter { $0.source == "local" && $0.name.contains(".snap-") }
+            let grouped = SnapshotName.inventory(all.filter { $0.source == "local" }, preferences: store?.vms ?? [:])
+            let local = grouped.machines
+            snapshots = grouped.snapshots
             machines = local
             let names = Set(local.map(\.name))
             details = details.filter { names.contains($0.key) }
@@ -209,6 +210,7 @@ final class AppModel {
                 }
             }
             try store?.reconcile(names: names, macAddresses: details.mapValues(\.macAddress), previousNames: previousNames)
+            if let store { try SnapshotName.registerDiscovered(grouped.snapshots,in:store) }
             previousNames = names
         } catch is CancellationError {} catch {
             guard isCurrentHome(generation) else { return }

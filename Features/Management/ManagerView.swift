@@ -78,7 +78,7 @@ struct ManagerView: View {
                             List(model.profile(for: vm.name).dirs) { dir in Text(verbatim: dir.path) }
                         case "profiles":
                             ProfilesView(model:model,vm:vm)
-                        default: Text("没有快照").foregroundStyle(.secondary)
+                        default: SnapshotsView(model:model,vm:vm)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     CommandBar(context: model.commandContext, arguments: model.profile(for: vm.name).runArguments(vm: vm.name, resuming: vm.state == .suspended))
