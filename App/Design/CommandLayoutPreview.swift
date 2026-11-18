@@ -24,6 +24,10 @@ import TartCore
         try inspect(steps.preview, replay: steps.copy, expected: [first, second], expectScroll: false)
         try inspect(command, replay: external.copyCommand(options), expected: [words.map(CommandPreview.quote)], expectScroll: true)
 
+        let multiline = ["exec", "vm", "/bin/sh", "-lc", "uname -a\nid"]
+        try inspect(local.preview(multiline), replay: local.copyCommand(multiline),
+                    expected: [["tart"] + multiline.map(CommandPreview.quote)], expectScroll: false)
+
         let directory = URL(filePath: "/tmp/tartkit-ui-preview/command-wrap")
         for dark in [false, true] {
             let view = VStack(alignment: .leading, spacing: Space.lg) {
@@ -76,7 +80,7 @@ import TartCore
             throw failure("选中全文时复制内容与实际命令不同")
         }
         board.clearContents()
-        let part = source.range(of: expectScroll ? "--disk" : "--from-ipsw")
+        let part = source.range(of: command.contains("uname") ? "uname -a\nid" : expectScroll ? "--disk" : "--from-ipsw")
         scroll.editor.setSelectedRange(part)
         guard scroll.editor.writeSelection(to: board, type: .string), board.string(forType: .string) == source.substring(with: part)
         else { throw failure("选中参数的 ASCII 内容发生改变") }

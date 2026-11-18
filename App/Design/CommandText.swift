@@ -50,18 +50,19 @@ final class CommandScrollView: NSScrollView, @MainActor NSLayoutManagerDelegate 
         documentView = editor
         drawsBackground = false
         borderType = .noBorder
-        hasHorizontalScroller = true
+        hasHorizontalScroller = false
         hasVerticalScroller = false
         scrollerStyle = .legacy
-        horizontalScroller?.controlSize = .small
-        autohidesScrollers = true
+        autohidesScrollers = false
     }
 
     required init?(coder: NSCoder) { nil }
 
     func set(command: String, replay: String) {
         editor.replay = replay
-        guard storage.string != command else { return }
+        guard editor.source != command else { return }
+        editor.source = command
+        let visual = NSMutableString(string: command)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
         let source = command as NSString
         words.widths = [:]
@@ -72,23 +73,27 @@ final class CommandScrollView: NSScrollView, @MainActor NSLayoutManagerDelegate 
         for i in 0...source.length {
             let end = i == source.length
             let c = end ? 0 : source.character(at: i)
-            if end || (!escaped && quote == 0 && (c == 32 || c == 9 || c == 10)) {
+            if end || (!escaped && quote == 0 && (c == 32 || c == 9 || c == 10 || c == 13)) {
                 if let first = start {
-                    let token = source.substring(with: NSRange(location: first, length: i - first))
+                    let token = visual.substring(with: NSRange(location: first, length: i - first))
                     words.widths[first] = ceil((token as NSString).size(withAttributes: attributes).width) + 2
                     start = nil
                 }
                 continue
             }
             if start == nil { start = i }
+            // 客机命令可能含多行；用同长度的可见标记显示参数内的换行和制表符。
+            if c == 10 || c == 13 || c == 9 {
+                visual.replaceCharacters(in: NSRange(location: i, length: 1), with: c == 9 ? "⇥" : "↵")
+            }
             if escaped { escaped = false }
             else if c == 92 && quote != 39 { escaped = true }
             else if quote != 0 && c == quote { quote = 0 }
             else if quote == 0 && (c == 39 || c == 34) { quote = c }
         }
         minimumLine = words.widths.values.max() ?? 1
-        naturalWidth = command.components(separatedBy: "\n").map { ceil(($0 as NSString).size(withAttributes: attributes).width) + 2 }.max() ?? 1
-        storage.setAttributedString(NSAttributedString(string: command, attributes: attributes))
+        naturalWidth = (visual as String).components(separatedBy: "\n").map { ceil(($0 as NSString).size(withAttributes: attributes).width) + 2 }.max() ?? 1
+        storage.setAttributedString(NSAttributedString(string: visual as String, attributes: attributes))
         needsLayout = true
         invalidateIntrinsicContentSize()
     }
@@ -112,6 +117,12 @@ final class CommandScrollView: NSScrollView, @MainActor NSLayoutManagerDelegate 
         let fit = size(for: contentView.bounds.width)
         let documentSize = NSSize(width: max(fit.width, minimumLine), height: ceil(manager.usedRect(for: words).height))
         if editor.frame.size != documentSize { editor.setFrameSize(documentSize) }
+        let overflow = minimumLine > fit.width
+        if hasHorizontalScroller != overflow {
+            hasHorizontalScroller = overflow
+            horizontalScroller?.controlSize = .small
+            tile()
+        }
     }
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldBreakLineByWordBeforeCharacterAt index: Int) -> Bool {
@@ -142,10 +153,11 @@ private final class CommandTextContainer: NSTextContainer {
 
 final class CommandSelection: NSTextView {
     var replay = ""
+    var source = ""
 
     override func writeSelection(to pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
         guard type == .string else { return super.writeSelection(to: pboard, type: type) }
-        let source = string as NSString
+        let source = self.source as NSString
         if selectedRange() == NSRange(location: 0, length: source.length) {
             return pboard.setString(replay, forType: .string)
         }
