@@ -24,6 +24,15 @@ struct StorageView: View {
         _usage = State(initialValue: usage)
     }
 
+    private static let gigabytes: ByteCountFormatter = {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .decimal
+        formatter.allowedUnits = .useGB
+        formatter.allowsNonnumericFormatting = false
+        formatter.zeroPadsFractionDigits = true
+        return formatter
+    }()
+
     private var value: Int { rule == .age ? days : budget }
     private var arguments: [String] { ["prune", "--entries", entries, rule.flag, String(value)] }
 
@@ -74,20 +83,20 @@ struct StorageView: View {
                         }.labelsHidden().fixedSize()
                         if rule == .age {
                             TextField("天数", value: $days, format: .number.grouping(.never)).frame(width: 68)
-                            Text("天")
+                            Text(days == 1 ? "天（单数）" : "天")
                         } else {
                             TextField("空间上限", value: $budget, format: .number.grouping(.never)).frame(width: 68)
-                            Text(verbatim: "GiB")
+                            Text(verbatim: "GB")
                         }
                         Spacer()
                     }
                     if entries == "caches" { OverviewCommandLine(context: model.commandContext, arguments: arguments) }
                     if let notice { Text(verbatim: notice).font(.callout).textSelection(.enabled) }
-                    Button {
+                    Button(role: entries == "caches" ? .destructive : nil) {
                         runPrune()
                     } label: {
                         Text(entries == "caches" ? LocalizedStringKey("清理缓存") : LocalizedStringKey("查看清理名单…"))
-                    }.buttonStyle(FlatButtonStyle())
+                    }.buttonStyle(FlatButtonStyle(prominent: entries == "caches"))
                     .disabled(busy || value < 0 || value > Int.max / (1024 * 1024 * 1024) || model.client == nil)
                 }
             }
@@ -120,7 +129,12 @@ struct StorageView: View {
     private func meter(_ title: LocalizedStringKey, bytes: Int64?) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(title).font(.subheadline).foregroundStyle(.secondary)
-            Text(verbatim: bytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "—")
+            Text(verbatim: bytes.map { bytes in
+                if bytes > 0 && bytes < 5_000_000 {
+                    return "< " + Self.gigabytes.string(fromByteCount: 10_000_000)
+                }
+                return Self.gigabytes.string(fromByteCount: bytes)
+            } ?? "—")
                 .font(.title3.weight(.medium)).monospacedDigit()
         }
     }
@@ -135,7 +149,7 @@ struct StorageView: View {
     }
 
     private func runPrune() {
-        guard let client = model.client, let store = model.store else { return }
+        guard let client = model.client else { return }
         let home = model.home
         let context = model.commandContext
         let rule = self.rule, value = self.value
@@ -223,6 +237,7 @@ struct StorageConfirmation: View {
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("清理虚拟机", role: .destructive, action: approve)
+                    .buttonStyle(FlatButtonStyle(prominent: true))
             }
         }.padding(Space.margin).frame(width: 470).background(TartkitTheme.background)
     }

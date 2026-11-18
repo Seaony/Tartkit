@@ -90,12 +90,13 @@ struct ManagerView: View {
             .background(TartkitTheme.background)
         }
         .frame(minWidth: 760,minHeight: 490)
+        .focusedSceneValue(\.targetVM, page == "vms" && batch.count == 1 ? active?.name : nil)
         .background(WindowPresence())
         .tartImportDrop(model:model)
         .toolbar {
             Button("导入…") { transfer("import") }
             Button("拉取…") { transfer("pull") }
-            Button("新建…") { transfer("create") }.keyboardShortcut("n")
+            Button("新建…") { transfer("create") }
         }
         .task {
             if !offline {
@@ -171,7 +172,7 @@ struct ManagerView: View {
                 Rectangle().fill(TartkitTheme.background.opacity(0.4)).frame(width: 1, height: 18)
                 Menu {
                     ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
-                        Button(profile.name) { Task { await model.start(vm,profile:profile) } }
+                        Button(profile.userFacingName) { Task { await model.start(vm,profile:profile) } }
                     }
                     Divider()
                     Button("临时调整后启动…") { model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:true); openWindow(id:"profile") }
@@ -219,43 +220,64 @@ struct ManagerView: View {
 
     var targets: [String] { batch.filter { $0.hasPrefix("vm/") }.map { String($0.dropFirst(3)) }.sorted() }
     var editSheet: some View {
-        VStack(alignment:.leading,spacing:Space.md) {
-            Text(action == "rename" ? "重命名虚拟机" : "删除虚拟机").font(.headline)
-            if action == "delete" { Text("输入下列名称确认删除，每行一个。"); Text(verbatim:targets.joined(separator:"\n")).textSelection(.enabled) }
-            TextField(action == "rename" ? "新名称" : "确认名称",text:$input,axis:.vertical).textFieldStyle(.roundedBorder)
-            if let name = targets.first {
-                CommandBar(context: model.commandContext, arguments: action == "rename" ? ["rename",name,input] : ["delete"] + targets)
-            }
-            HStack {
-                Spacer()
-                Button("取消") { action = nil }.keyboardShortcut(.cancelAction)
-                Button(action == "rename" ? "重命名" : "删除") {
-                    let names = targets, new = input, rename = action == "rename"
-                    action = nil
-                    model.perform {
-                        guard let client = model.client, let first = names.first, let store = model.store else { return }
-                        for name in names where try await client.get(name).running {
-                            throw NSError(domain:"Tartkit", code:2, userInfo:[NSLocalizedDescriptionKey:String(localized:"请先停止虚拟机") + " · " + name])
-                        }
-                        if rename {
-                            guard store.vms[new] == nil else { throw NSError(domain:"Tartkit",code:2,userInfo:[NSLocalizedDescriptionKey:String(localized:"该名称已有启动配置")]) }
-                            try await client.rename(first,to:new); try store.renameVM(first,to:new); model.selected = new
-                        } else {
-                            for name in names {
-                                try await client.delete([name])
-                                do { try store.removeVM(name) } catch { await model.refresh(); throw error }
-                                await model.refresh()
-                            }
-                            model.selected = nil
-                        }
+        VMNameConfirmation(renaming: action == "rename", targets: targets, input: $input,
+                           context: model.commandContext, cancel: { action = nil }) {
+            let names = targets, new = input, rename = action == "rename"
+            action = nil
+            model.perform {
+                guard let client = model.client, let first = names.first, let store = model.store else { return }
+                for name in names where try await client.get(name).running {
+                    throw NSError(domain:"Tartkit", code:2, userInfo:[NSLocalizedDescriptionKey:String(localized:"请先停止虚拟机") + " · " + name])
+                }
+                if rename {
+                    guard store.vms[new] == nil else { throw NSError(domain:"Tartkit",code:2,userInfo:[NSLocalizedDescriptionKey:String(localized:"该名称已有启动配置")]) }
+                    try await client.rename(first,to:new); try store.renameVM(first,to:new); model.selected = new
+                } else {
+                    for name in names {
+                        try await client.delete([name])
+                        do { try store.removeVM(name) } catch { await model.refresh(); throw error }
                         await model.refresh()
                     }
-                }.disabled(action == "rename" ? input.isEmpty || input == targets.first : input.components(separatedBy:"\n").sorted() != targets)
+                    model.selected = nil
+                }
+                await model.refresh()
             }
-        }.padding(Space.margin).frame(width:430)
+        }
     }
 
     func transfer(_ kind: String) { model.openTransfer(kind); openWindow(id:"transfer") }
+}
+
+struct VMNameConfirmation: View {
+    let renaming: Bool
+    let targets: [String]
+    @Binding var input: String
+    let context: TartCommandContext
+    let cancel: () -> Void
+    let approve: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            Text(renaming ? "重命名虚拟机" : "删除虚拟机").font(.headline)
+            if !renaming {
+                Text("输入下列名称确认删除，每行一个。")
+                Text(verbatim: targets.joined(separator: "\n")).textSelection(.enabled)
+            }
+            TextField(renaming ? "新名称" : "确认名称", text: $input, axis: .vertical).textFieldStyle(.roundedBorder)
+            if let name = targets.first {
+                CommandBar(context: context, arguments: renaming ? ["rename", name, input] : ["delete"] + targets)
+            }
+            HStack {
+                Spacer()
+                Button("取消", action: cancel).keyboardShortcut(.cancelAction)
+                Button(renaming ? "重命名" : "删除", role: renaming ? nil : .destructive, action: approve)
+                    .buttonStyle(FlatButtonStyle(prominent: true))
+                    .disabled(renaming ? input.isEmpty || input == targets.first : input.components(separatedBy: "\n").sorted() != targets)
+            }
+        }
+        .padding(Space.margin).frame(width: 430)
+        .background(TartkitTheme.background)
+    }
 }
 
 struct CommandBar: View {

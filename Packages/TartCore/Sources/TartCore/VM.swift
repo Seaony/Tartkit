@@ -79,7 +79,7 @@ public struct VMDetail: Decodable, Equatable, Sendable {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         let size = try fields.decode(String.self, forKey: .sizeGB)
         guard let used = Double(size), used.isFinite else {
-            throw DecodingError.dataCorruptedError(forKey: .sizeGB, in: fields, debugDescription: "无效的磁盘占用值 \(size)")
+            throw DecodingError.dataCorruptedError(forKey: .sizeGB, in: fields, debugDescription: String(localized:"无效的磁盘占用值 \(size)"))
         }
         try self.init(os: fields.decode(String.self, forKey: .os), cpu: fields.decode(Int.self, forKey: .cpu),
                       memoryMB: fields.decode(Int.self, forKey: .memoryMB),

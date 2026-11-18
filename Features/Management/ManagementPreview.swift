@@ -21,6 +21,10 @@ import TartCore
         model.machines = [vm]; model.selected = vm.name
         model.details[vm.name] = VMDetail(os:"darwin",cpu:4,memoryMB:8192,diskGB:50,sizeGB:29,diskFormat:"raw",display:"1440x900pt",macAddress:"86:44:0f:12:49:26",state:.stopped)
         for dark in [false,true] {
+            let names = ["tartkit-test-one", "tartkit-test-two"]
+            try DevelopmentPreview.saveNative(VMNameConfirmation(renaming: false, targets: names,
+                input: .constant(names.joined(separator: "\n")), context: model.commandContext, cancel: {}, approve: {}),
+                to: directory.appending(path: "delete-confirm-\(dark ? "dark" : "light").png"), dark: dark)
             try DevelopmentPreview.saveNative(ManagerView(model:model,offline:true).frame(width:900,height:570),
                 to: directory.appending(path:"manager-\(dark ? "dark" : "light").png"), dark:dark)
         }

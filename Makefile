@@ -10,6 +10,7 @@ build: gen
 	codesign --verify --strict "$(APP)"
 
 test:
+	python3 scripts/test-localization.py
 	swift test --package-path Packages/TartCore
 
 format:

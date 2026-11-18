@@ -9,20 +9,33 @@ struct TartkitApp: App {
 
     init() {
         #if DEBUG
-        if CommandLine.arguments.contains(where: { ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4", "--render-m5", "--render-m6", "--check-m1"].contains($0) }) {
+        let commands = ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4",
+                        "--render-m5", "--render-m6", "--check-window", "--check-final", "--check-m1"]
+        if let command = CommandLine.arguments.first(where: commands.contains) {
             Task { @MainActor in
                 do {
-                    if CommandLine.arguments.contains("--check-m1") { try await RunAcceptance.run() }
-                    else if CommandLine.arguments.contains("--render-m6") { try SnapshotsView.renderPreview(to:URL(filePath:"/tmp/tartkit-ui-preview/M6")) }
-                    else if CommandLine.arguments.contains("--render-m5") { try StoragePreviews.render(model:AppModel(profileFile:URL(filePath:"/tmp/tartkit-ui-preview/M5/profiles.json"))) }
-                    else if CommandLine.arguments.contains("--render-m4") { try DevelopmentPreview.renderM4() }
-                    else if CommandLine.arguments.contains("--render-m3") { try ProfilePreview.render() }
-                    else if CommandLine.arguments.contains("--render-m2") { try ManagementPreview.render() }
-                    else if CommandLine.arguments.contains("--render-m1") { try DevelopmentPreview.renderM1() }
-                    else { try await DevelopmentPreview.renderM0() }
+                    switch command {
+                    case "--check-window":
+                        let fixture = URL(filePath: "/tmp/tartkit-ui-preview/M7/fixture-profiles.json")
+                        try await WindowCheck.run(model: AppModel(profileFile: fixture))
+                    case "--check-final": try await FinalAcceptance.run()
+                    case "--check-m1": try await RunAcceptance.run()
+                    case "--render-m6":
+                        try SnapshotsView.renderPreview(to: URL(filePath: "/tmp/tartkit-ui-preview/M6"))
+                    case "--render-m5":
+                        let fixture = URL(filePath: "/tmp/tartkit-ui-preview/M5/profiles.json")
+                        try StoragePreviews.render(model: AppModel(profileFile: fixture))
+                    case "--render-m4": try DevelopmentPreview.renderM4()
+                    case "--render-m3": try ProfilePreview.render()
+                    case "--render-m2": try ManagementPreview.render()
+                    case "--render-m1": try DevelopmentPreview.renderM1()
+                    default: try await DevelopmentPreview.renderM0()
+                    }
                     exit(0)
+                } catch {
+                    FileHandle.standardError.write(Data(error.localizedDescription.utf8))
+                    exit(1)
                 }
-                catch { FileHandle.standardError.write(Data(error.localizedDescription.utf8)); exit(1) }
             }
         }
         #endif
@@ -40,7 +53,7 @@ struct TartkitApp: App {
             ManagerView(model: model)
         }
         .defaultLaunchBehavior(.suppressed)
-        .keyboardShortcut("o")
+        .commands { VMCommands(model:model) }
         Window("编辑启动配置", id:"profile") {
             ProfileEditor(model:model)
         }.defaultLaunchBehavior(.suppressed)

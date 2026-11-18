@@ -24,10 +24,12 @@ struct PanelView: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("listLayout") var list = false
     @State private var watcher = UUID()
     @State private var selection: String?
+    @State private var visibleNames: Set<String>?
     @State private var logText: String?
     var offline = false
     var layoutOverride: Bool?
@@ -36,6 +38,14 @@ struct PanelView: View {
     var allocatedCPU: Int { running.compactMap { model.details[$0.name]?.cpu }.reduce(0,+) }
     var allocatedMemory: Int { running.compactMap { model.details[$0.name]?.memoryMB }.reduce(0,+) }
 
+    private var selectedVM: VM? {
+        guard let selection, visibleNames?.contains(selection) != false else { return nil }
+        return model.machines.first { $0.name == selection }
+    }
+
+    private func gigabytes(_ megabytes: Int) -> String {
+        (Double(megabytes) / 1024).formatted(.number.locale(locale).precision(.fractionLength(0...10)))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -58,11 +68,22 @@ struct PanelView: View {
             .padding(.horizontal, Space.lg).frame(height: 44)
             Divider()
             ViewThatFits(in: .vertical) {
-                panelContents
-                ScrollView { panelContents }
+                panelContents.onAppear { visibleNames = nil }
+                ScrollViewReader { reader in
+                    ScrollView { panelContents }
+                        .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.5) { names in
+                            visibleNames = Set(names)
+                        }
+                        .onChange(of: selection) { _, name in
+                            if let name { reader.scrollTo(name) }
+                        }
+                        .onChange(of: isList) {
+                            if let selection { reader.scrollTo(selection) }
+                        }
+                }
             }
             if !running.isEmpty {
-                Text("已分配 \(allocatedCPU) / \(model.hostCPU) 核 · \(allocatedMemory / 1024) / \(model.hostMemory / 1024) GB 内存")
+                Text("已分配 \(allocatedCPU) / \(model.hostCPU) 核 · \(gigabytes(allocatedMemory)) / \(gigabytes(model.hostMemory)) GB 内存")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(allocatedMemory * 4 > model.hostMemory * 3 ? TartkitTheme.warning : TartkitTheme.secondaryText)
                     .padding(.horizontal, Space.lg).padding(.bottom, Space.sm).frame(maxWidth: .infinity, alignment: .leading)
@@ -89,12 +110,19 @@ struct PanelView: View {
         .focusable().focusEffectDisabled()
         .onMoveCommand { direction in
             let step = direction == .left ? -1 : direction == .right ? 1 : direction == .up ? (isList ? -1 : -2) : (isList ? 1 : 2)
-            if let index = model.machines.firstIndex(where: { $0.name == selection }) {
+            if let current = selectedVM, let index = model.machines.firstIndex(where: { $0.name == current.name }) {
                 selection = model.machines[min(max(0, index + step), model.machines.count - 1)].name
-            } else { selection = model.machines.first?.name }
+            } else {
+                selection = model.machines.first { visibleNames?.contains($0.name) != false }?.name
+            }
         }
+        .focusedSceneValue(\.targetVM, selectedVM?.name)
+        .onChange(of: model.machines.map(\.name)) { _, names in
+            if let selection, !names.contains(selection) { self.selection = nil }
+        }
+        .onChange(of:selection) { _, name in if let name { model.selected = name } }
         .onKeyPress(.return) {
-            guard let vm = model.machines.first(where: { $0.name == selection }) else { return .ignored }
+            guard let vm = selectedVM else { return .ignored }
             primary(vm)
             return .handled
         }
@@ -143,9 +171,9 @@ struct PanelView: View {
 
     @ViewBuilder var items: some View {
         if isList {
-            VStack(spacing: Space.xs) { rows }
+            VStack(spacing: Space.xs) { rows }.scrollTargetLayout()
         } else {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Space.sm) { rows }
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Space.sm) { rows }.scrollTargetLayout()
         }
     }
 
@@ -154,13 +182,13 @@ struct PanelView: View {
             let detail = model.details[vm.name]
             VMPanelItem(name: vm.name, os: detail?.os ?? "", state: vm.state, busy: model.busy.contains(vm.name),
                         failure: model.failures[vm.name], profile: model.profile(for: vm.name).name,
-                        ip: model.ips[vm.name], resources: detail.map { String(localized: "\($0.cpu) 核 \($0.memoryMB / 1024) GB") },
-                        grid: !isList, selected: selection == vm.name, primary: { primary(vm) },
-                        control: { Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } } })
+                        ip: model.ips[vm.name], resources: detail.map { String(localized: "\($0.cpu) 核 \(gigabytes($0.memoryMB)) GB") },
+                        grid: !isList, selected: selection == vm.name, primary: { selection = vm.name; primary(vm) },
+                        control: { selection = vm.name; Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } } })
                 .contextMenu {
                     Menu("用启动配置启动") {
                         ForEach(model.store?.vms[vm.name]?.profiles ?? [model.profile(for: vm.name)]) { p in
-                            Button(p.name) { Task { await model.start(vm, profile: p) } }
+                            Button(p.userFacingName) { Task { await model.start(vm, profile: p) } }
                         }
                     }.disabled(vm.running)
                     Button("停止") { Task { await model.stop(vm) } }.disabled(!vm.running)

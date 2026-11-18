@@ -79,7 +79,7 @@ struct TransferView: View {
                     Spacer()
                     Button("取消") { dismissWindow(id: "transfer") }
                         .buttonStyle(FlatButtonStyle()).keyboardShortcut(.cancelAction)
-                    Button(draft.kind.verb) {
+                    Button(draft.kind.verb, role: draft.kind == .clone && draft.overwrite ? .destructive : nil) {
                         attempted = true
                         guard issue == nil, let installation = model.installation else { return }
                         model.submitTransfer(draft, request: request, installation: installation)
@@ -193,7 +193,7 @@ struct TransferView: View {
             row("自动清理上限") {
                 HStack {
                     TextField("跟随设置", text: $draft.pruneLimit, prompt: Text(verbatim: String(inheritedPruneLimit))).frame(width: 100).accessibilityLabel("自动清理上限")
-                    Text(verbatim: "GiB")
+                    Text(verbatim: "GB")
                 }
             }
         }

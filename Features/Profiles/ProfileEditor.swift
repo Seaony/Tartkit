@@ -9,12 +9,12 @@ struct ProfilesView: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
                 HStack {
-                    Button { edit(profile) } label: { Text(profile.name).frame(maxWidth:.infinity, alignment:.leading) }.buttonStyle(.plain)
+                    Button { edit(profile) } label: { Text(profile.userFacingName).frame(maxWidth:.infinity, alignment:.leading) }.buttonStyle(.plain)
                     if model.profile(for:vm.name).id == profile.id { Text("默认").font(.caption).foregroundStyle(.secondary) }
                     Menu {
                         Button("编辑…") { edit(profile) }
                         Button("复制配置") {
-                            model.perform { _ = try model.store?.duplicate(profile.id, for:vm.name, name:profile.name + String(localized:" 副本")) }
+                            model.perform { _ = try model.store?.duplicate(profile.id, for:vm.name, name:profile.userFacingName + String(localized:" 副本")) }
                         }
                         Button("设为默认") { model.perform { try model.store?.setDefault(profile.id,for:vm.name) } }
                         Button("删除配置",role:.destructive) { model.perform { try model.store?.deleteProfile(profile.id,for:vm.name) } }
@@ -57,7 +57,7 @@ struct ProfileEditor: View {
         VStack(alignment:.leading,spacing:Space.md) {
             if let vm {
                 Text(vm.name).font(.headline)
-                LabeledContent("配置名称") { TextField("配置名称",text:$profile.name).labelsHidden().textFieldStyle(.roundedBorder) }
+                LabeledContent("配置名称") { TextField("配置名称",text:Binding(get:{ profile.userFacingName },set:{ profile.name = $0 })).labelsHidden().textFieldStyle(.roundedBorder) }
                 Picker("",selection:$tab) {
                     ForEach(tabs,id:\.0) { t in Text(LocalizedStringKey(t.1)).tag(t.0) }
                 }.labelsHidden().pickerStyle(.segmented)

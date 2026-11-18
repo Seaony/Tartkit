@@ -15,7 +15,7 @@ struct FlatButtonStyle: ButtonStyle {
             .padding(.horizontal, Space.md)
             .frame(minHeight: 28)
             .foregroundStyle(foreground(for: configuration.role))
-            .background(fill(pressed: configuration.isPressed), in: shape)
+            .background(fill(pressed: configuration.isPressed, role: configuration.role), in: shape)
             .overlay {
                 shape.strokeBorder(isFocused ? TartkitTheme.focus : TartkitTheme.border,
                                    lineWidth: isFocused ? 2 : 1)
@@ -33,8 +33,11 @@ struct FlatButtonStyle: ButtonStyle {
         return role == .destructive ? TartkitTheme.error : TartkitTheme.primaryText
     }
 
-    private func fill(pressed: Bool) -> Color {
+    private func fill(pressed: Bool, role: ButtonRole?) -> Color {
         if !isEnabled { return TartkitTheme.disabledSurface }
+        if prominent && role == .destructive {
+            return TartkitTheme.error.mix(with: TartkitTheme.background, by: pressed ? 0.12 : (hovering ? 0.06 : 0))
+        }
         if prominent { return pressed || hovering ? TartkitTheme.secondaryText : TartkitTheme.primaryText }
         if pressed { return TartkitTheme.pressed }
         return hovering ? TartkitTheme.hover : TartkitTheme.controlFill

@@ -74,25 +74,59 @@
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld cores"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld core"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cores"
+                }
+              }
+            }
           }
         }
       }
     },
-    "%lld 核 %lld GB": {
+    "%lld 核 %@ GB": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 核 %lld GB"
+            "value": "%lld 核 %@ GB"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld cores, %lld GB"
+            "value": "%#@cores@, %2$@ GB"
+          },
+          "substitutions": {
+            "cores": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg core"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg cores"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -269,6 +303,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rosetta"
+          }
+        }
+      }
+    },
+    "Rosetta 共享只适用于 Linux 虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosetta 共享只适用于 Linux 虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosetta sharing requires a Linux guest."
           }
         }
       }
@@ -481,6 +531,22 @@
         }
       }
     },
+    "两种 VNC 模式只能选一种": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两种 VNC 模式只能选一种"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose one VNC mode."
+          }
+        }
+      }
+    },
     "串口": {
       "localizations": {
         "zh-Hans": {
@@ -652,7 +718,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The longest prefix wins. Matching prefixes are blocked."
+            "value": "The longest prefix wins. If allow and block rules use the same prefix, the block rule wins."
           }
         }
       }
@@ -861,6 +927,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop timeout (seconds)  %lld"
+          }
+        }
+      }
+    },
+    "停用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
           }
         }
       }
@@ -1105,6 +1187,22 @@
         }
       }
     },
+    "共享目录的名称、路径和标签不能包含冒号或英文逗号": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享目录的名称、路径和标签不能包含冒号或英文逗号"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared folder names, paths and tags cannot contain colons or commas."
+          }
+        }
+      }
+    },
     "共享网络（NAT）": {
       "localizations": {
         "zh-Hans": {
@@ -1165,6 +1263,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disabling synchronization can speed up writes. A power failure or crash may cause data loss."
+          }
+        }
+      }
+    },
+    "关闭触控板只适用于 macOS 虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭触控板只适用于 macOS 虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only macOS guests support disabling the trackpad."
           }
         }
       }
@@ -1372,7 +1486,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete Snapshot"
+            "value": "Delete snapshot"
           }
         }
       }
@@ -1516,7 +1630,39 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suspension reduces audio devices and requires the trackpad, mouse, and keyboard to stay enabled."
+            "value": "Suspendable VMs use fewer audio devices and require the trackpad, mouse and keyboard."
+          }
+        }
+      }
+    },
+    "可挂起配置需要启用触控板、鼠标和键盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可挂起配置需要启用触控板、鼠标和键盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspendable profiles require the trackpad, mouse and keyboard."
+          }
+        }
+      }
+    },
+    "同一挂载标签的多个目录必须分别命名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同一挂载标签的多个目录必须分别命名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give each folder with the same mount tag a unique name."
           }
         }
       }
@@ -1644,7 +1790,23 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Launch profiles"
+            "value": "Profiles"
+          }
+        }
+      }
+    },
+    "启动配置文件格式不正确": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动配置文件格式不正确"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The launch profile file is invalid."
           }
         }
       }
@@ -1740,7 +1902,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open in manager"
+            "value": "Open in Manager"
           }
         }
       }
@@ -1932,7 +2094,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy Command"
+            "value": "Copy command"
           }
         }
       }
@@ -2029,6 +2191,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Days"
+          }
+        }
+      }
+    },
+    "天（单数）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "day"
           }
         }
       }
@@ -2220,7 +2398,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Width x height"
+            "value": "W × H"
           }
         }
       }
@@ -2433,6 +2611,22 @@
         }
       }
     },
+    "嵌套虚拟化需要 macOS 15 及 M3 或更新的芯片": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "嵌套虚拟化需要 macOS 15 及 M3 或更新的芯片"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nested virtualization requires macOS 15 or later and an M3 or newer chip."
+          }
+        }
+      }
+    },
     "已停止": {
       "localizations": {
         "zh-Hans": {
@@ -2449,18 +2643,18 @@
         }
       }
     },
-    "已分配 %lld / %lld 核 · %lld / %lld GB 内存": {
+    "已分配 %lld / %lld 核 · %@ / %@ GB 内存": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已分配 %lld / %lld 核 · %lld / %lld GB 内存"
+            "value": "已分配 %lld / %lld 核 · %@ / %@ GB 内存"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allocated %lld / %lld cores · %lld / %lld GB RAM"
+            "value": "Allocated %lld / %lld cores · %@ / %@ GB RAM"
           }
         }
       }
@@ -2513,6 +2707,22 @@
         }
       }
     },
+    "已有正在运行的虚拟机使用相同的 MAC 地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有正在运行的虚拟机使用相同的 MAC 地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A running virtual machine already uses this MAC address."
+          }
+        }
+      }
+    },
     "已装在别处？在设置中指定": {
       "localizations": {
         "zh-Hans": {
@@ -2538,9 +2748,21 @@
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld virtual machines selected"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld virtual machine selected"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld virtual machines selected"
+                }
+              }
+            }
           }
         }
       }
@@ -2844,7 +3066,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore Snapshot"
+            "value": "Restore snapshot"
           }
         }
       }
@@ -2957,6 +3179,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "This snapshot could not be found for this virtual machine."
+          }
+        }
+      }
+    },
+    "找不到这台虚拟机的配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到这台虚拟机的配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings for this virtual machine could not be found."
+          }
+        }
+      }
+    },
+    "找不到这套启动配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到这套启动配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This launch profile could not be found."
           }
         }
       }
@@ -3276,7 +3530,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create Snapshot"
+            "value": "Create snapshot"
           }
         }
       }
@@ -3292,7 +3546,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create Snapshot…"
+            "value": "Create snapshot…"
           }
         }
       }
@@ -3341,6 +3595,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "New profile"
+          }
+        }
+      }
+    },
+    "无效的磁盘占用值 %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无效的磁盘占用值 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid disk usage: %@"
           }
         }
       }
@@ -3649,6 +3919,22 @@
         }
       }
     },
+    "桥接、软件网络、仅主机和文件描述符网络只能选一种": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桥接、软件网络、仅主机和文件描述符网络只能选一种"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose one network mode: bridged, Softnet, host-only or file descriptor."
+          }
+        }
+      }
+    },
     "桥接网卡": {
       "localizations": {
         "zh-Hans": {
@@ -3725,6 +4011,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "This snapshot has no recorded MAC address. The virtual machine will keep its current address."
+          }
+        }
+      }
+    },
+    "每台虚拟机至少需要一套启动配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每台虚拟机至少需要一套启动配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each virtual machine needs at least one launch profile."
           }
         }
       }
@@ -4097,6 +4399,22 @@
         }
       }
     },
+    "目标名称已有虚拟机配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标名称已有虚拟机配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VM settings already exist under the destination name."
+          }
+        }
+      }
+    },
     "确认名称": {
       "localizations": {
         "zh-Hans": {
@@ -4204,7 +4522,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The disk was restored, but the original MAC address has not been restored yet."
+            "value": "The disk was restored. The original MAC address is still pending."
           }
         }
       }
@@ -4465,6 +4783,22 @@
         }
       }
     },
+    "系统快捷键只能发送到虚拟机窗口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统快捷键只能发送到虚拟机窗口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending system shortcuts requires a VM window."
+          }
+        }
+      }
+    },
     "系统快捷键需要使用虚拟机窗口。": {
       "localizations": {
         "zh-Hans": {
@@ -4588,7 +4922,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit Note"
+            "value": "Edit note"
           }
         }
       }
@@ -4604,7 +4938,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit Note…"
+            "value": "Edit note…"
           }
         }
       }
@@ -5185,6 +5519,22 @@
         }
       }
     },
+    "请先在宿主机安装 Rosetta": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在宿主机安装 Rosetta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Rosetta on the host first."
+          }
+        }
+      }
+    },
     "请先在虚拟机中开启「远程登录」。": {
       "localizations": {
         "zh-Hans": {
@@ -5201,6 +5551,38 @@
         }
       }
     },
+    "请在首次启动设置中填写密码，密码将存入钥匙串": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在首次启动设置中填写密码，密码将存入钥匙串"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the password under First Boot Setup to store it in Keychain."
+          }
+        }
+      }
+    },
+    "请填写 Rosetta 挂载标签": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请填写 Rosetta 挂载标签"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a Rosetta mount tag."
+          }
+        }
+      }
+    },
     "请填写推送目标": {
       "localizations": {
         "zh-Hans": {
@@ -5213,6 +5595,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a push destination"
+          }
+        }
+      }
+    },
+    "请指定已有串口的路径": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请指定已有串口的路径"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the path to the existing serial port."
+          }
+        }
+      }
+    },
+    "请指定附加磁盘的路径或地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请指定附加磁盘的路径或地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the path or address of the additional disk."
           }
         }
       }
@@ -5313,6 +5727,22 @@
         }
       }
     },
+    "请输入配置名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入配置名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a profile name."
+          }
+        }
+      }
+    },
     "请选择 IPSW 文件": {
       "localizations": {
         "zh-Hans": {
@@ -5329,6 +5759,22 @@
         }
       }
     },
+    "请选择 arm64 版本的安装镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择 arm64 版本的安装镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose an arm64 installer image."
+          }
+        }
+      }
+    },
     "请选择克隆来源": {
       "localizations": {
         "zh-Hans": {
@@ -5341,6 +5787,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose a clone source"
+          }
+        }
+      }
+    },
+    "请选择共享目录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择共享目录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a shared folder."
           }
         }
       }
@@ -5373,6 +5835,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose an export destination"
+          }
+        }
+      }
+    },
+    "请选择桥接网卡": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择桥接网卡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a network interface for the bridge."
           }
         }
       }
@@ -5581,6 +6059,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No cached images."
+          }
+        }
+      }
+    },
+    "这台 Linux 虚拟机没有机器标识，无法挂起": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Linux 虚拟机没有机器标识，无法挂起"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Linux VM needs a machine identifier to suspend."
           }
         }
       }
@@ -5900,7 +6394,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retry Restoring MAC"
+            "value": "Retry MAC restore"
           }
         }
       }
@@ -6081,6 +6575,38 @@
         }
       }
     },
+    "首次启动密码请在首次启动设置中填写": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次启动密码请在首次启动设置中填写"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the password under First Boot Setup."
+          }
+        }
+      }
+    },
+    "首次启动的姓名、用户名和密码不能包含英文逗号": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次启动的姓名、用户名和密码不能包含英文逗号"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first boot name, username and password cannot contain commas."
+          }
+        }
+      }
+    },
     "首次启动设置": {
       "localizations": {
         "zh-Hans": {
@@ -6093,6 +6619,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "First boot setup"
+          }
+        }
+      }
+    },
+    "首次启动设置需要 macOS 27 或更新的宿主机和从未启动的 macOS 27 或更新的虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次启动设置需要 macOS 27 或更新的宿主机和从未启动的 macOS 27 或更新的虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First boot setup requires macOS 27 or later on both the host and a guest that has never started."
           }
         }
       }

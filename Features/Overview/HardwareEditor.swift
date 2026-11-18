@@ -126,12 +126,11 @@ struct HardwareEditor: View {
             catch let failure as CocoaError where failure.code == .userCancelled { }
             catch { self.error = error.localizedDescription }
         }
-        .alert("应用不可撤销的更改？", isPresented: $confirming) {
-            Button("取消", role: .cancel) {}
-            Button("应用更改", role: .destructive) { Task { await save() } }
-        } message: {
-            if draft.randomSerial { Text("更改序列号后，Apple ID 和 iCloud 可能需要重新登录。") }
-            if draft.replacement != nil { Text("原磁盘内容会被覆盖，无法恢复。") }
+        .sheet(isPresented: $confirming) {
+            HardwareChangeConfirmation(replacesDisk: draft.replacement != nil, resetsSerial: draft.randomSerial) {
+                confirming = false
+                Task { await save() }
+            }
         }
     }
 
@@ -174,6 +173,29 @@ struct HardwareEditor: View {
                 self.error = message
             }
         }
+    }
+}
+
+struct HardwareChangeConfirmation: View {
+    let replacesDisk: Bool
+    let resetsSerial: Bool
+    let approve: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            Text("应用不可撤销的更改？").font(.title3.bold())
+            if replacesDisk { Text("原磁盘内容会被覆盖，无法恢复。") }
+            if resetsSerial { Text("更改序列号后，Apple ID 和 iCloud 可能需要重新登录。") }
+            HStack {
+                Spacer()
+                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("应用更改", role: .destructive, action: approve)
+                    .buttonStyle(FlatButtonStyle(prominent: true))
+            }
+        }
+        .padding(Space.margin).frame(width: 430)
+        .background(TartkitTheme.background)
     }
 }
 

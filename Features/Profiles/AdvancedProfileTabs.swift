@@ -87,7 +87,7 @@ struct AdvancedProfileTab: View {
                     Text("默认").tag(nil as String?)
                     Text("自动").tag("automatic" as String?)
                     Text("开启").tag("cached" as String?)
-                    Text("关闭").tag("uncached" as String?)
+                    Text("停用").tag("uncached" as String?)
                 }
                 if profile.rootDisk.sync == "none" { hint("关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。") }
             }
@@ -160,7 +160,7 @@ struct AdvancedProfileTab: View {
             }
             editorSection("串口") {
                 Picker("串口连接", selection: $profile.serial.mode) {
-                    Text("关闭").tag(Profile.Serial.Mode.off)
+                    Text("停用").tag(Profile.Serial.Mode.off)
                     Text("自动创建").tag(Profile.Serial.Mode.automatic)
                     Text("使用已有串口").tag(Profile.Serial.Mode.path)
                 }

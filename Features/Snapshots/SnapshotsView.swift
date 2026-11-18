@@ -385,7 +385,8 @@ extension SnapshotsView {
         let mac = "86:44:0f:12:49:26"
         try model.store?.reconcile(names: [vm.name], macAddresses: [vm.name: mac])
         try model.store?.putSnapshot(.init(name: snapshot, note: "装完 Xcode", createdAt: date, originalMAC: mac), for: vm.name)
-        for state in ["empty", "saved", "repair"] {
+        let states = CommandLine.arguments.contains("--confirmations-only") ? [] : ["empty", "saved", "repair"]
+        for state in states {
             model.snapshots = state == "empty" ? [] : [VM(name: snapshot)]
             if state == "saved" {
                 model.snapshots.append(contentsOf: ["064000", "061000", "060000"].map {
@@ -397,6 +398,14 @@ extension SnapshotsView {
                 .foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
             for dark in [false, true] {
                 try DevelopmentPreview.saveNative(view, to: directory.appending(path: "snapshots-\(state)-\(dark ? "dark" : "light").png"), dark: dark)
+            }
+        }
+        model.snapshots = [VM(name: snapshot)]
+        let preview = SnapshotsView(model: model, vm: vm, offline: true)
+        for (label, action) in [("restore", Action.restore(snapshot)), ("delete", Action.delete(snapshot))] {
+            for dark in [false, true] {
+                try DevelopmentPreview.saveNative(preview.sheet(action),
+                    to: directory.appending(path: "confirm-\(label)-\(dark ? "dark" : "light").png"), dark: dark)
             }
         }
     }

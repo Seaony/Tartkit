@@ -22,6 +22,8 @@ import TartCore
                 to: directory.appending(path: "hardware-\(suffix).png"), dark: dark)
             try DevelopmentPreview.saveNative(HardwareEditor(model: model, vm: vm, draft: randomDraft),
                 to: directory.appending(path: "hardware-random-\(suffix).png"), dark: dark)
+            try DevelopmentPreview.saveNative(HardwareChangeConfirmation(replacesDisk: true, resetsSerial: true) {},
+                to: directory.appending(path: "hardware-confirm-\(suffix).png"), dark: dark)
             try DevelopmentPreview.saveNative(ResolverView(model: model, vm: vm, resolver: .constant("dhcp"),
                                                          wait: .constant(0), address: .constant(nil)),
                 to: directory.appending(path: "resolver-\(suffix).png"), dark: dark)
