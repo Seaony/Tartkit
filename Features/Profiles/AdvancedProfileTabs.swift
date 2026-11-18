@@ -27,14 +27,14 @@ struct AdvancedProfileTab: View {
         Group {
             TartkitFormSection(title: "共享目录") {
                 ForEach($profile.dirs) { $directory in
-                    ProfileFormRow("宿主机目录") {
+                    TartkitFormRow("宿主机目录") {
                         HStack {
                             pathInput("宿主机目录", path: $directory.path, folder: true)
                             removeButton("移除目录") { profile.dirs.removeAll { $0.id == directory.id } }
                         }
                     }
-                    ProfileFormRow("名称") { TextField("名称", text: $directory.name).labelsHidden().tartkitField() }
-                    ProfileFormRow("挂载标签") { TextField("挂载标签", text: $directory.tag).labelsHidden().tartkitField() }
+                    TartkitFormRow("名称") { TextField("名称", text: $directory.name).labelsHidden().tartkitField() }
+                    TartkitFormRow("挂载标签") { TextField("挂载标签", text: $directory.tag).labelsHidden().tartkitField() }
                     Toggle("只读", isOn: $directory.readOnly)
                 }
                 Button("添加目录") { profile.dirs.append(Profile.Directory()) }
@@ -55,7 +55,7 @@ struct AdvancedProfileTab: View {
                     ))
                     .disabled(!context.hasRosetta && profile.rosettaTag == nil)
                     if let tag = Binding($profile.rosettaTag) {
-                        ProfileFormRow("挂载标签") { TextField("挂载标签", text: tag).labelsHidden().tartkitField() }
+                        TartkitFormRow("挂载标签") { TextField("挂载标签", text: tag).labelsHidden().tartkitField() }
                     }
                     if !context.hasRosetta {
                         hint("在宿主机的终端安装 Rosetta 后即可共享。")
@@ -69,7 +69,7 @@ struct AdvancedProfileTab: View {
     private var disks: some View {
         Group {
             TartkitFormSection(title: "系统盘") {
-                ProfileFormRow("同步方式") {
+                TartkitFormRow("同步方式") {
                     Picker("同步方式", selection: $profile.rootDisk.sync) {
                         Text("默认").tag(nil as String?)
                         Text("关闭同步").tag("none" as String?)
@@ -78,7 +78,7 @@ struct AdvancedProfileTab: View {
                     }
                     .labelsHidden().fixedSize()
                 }
-                ProfileFormRow("磁盘缓存") {
+                TartkitFormRow("磁盘缓存") {
                     Picker("磁盘缓存", selection: $profile.rootDisk.caching) {
                         Text("默认").tag(nil as String?)
                         Text("自动").tag("automatic" as String?)
@@ -92,7 +92,7 @@ struct AdvancedProfileTab: View {
             }
             TartkitFormSection(title: "附加磁盘") {
                 ForEach($profile.disks) { $disk in
-                    ProfileFormRow("来源") {
+                    TartkitFormRow("来源") {
                         HStack {
                             Picker("来源", selection: $disk.kind) {
                                 Text("镜像文件").tag(Profile.Disk.Kind.image)
@@ -106,9 +106,9 @@ struct AdvancedProfileTab: View {
                     }
                     switch disk.kind {
                     case .image:
-                        ProfileFormRow("镜像文件路径") { pathInput("镜像文件路径", path: $disk.path, folder: false) }
+                        TartkitFormRow("镜像文件路径") { pathInput("镜像文件路径", path: $disk.path, folder: false) }
                     case .device:
-                        ProfileFormRow("块设备路径") {
+                        TartkitFormRow("块设备路径") {
                             TextField("块设备路径", text: $disk.path, prompt: Text(verbatim: "/dev/diskX")).labelsHidden().tartkitField()
                         }
                         VStack(alignment: .leading, spacing: Space.xs) {
@@ -116,11 +116,11 @@ struct AdvancedProfileTab: View {
                             command("sudo chown \"$USER\" /dev/diskX")
                         }
                     case .remote:
-                        ProfileFormRow("远程镜像") {
+                        TartkitFormRow("远程镜像") {
                             TextField("远程镜像", text: $disk.path, prompt: Text(verbatim: "ghcr.io/owner/image:tag")).labelsHidden().tartkitField()
                         }
                     case .nbd:
-                        ProfileFormRow("NBD 地址") {
+                        TartkitFormRow("NBD 地址") {
                             TextField("NBD 地址", text: $disk.path, prompt: Text(verbatim: "nbd://host:10809/disk")).labelsHidden().tartkitField()
                         }
                     }
@@ -167,7 +167,7 @@ struct AdvancedProfileTab: View {
                 }
             }
             TartkitFormSection(title: "串口") {
-                ProfileFormRow("串口连接") {
+                TartkitFormRow("串口连接") {
                     Picker("串口连接", selection: $profile.serial.mode) {
                         Text("停用").tag(Profile.Serial.Mode.off)
                         Text("自动创建").tag(Profile.Serial.Mode.automatic)
@@ -176,7 +176,7 @@ struct AdvancedProfileTab: View {
                     .labelsHidden().fixedSize()
                 }
                 if profile.serial.mode == .path {
-                    ProfileFormRow("串口路径") { TextField("串口路径", text: $profile.serial.path, prompt: Text(verbatim: "/dev/ttysXXX")).labelsHidden().tartkitField() }
+                    TartkitFormRow("串口路径") { TextField("串口路径", text: $profile.serial.path, prompt: Text(verbatim: "/dev/ttysXXX")).labelsHidden().tartkitField() }
                 }
             } footer: {
                 if profile.serial.mode == .automatic {
@@ -193,9 +193,9 @@ struct AdvancedProfileTab: View {
                         }
                     ))
                     if let setup = Binding($profile.provisioning) {
-                        ProfileFormRow("全名") { TextField("全名", text: setup.fullName).labelsHidden().tartkitField() }
-                        ProfileFormRow("用户名") { TextField("用户名", text: setup.username).labelsHidden().tartkitField() }
-                        ProfileFormRow("密码") { SecureField("密码", text: $password).labelsHidden().tartkitField() }
+                        TartkitFormRow("全名") { TextField("全名", text: setup.fullName).labelsHidden().tartkitField() }
+                        TartkitFormRow("用户名") { TextField("用户名", text: setup.username).labelsHidden().tartkitField() }
+                        TartkitFormRow("密码") { SecureField("密码", text: $password).labelsHidden().tartkitField() }
                         Toggle("自动登录", isOn: setup.logsInAutomatically)
                         Toggle("开启远程登录（SSH）", isOn: setup.enablesRemoteLogin)
                     }
@@ -211,8 +211,8 @@ struct AdvancedProfileTab: View {
                     .buttonStyle(FlatButtonStyle())
                 }
             }
-            TartkitFormSection(title: "额外参数") {
-                ArgumentLines(arguments: $profile.extraArguments)
+            TartkitFormSection {
+                TartkitFormRow("额外参数") { ArgumentLines(arguments: $profile.extraArguments) }
             } footer: {
                 hint("每行传入一个参数，空格会保留。--net-fd 和 --net-softnet-control-fd 需要父进程传入文件描述符，Tartkit 无法提供。")
             }

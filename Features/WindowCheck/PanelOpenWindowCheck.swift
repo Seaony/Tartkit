@@ -32,8 +32,9 @@ enum PanelOpenWindowCheck {
             source.appearance = appearance
             destination.appearance = appearance
             var selection: CreateSource?
-            let picker = CreateSourcePicker(firmwares: fixture, failed: false, loading: false,
-                hostVersion: hostSystem, expanded: .constant(false), onSelect: { selection = $0 }, onCancel: {})
+            var confirmed: CreateSource?
+            let picker = PickerProbe(firmwares: fixture, hostSystem: hostSystem,
+                changed: { selection = $0 }, confirmed: { confirmed = $0 })
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
                 .environment(\.colorScheme, dark ? .dark : .light)
             let targetContent = NSHostingView(rootView: picker)
@@ -69,15 +70,20 @@ enum PanelOpenWindowCheck {
             destination.displayIfNeeded()
             try await Task.sleep(for: .milliseconds(60))
             try CreateWindowCheck.capture(destination, to: directory.appending(path: "create-open-\(suffix).png"), front: front)
-            if dark {
+            try key(36, characters: "\r", to: destination)
+            try await Task.sleep(for: .milliseconds(80))
+            guard selection == nil, confirmed == nil else { throw failure("初开未选择时回车进入了下一步") }
+            let moves = dark ? 2 : 1
+            for _ in 0..<moves {
                 try key(124, characters: "\u{F703}", to: destination)
                 try await Task.sleep(for: .milliseconds(80))
             }
+            let expectedSource = CreateSource.macOS(available[moves - 1])
+            guard selection == expectedSource, confirmed == nil else { throw failure("移动选择时错误切换了步骤") }
             try key(36, characters: "\r", to: destination)
             try await Task.sleep(for: .milliseconds(100))
-            let expectedSource = CreateSource.macOS(available[dark ? 1 : 0])
-            guard selection == expectedSource else { throw failure("打开后键盘选择不符：\(String(describing: selection))") }
-            print("\(dark ? "右移后回车" : "初开直接回车")：\(expectedSource.detailTitle)，前台 PID \(front)。")
+            guard confirmed == expectedSource else { throw failure("回车没有确认所选来源") }
+            print("初开未选择，右移 \(moves) 次后回车：\(expectedSource.editorTitle)，前台 PID \(front)。")
             destination.orderOut(nil)
         }
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == front, !NSApp.isActive else {
@@ -85,8 +91,21 @@ enum PanelOpenWindowCheck {
         }
     }
 
+    private struct PickerProbe: View {
+        let firmwares: [IPSWFirmware]
+        let hostSystem: OperatingSystemVersion
+        let changed: (CreateSource?) -> Void
+        let confirmed: (CreateSource) -> Void
+        @State private var selection: CreateSource?
+        var body: some View {
+            CreateSourcePicker(firmwares: firmwares, failed: false, loading: false, hostVersion: hostSystem,
+                selection: $selection, onSelect: confirmed, onCancel: {})
+                .onChange(of: selection) { _, value in changed(value) }
+        }
+    }
+
     private static func checkWindow(titled: Bool) -> NSPanel {
-        let style: NSWindow.StyleMask = titled ? [.titled, .closable, .miniaturizable, .nonactivatingPanel]
+        let style: NSWindow.StyleMask = titled ? [.titled, .closable, .miniaturizable, .nonactivatingPanel, .fullSizeContentView]
             : [.nonactivatingPanel, .borderless]
         let window = CreateCheckPanel(contentRect: .zero, styleMask: style, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -95,7 +114,12 @@ enum PanelOpenWindowCheck {
         window.isFloatingPanel = false
         window.animationBehavior = .none
         window.collectionBehavior = [.ignoresCycle, .transient]
-        if titled { window.title = String(localized: "新建虚拟机") }
+        if titled {
+            window.title = String(localized: "新建虚拟机")
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+            window.titlebarSeparatorStyle = .none
+        }
         return window
     }
 

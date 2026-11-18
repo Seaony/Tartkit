@@ -44,7 +44,7 @@ import Testing
         var form = try draft()
         for invalid in ["3", "5 GB", "5foo", "10.2.3", "nan", "-4", ""] {
             form.memoryGB = invalid
-            #expect(form.validation != nil)
+            #expect(form.validationIssue?.field == .memory && form.validation == form.validationIssue?.message)
         }
         form.memoryGB = "4"
         #expect(form.validation == nil)
@@ -55,16 +55,16 @@ import Testing
         let initial = try draft()
         var form = initial
         form.diskGB = "49"
-        #expect(form.validation != nil)
+        #expect(form.validationIssue?.field == .disk && form.validation == form.validationIssue?.message)
         form = initial
         form.display = "0x800"
-        #expect(form.validation != nil)
+        #expect(form.validationIssue?.field == .resolution && form.validation == form.validationIssue?.message)
         form = initial
         form.sshUser = " "
-        #expect(form.validation != nil)
+        #expect(form.validationIssue?.field == .sshUser && form.validation == form.validationIssue?.message)
         form = initial
         form.mac = "abc"
-        #expect(form.validation != nil)
+        #expect(form.validationIssue?.field == .mac && form.validation == form.validationIssue?.message)
         form.randomMAC = true
         #expect(form.validation == nil)
         #expect(form.arguments(name: "vm") == ["set", "vm", "--random-mac"])

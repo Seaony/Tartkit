@@ -49,15 +49,15 @@ enum ProfilePreview {
             var draft = profile
             draft.name = "新配置"
             try save("create", ProfileEditor(model: creator, previewProfile: draft, previewContext: context)
-                .frame(width: 640, height: 620))
+                .frame(width: 576))
         }
         try save("editor", ProfileEditor(model: model, previewProfile: profile, previewContext: context)
-            .frame(width: 640, height: 620))
+            .frame(width: 576))
         var conflict = profile
         conflict.display = .vnc
         conflict.extraArguments = ["--vnc-experimental"]
         try save("conflict", ProfileEditor(model: model, previewProfile: conflict, previewContext: context)
-            .frame(width: 640, height: 620))
+            .frame(width: 576))
         try save("profiles", ProfilesView(model: model, vm: vm).padding(Space.margin).frame(width: 560, height: 222))
         for tab in ["display", "boot", "network", "sharing", "disks", "devices", "advanced"] {
             var fixture = profile
@@ -101,11 +101,11 @@ enum ProfilePreview {
             if ["display", "boot", "network"].contains(tab) {
                 try save(tab, BasicProfileTab(tab: tab, profile: .constant(fixture), interfaces: ["en0"],
                                               hasSoftnet: false, resuming: tab == "boot")
-                    .padding(Space.margin).frame(width: 600).fixedSize(horizontal: false, vertical: true))
+                    .padding(Space.margin).frame(width: 576).fixedSize(horizontal: false, vertical: true))
             } else {
                 try save(tab, AdvancedProfileTab(tab: tab, profile: .constant(fixture),
                                                  password: .constant(""), context: host)
-                    .padding(Space.margin).frame(width: 600).fixedSize(horizontal: false, vertical: true))
+                    .padding(Space.margin).frame(width: 576).fixedSize(horizontal: false, vertical: true))
             }
         }
         if aligned {

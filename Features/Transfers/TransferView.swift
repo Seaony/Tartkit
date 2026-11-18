@@ -86,68 +86,68 @@ struct TransferForm: View {
         Set((model.machines + model.snapshots).map(\.name)).union(model.jobs.reservedNames(in: model.home))
     }
 
+    private var validationIssue: String? {
+        draft.issue(existingVMs: Set((model.machines + model.snapshots).map(\.name)),
+                    linuxVMs: Set(model.details.keys.filter { model.details[$0]?.os.lowercased() == "linux" }),
+                    reservedNames: model.jobs.reservedNames(in: model.home))
+    }
+
     var body: some View {
         let hasMeasuredForm = measuredFormHeight > 0
-        let issue = draft.issue(existingVMs: Set((model.machines + model.snapshots).map(\.name)),
-                                linuxVMs: Set(model.details.keys.filter { model.details[$0]?.os.lowercased() == "linux" }),
-                                reservedNames: model.jobs.reservedNames(in: model.home))
+        let issue = validationIssue
         let request = draft.request(environment: model.environment)
         let commands = draft.formCommands(in: model.commandContext, environment: model.environment, namePlaceholder: String(localized: "<名称>"))
         VStack(alignment: .leading, spacing: 0) {
-            WindowHeading(icon: creationSource?.icon ?? draft.kind.icon,
-                          title: creationSource == nil ? draft.kind.title : "新建虚拟机",
-                          subtitle: creationSource?.detailTitle ?? subtitle, color: creationSource?.color ?? headingColor)
-            if goBack != nil {
-                ScrollView {
-                    formContent(commands: commands)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measuredFormHeight = $0 }
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(idealHeight: measuredFormHeight)
-            } else {
-                ViewThatFits(in: .vertical) {
-                    formContent(commands: commands).fixedSize(horizontal: false, vertical: true)
-                    ScrollView { formContent(commands: commands) }.frame(height: formHeightLimit)
-                }
-                .frame(maxHeight: formHeightLimit)
+            EditorHeading(icon: creationSource?.icon ?? draft.kind.icon,
+                          title: creationSource.map { LocalizedStringKey($0.editorTitle) } ?? draft.kind.title,
+                          subtitle: creationSource?.editorSubtitle ?? subtitle, color: creationSource?.color ?? headingColor)
+            EditorFormBody(onMeasured: { measuredFormHeight = $0 }) {
+                formSections(commands: commands)
             }
-            TartkitActionBar {
-                if let goBack { Button("上一步") { goBack(draft, flavor) } }
+            .labeledContentStyle(TartkitFormRowStyle())
+            EditorActionBar(onCancel: { dismissWindow(id: "transfer") }) {
+                if let goBack {
+                    Button { goBack(draft, flavor) } label: {
+                        Label {
+                            Text("上一步")
+                        } icon: {
+                            PhIcon(.chevron, size: 14).rotationEffect(.degrees(90))
+                        }
+                    }
+                }
                 if model.installation == nil {
                     Text("没找到 tart").font(.caption).foregroundStyle(TartkitTheme.error)
-                } else if attempted || creationSource != nil, let issue {
-                    Text(LocalizedStringKey(issue)).font(.caption).foregroundStyle(TartkitTheme.error)
+                } else if !advanced {
+                    fieldError(for: Self.advancedIssues)
                 }
                 Spacer(minLength: Space.sm)
-                Button("取消") { dismissWindow(id: "transfer") }
-                    .keyboardShortcut(.cancelAction)
-                Button(creationSource == nil ? draft.kind.verb : "新建", role: draft.kind == .clone && draft.overwrite ? .destructive : nil) {
+                Button(role: draft.kind == .clone && draft.overwrite ? .destructive : nil) {
                     attempted = true
                     guard issue == nil, let installation = model.installation else { return }
                     model.submitTransfer(draft, request: request, installation: installation)
                     dismissWindow(id: "transfer")
+                } label: {
+                    Label {
+                        Text(creationSource == nil ? draft.kind.verb : "新建")
+                    } icon: {
+                        PhIcon(creationSource == nil ? draft.kind.icon : .plus, size: 14)
+                    }
                 }
                 .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction)
                 .disabled(model.installation == nil || (creationSource != nil && issue != nil))
             }
         }
         .font(.system(size: 13))
-        .background(TartkitTheme.background)
         .foregroundStyle(TartkitTheme.primaryText)
         .tint(TartkitTheme.accent)
         .frame(minWidth: goBack == nil ? 500 : 576, idealWidth: 576, maxWidth: goBack == nil ? 720 : 576)
-        .frame(maxHeight: goBack == nil ? nil : 680)
+        .frame(maxHeight: 680)
         .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: CGFloat?.self) { geometry in
             hasMeasuredForm ? geometry.size.height : nil
         } action: { height in
             if let height { onHeightChange?(height) }
         }
-    }
-
-    private var formHeightLimit: CGFloat {
-        // 窗口按表单收放；表单超过屏幕时，只滚动标题与操作栏之间的内容。
-        (NSScreen.main?.visibleFrame.height ?? 900) - 172
     }
 
     private var headingColor: Color {
@@ -168,44 +168,44 @@ struct TransferForm: View {
         }
     }
 
-    private func formContent(commands: (preview: String, copy: String)) -> some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            if let creationSource {
-                TartkitFormSection(title: "基本信息") {
-                    row("名称") { TextField("", text: $draft.name).tartkitField().accessibilityLabel("虚拟机名称") }
-                    if case .macOS = creationSource { flavorPicker(creationSource) }
-                }
-                if draft.kind == .create {
-                    TartkitFormSection(title: "安装与磁盘") { createDiskFields }
-                } else if creationSource == .customImage {
-                    TartkitFormSection(title: "远程镜像") {
-                        row("镜像地址") { TextField("主机/仓库:标签", text: $draft.source).tartkitField() }
-                    }
-                }
-            } else {
-                TartkitFormSection(title: "基本信息") { transferFields }
+    @ViewBuilder private func formSections(commands: (preview: String, copy: String)) -> some View {
+        if let creationSource {
+            TartkitFormSection(title: "基本信息") {
+                row("名称", issues: Self.nameIssues) { TextField("", text: $draft.name).tartkitField().accessibilityLabel("虚拟机名称") }
+                if case .macOS = creationSource { flavorPicker(creationSource) }
             }
-            if [.clone, .pull, .push].contains(draft.kind) && (creationSource == nil || creationSource == .customImage) {
-                TartkitFormSection {
-                    Button { advanced.toggle() } label: {
-                        HStack(spacing: Space.sm) {
-                            PhIcon(.chevron, size: 13).rotationEffect(.degrees(advanced ? 0 : -90))
-                            Text("高级").font(.system(size: 13, weight: .medium))
-                            Spacer(minLength: 0)
-                        }.contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).pointerStyle(.link)
-                    .accessibilityValue(advanced ? Text("已展开") : Text("已收起"))
-                    if advanced { advancedFields }
+            if draft.kind == .create {
+                TartkitFormSection(title: "安装与磁盘") { createDiskFields }
+            } else if creationSource == .customImage {
+                TartkitFormSection(title: "远程镜像") {
+                    row("镜像地址", issues: ["请选择克隆来源"]) { TextField("主机/仓库:标签", text: $draft.source).tartkitField() }
                 }
             }
-            TartkitFormSection(title: "命令预览") {
-                TransferCommandLine(preview: commands.preview, replay: commands.copy)
+        } else {
+            TartkitFormSection(title: "基本信息") { transferFields }
+        }
+        if [.clone, .pull, .push].contains(draft.kind) && (creationSource == nil || creationSource == .customImage) {
+            TartkitFormSection {
+                Button { advanced.toggle() } label: {
+                    HStack(spacing: Space.sm) {
+                        PhIcon(.chevron, size: 13).rotationEffect(.degrees(advanced ? 0 : -90))
+                        Text("高级").font(.system(size: 13, weight: .medium))
+                        Spacer(minLength: 0)
+                    }.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).pointerStyle(.link)
+                .accessibilityValue(advanced ? Text("已展开") : Text("已收起"))
+                if advanced { advancedFields }
             }
         }
-        .padding(.horizontal, Space.xxl).padding(.vertical, Space.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        TartkitFormSection(title: "命令预览") {
+            TransferCommandLine(preview: commands.preview, replay: commands.copy)
+        }
     }
+
+    private static let advancedIssues = ["并发数须为正整数", "堆叠磁盘仅支持 macOS 镜像", "清理上限须为非负整数",
+                                         "标签须使用 key=value 格式", "分块大小须为非负整数"]
+    private static let nameIssues = ["请输入虚拟机名称", "虚拟机名称不能是路径或选项", "该名称已被使用", "来源与新名称不能相同"]
 
     private func flavorPicker(_ source: CreateSource) -> some View {
         row("种类") {
@@ -231,17 +231,17 @@ struct TransferForm: View {
     @ViewBuilder private var createDiskFields: some View {
         if draft.linux { hint("建好后，在启动配置中挂载 ARM64 安装 ISO。") }
         if creationSource == .localFile {
-            row("IPSW 文件") {
+            row("IPSW 文件", issues: ["请选择 IPSW 文件"]) {
                 choose(draft.ipswLocation.isEmpty ? nil : URL(filePath: draft.ipswLocation)) {
                     if let url = openFile(extension: "ipsw") { draft.ipswLocation = url.path }
                 }
             }
         } else if creationSource == .customURL {
-            row("IPSW 下载地址") {
+            row("IPSW 下载地址", issues: ["请输入完整的 IPSW 下载地址"]) {
                 TextField("https://", text: $draft.ipswLocation).tartkitField().accessibilityLabel("IPSW 下载地址")
             }
         }
-        row("磁盘大小") { number($draft.diskSize, label: "磁盘大小", unit: "GB") }
+        row("磁盘大小", issues: ["磁盘大小须为正整数"]) { number($draft.diskSize, label: "磁盘大小", unit: "GB") }
         row("磁盘格式") {
             Picker("磁盘格式", selection: $draft.diskFormat) {
                 Text(verbatim: "raw").tag("raw")
@@ -256,7 +256,7 @@ struct TransferForm: View {
         case .create:
             EmptyView()
         case .clone:
-            row("来源") {
+            row("来源", issues: ["请选择克隆来源"]) {
                 HStack {
                     TextField("本地名称或远程镜像名", text: $draft.source).tartkitField()
                     if !model.machines.isEmpty || !model.images.isEmpty {
@@ -268,14 +268,14 @@ struct TransferForm: View {
                     }
                 }
             }
-            row("新名称") { TextField("", text: $draft.name).tartkitField().accessibilityLabel("新名称") }
+            row("新名称", issues: Self.nameIssues) { TextField("", text: $draft.name).tartkitField().accessibilityLabel("新名称") }
         case .pull:
-            row("远程镜像") { TextField("主机/仓库:标签", text: $draft.source).tartkitField() }
+            row("远程镜像", issues: ["请输入远程镜像名"]) { TextField("主机/仓库:标签", text: $draft.source).tartkitField() }
         case .push:
             sourcePicker
-            row("推送目标") { TransferLines("每行一个镜像名", text: $draft.remoteNames) }
+            row("推送目标", issues: ["请填写推送目标"]) { TransferLines("每行一个镜像名", text: $draft.remoteNames) }
         case .import:
-            row("归档文件") {
+            row("归档文件", issues: ["请选择导入文件"]) {
                 choose(draft.file) {
                     if let url = openFile(extension: "tvm") {
                         draft.file = url
@@ -283,10 +283,10 @@ struct TransferForm: View {
                     }
                 }
             }
-            row("名称") { TextField("", text: $draft.name).tartkitField().accessibilityLabel("虚拟机名称") }
+            row("名称", issues: Self.nameIssues) { TextField("", text: $draft.name).tartkitField().accessibilityLabel("虚拟机名称") }
         case .export:
             sourcePicker
-            row("保存位置") {
+            row("保存位置", issues: ["请选择导出位置"]) {
                 choose(draft.file) {
                     let panel = NSSavePanel()
                     panel.allowedContentTypes = [UTType(filenameExtension: "tvm") ?? .data]
@@ -298,13 +298,16 @@ struct TransferForm: View {
     }
 
     @ViewBuilder private var advancedFields: some View {
-        row("并发数") { number($draft.concurrency, label: "并发数") }
+        row("并发数", issues: ["并发数须为正整数"]) { number($draft.concurrency, label: "并发数") }
         option("使用 HTTP 连接", isOn: $draft.insecure)
         if draft.kind == .clone {
-            option("使用堆叠磁盘", isOn: $draft.stacked)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                option("使用堆叠磁盘", isOn: $draft.stacked)
+                fieldError(for: ["堆叠磁盘仅支持 macOS 镜像"])
+            }
             if draft.stacked { hint("仅适用于 macOS 镜像，底盘由副本只读共享。") }
             option("覆盖同名虚拟机", isOn: $draft.overwrite)
-            row("自动清理上限") {
+            row("自动清理上限", issues: ["清理上限须为非负整数"]) {
                 HStack {
                     TextField("跟随设置", text: $draft.pruneLimit, prompt: Text(verbatim: String(inheritedPruneLimit))).tartkitField().frame(width: 100).accessibilityLabel("自动清理上限")
                     Text(verbatim: "GB")
@@ -312,15 +315,15 @@ struct TransferForm: View {
             }
         }
         if draft.kind == .push {
-            row("标签") { TransferLines("每行一个 key=value", text: $draft.labels) }
-            row("分块大小") { number($draft.chunkSize, label: "分块大小", unit: "MB") }
+            row("标签", issues: ["标签须使用 key=value 格式"]) { TransferLines("每行一个 key=value", text: $draft.labels) }
+            row("分块大小", issues: ["分块大小须为非负整数"]) { number($draft.chunkSize, label: "分块大小", unit: "MB") }
             hint("0 表示整块上传。GHCR 要求小于 4 MB，ECR 要求大于 5 MB，GCR 仅支持整块上传。")
             option("同时写入本地缓存", isOn: $draft.populateCache)
         }
     }
 
     private var sourcePicker: some View {
-        row("虚拟机") {
+        row("虚拟机", issues: ["请选择虚拟机"]) {
             Picker("虚拟机", selection: $draft.source) {
                 if draft.source.isEmpty { Text("请选择虚拟机").tag("") }
                 ForEach(model.machines) { vm in Text(verbatim: vm.name).tag(vm.name) }
@@ -328,16 +331,25 @@ struct TransferForm: View {
         }
     }
 
-    private func row(_ label: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text(label).font(.system(size: 12)).foregroundStyle(TartkitTheme.secondaryText)
-            content()
-        }.frame(maxWidth: .infinity, alignment: .leading)
+    private func row(_ label: LocalizedStringKey, issues: [String] = [], @ViewBuilder content: () -> some View) -> some View {
+        LabeledContent(label) {
+            VStack(alignment: .trailing, spacing: Space.xs) {
+                content()
+                fieldError(for: issues)
+            }
+        }
+    }
+
+    @ViewBuilder private func fieldError(for keys: [String]) -> some View {
+        if !keys.isEmpty, attempted || creationSource != nil, let message = validationIssue, keys.contains(message) {
+            Text(LocalizedStringKey(message)).font(.caption).foregroundStyle(TartkitTheme.error)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func hint(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.system(size: 12)).foregroundStyle(TartkitTheme.secondaryText)
-            .fixedSize(horizontal: false, vertical: true)
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func option(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {

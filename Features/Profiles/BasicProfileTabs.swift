@@ -25,7 +25,7 @@ struct BasicProfileTab: View {
 
     private var display: some View {
         TartkitFormSection(title: "画面") {
-            ProfileFormRow("显示方式") {
+            TartkitFormRow("显示方式") {
                 Picker("显示方式", selection: Binding(get: { profile.display }, set: { mode in
                     profile.display = mode
                     if mode != .window { profile.captureSystemKeys = false }
@@ -67,7 +67,7 @@ struct BasicProfileTab: View {
 
     @ViewBuilder private var network: some View {
         TartkitFormSection(title: "网络") {
-            ProfileFormRow("网络模式") {
+            TartkitFormRow("网络模式") {
                 Picker("网络模式", selection: $profile.network.mode) {
                     Text("共享网络（NAT）").tag(Profile.Network.Mode.nat)
                     Text("桥接").tag(Profile.Network.Mode.bridged)
@@ -77,7 +77,7 @@ struct BasicProfileTab: View {
                 .labelsHidden().pickerStyle(.radioGroup).frame(maxWidth: .infinity, alignment: .leading)
             }
             if profile.network.mode == .bridged {
-                ProfileFormRow("桥接网卡") {
+                TartkitFormRow("桥接网卡") {
                     Picker("桥接网卡", selection: $profile.network.interface) {
                         Text("选择网卡").tag("")
                         if !profile.network.interface.isEmpty && !interfaces.contains(profile.network.interface) {
@@ -128,12 +128,13 @@ private struct NetworkRules: View {
                     RuleButton(icon: .trash, label: "移除网段") { values.remove(at: index) }
                 }
             }
-            HStack {
-                TextField(title, text: $draft, prompt: Text(verbatim: "10.0.0.0/8"))
-                    .tartkitField()
-                    .onSubmit(add)
-                RuleButton(icon: .plus, label: "添加网段", action: add)
-                    .disabled(!valid)
+            TartkitFormRow("CIDR") {
+                HStack(spacing: Space.sm) {
+                    TextField(title, text: $draft, prompt: Text(verbatim: "10.0.0.0/8"))
+                        .labelsHidden().tartkitField().onSubmit(add)
+                    RuleButton(icon: .plus, label: "添加网段", action: add)
+                        .disabled(!valid)
+                }
             }
         }
     }
@@ -160,28 +161,25 @@ private struct PortForwards: View {
 
     var body: some View {
         TartkitFormSection(title: "TCP 端口转发") {
-            Grid(alignment: .leading, horizontalSpacing: Space.md, verticalSpacing: Space.sm) {
-                GridRow {
-                    Text("外部端口")
-                    Text("虚拟机端口")
+            ForEach(values.indices, id: \.self) { index in
+                let pair = values[index].split(separator: ":", maxSplits: 1)
+                HStack(spacing: Space.sm) {
+                    Text(verbatim: pair.map(String.init).joined(separator: " → ")).monospacedDigit()
+                    Spacer()
+                    RuleButton(icon: .trash, label: "移除端口转发") { values.remove(at: index) }
                 }
-                .font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-                ForEach(values.indices, id: \.self) { index in
-                    let pair = values[index].split(separator: ":", maxSplits: 1)
-                    GridRow {
-                        Text(verbatim: pair.first.map(String.init) ?? "")
-                        Text(verbatim: pair.dropFirst().first.map(String.init) ?? "")
-                        RuleButton(icon: .trash, label: "移除端口转发") { values.remove(at: index) }
-                    }
-                    .monospacedDigit()
-                }
-                GridRow {
-                    TextField("外部端口", text: $outside, prompt: Text("外部端口")).tartkitField()
-                    TextField("虚拟机端口", text: $inside, prompt: Text("虚拟机端口")).tartkitField()
+            }
+            TartkitFormRow("外部端口") {
+                TextField("外部端口", text: $outside, prompt: Text(verbatim: "2222"))
+                    .labelsHidden().tartkitField().onSubmit(add)
+            }
+            TartkitFormRow("虚拟机端口") {
+                HStack(spacing: Space.sm) {
+                    TextField("虚拟机端口", text: $inside, prompt: Text(verbatim: "22"))
+                        .labelsHidden().tartkitField().onSubmit(add)
                     RuleButton(icon: .plus, label: "添加端口转发", action: add)
                         .disabled(!valid)
                 }
-                .onSubmit(add)
             }
         } footer: {
             Text("转发的端口可从局域网或外网访问，宿主机无法直接连接。")

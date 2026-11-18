@@ -119,13 +119,24 @@ struct TartkitApp: App {
         .commands { VMCommands(model:model) }
         Window("编辑启动配置", id:"profile") {
             ProfileEditor(model:model)
+                .containerBackground(TartkitTheme.background, for: .window)
+                .toolbar(removing: .title)
         }.defaultLaunchBehavior(.suppressed)
+        .windowResizability(.contentSize)
         Window("虚拟机操作",id:"transfer") {
-            TransferView(model:model)
-                .id(model.runLogDirectory)
-                .onAppear { lifecycle.model = model }
-                .task { if model.installation == nil { await model.locate(tartPath); await model.refresh() } }
+            Group {
+                #if DEBUG
+                if DevelopmentCommand.current == .createWindow {
+                    CreateWindowCheck.Content()
+                } else { transferContent }
+                #else
+                transferContent
+                #endif
+            }
+            .containerBackground(TartkitTheme.background, for: .window)
+            .toolbar(removing: .title)
         }.defaultLaunchBehavior(.suppressed)
+        .defaultSize(width: 576, height: 600)
         .windowResizability(.contentSize)
         Settings {
             #if DEBUG
@@ -138,5 +149,15 @@ struct TartkitApp: App {
             AppSettings(model: model, path: $tartPath)
             #endif
         }
+    }
+
+    private var transferContent: some View {
+        TransferView(model: model)
+            .navigationTitle((TransferKind(rawValue: model.transfer) ?? .create).title)
+            .id(model.runLogDirectory)
+            .onAppear { lifecycle.model = model }
+            .task {
+                if model.installation == nil { await model.locate(tartPath); await model.refresh() }
+            }
     }
 }

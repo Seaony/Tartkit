@@ -33,22 +33,6 @@
         }
       }
     },
-    "%@ · 预装系统": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · 预装系统"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · Preinstalled"
-          }
-        }
-      }
-    },
     "%@ 启动失败": {
       "localizations": {
         "en": {
@@ -295,6 +279,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "ASIF improves performance and requires macOS 26 or later."
+          }
+        }
+      }
+    },
+    "CIDR": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CIDR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CIDR"
           }
         }
       }
@@ -647,38 +647,6 @@
         }
       }
     },
-    "macOS %@ · 官方安装镜像": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS %@ · 官方安装镜像"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS %@ · Official installer"
-          }
-        }
-      }
-    },
-    "macOS %lld %@ · 预装系统": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS %lld %@ · 预装系统"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS %lld %@ · Preinstalled"
-          }
-        }
-      }
-    },
     "tart": {
       "localizations": {
         "en": {
@@ -771,6 +739,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limit"
+          }
+        }
+      }
+    },
+    "下一步": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
           }
         }
       }
@@ -1527,22 +1511,6 @@
         }
       }
     },
-    "全部版本": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部版本"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All versions"
-          }
-        }
-      }
-    },
     "共享": {
       "localizations": {
         "zh-Hans": {
@@ -2178,7 +2146,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Write synchronization"
+            "value": "Sync mode"
           }
         }
       }
@@ -4591,22 +4559,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Latest version"
-          }
-        }
-      }
-    },
-    "最新版本 · 官方安装镜像": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最新版本 · 官方安装镜像"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latest version · Official installer"
           }
         }
       }
@@ -7475,22 +7427,6 @@
         }
       }
     },
-    "选择系统版本，再填写虚拟机名称和配置。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择系统版本，再填写虚拟机名称和配置。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a system, then name and configure your VM."
-          }
-        }
-      }
-    },
     "选择网卡": {
       "localizations": {
         "zh-Hans": {
@@ -7907,18 +7843,18 @@
         }
       }
     },
-    "预装系统": {
+    "预装系统 · 开箱即用": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "预装系统"
+            "value": "预装系统 · 开箱即用"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preinstalled"
+            "value": "Preinstalled · Ready to use"
           }
         }
       }
@@ -7950,7 +7886,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Additional arguments"
+            "value": "Extra arguments"
           }
         }
       }

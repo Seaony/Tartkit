@@ -305,16 +305,15 @@ struct SnapshotsView: View {
 
     private func sheet(_ selected: Action) -> some View {
         VStack(spacing: 0) {
-            WindowHeading(icon: selected.role == .destructive ? .warning : .snapshots, title: selected.title,
+            EditorHeading(icon: selected.role == .destructive ? .warning : .snapshots, title: selected.title,
                           subtitle: sheetSubtitle(selected),
                           color: selected.role == .destructive ? TartkitTheme.error : TartkitTheme.locationColor("purple"))
-            VStack(alignment: .leading, spacing: Space.xl) {
+            EditorFormBody {
                 TartkitFormSection(title: "快照") {
                     Text(verbatim: selected.id).font(.callout.monospaced()).textSelection(.enabled)
                     switch selected {
                     case .create, .note:
-                        VStack(alignment: .leading, spacing: Space.xs) {
-                            Text("备注（可选）").font(.system(size: 13))
+                        TartkitFormRow("备注（可选）") {
                             TextField("", text: $note, axis: .vertical)
                                 .accessibilityLabel("备注（可选）").labelsHidden().textFieldStyle(.plain).lineLimit(2...4).focused($noteFocused)
                                 .padding(.horizontal, 10).padding(.vertical, Space.sm)
@@ -331,10 +330,9 @@ struct SnapshotsView: View {
                 }
                 let commands = arguments(for: selected)
                 if !commands.isEmpty { StorageCommandList(context: model.commandContext, operations: commands) }
-            }.padding(Space.margin)
-            TartkitActionBar {
+            }
+            EditorActionBar(onCancel: { action = nil }) {
                 Spacer()
-                Button("取消") { action = nil }.keyboardShortcut(.cancelAction)
                 Button(role: selected.role) {
                     action = nil
                     let savedNote = note
@@ -347,13 +345,15 @@ struct SnapshotsView: View {
                         }
                     }
                 } label: {
-                    if case .note = selected { Text("保存") } else { Text(selected.title) }
+                    Label {
+                        if case .note = selected { Text("保存") } else { Text(selected.title) }
+                    } icon: { PhIcon(selected.role == .destructive ? .warning : .check, size: 14) }
                 }
                 .buttonStyle(FlatButtonStyle(prominent: true))
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .frame(width: 500)
+        .frame(width: 500).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(TartkitTheme.primaryText)
         .background(TartkitTheme.background)
     }

@@ -117,37 +117,32 @@ struct RegistryLogin: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            WindowHeading(icon: .registry, title: "添加仓库", color: TartkitTheme.locationColor("blue"))
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    TartkitFormSection(title: "仓库凭据") {
-                        field("仓库主机") { TextField("仓库主机", text: $host, prompt: Text("例如 ghcr.io")) }
-                        field("用户名") { TextField("", text: $username).accessibilityLabel("用户名") }
-                        field("密码") { SecureField("", text: $password).accessibilityLabel("密码") }
-                    }
-                    TartkitFormSection(title: "连接选项") {
-                        Toggle("使用 HTTP 连接", isOn: $insecure)
-                        Toggle("跳过凭据校验", isOn: $noValidate)
-                    }.toggleStyle(TartkitFormSwitchStyle())
-                    OverviewCommandLine(context: model.commandContext, arguments: args)
-                }.padding(Space.margin)
-            }.frame(maxHeight: 500).fixedSize(horizontal: false, vertical: true)
-            TartkitActionBar {
+            EditorHeading(icon: .registry, title: "添加仓库", color: TartkitTheme.locationColor("blue"))
+            EditorFormBody {
+                TartkitFormSection(title: "仓库凭据") {
+                    field("仓库主机") { TextField("仓库主机", text: $host, prompt: Text("例如 ghcr.io")) }
+                    field("用户名") { TextField("", text: $username).accessibilityLabel("用户名") }
+                    field("密码") { SecureField("", text: $password).accessibilityLabel("密码") }
+                }
+                TartkitFormSection(title: "连接选项") {
+                    Toggle("使用 HTTP 连接", isOn: $insecure)
+                    Toggle("跳过凭据校验", isOn: $noValidate)
+                }.toggleStyle(TartkitFormSwitchStyle())
                 if let error { Text(verbatim: error).font(.caption).foregroundStyle(TartkitTheme.error).textSelection(.enabled) }
+                OverviewCommandLine(context: model.commandContext, arguments: args)
+            }
+            EditorActionBar(onCancel: { dismiss() }) {
                 Spacer()
-                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("登录") { login() }.keyboardShortcut(.defaultAction)
+                Button(action: login) { Label { Text("登录") } icon: { PhIcon(.check, size: 14) } }.keyboardShortcut(.defaultAction)
                     .buttonStyle(FlatButtonStyle(prominent: true))
                     .disabled(host.isEmpty || username.isEmpty || password.isEmpty || submitting || model.client == nil)
             }
-        }.frame(width: 500).foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
+        }.frame(width: 500).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
     }
 
     private func field(_ title: LocalizedStringKey, @ViewBuilder input: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text(title).font(.system(size: 13))
-            input().labelsHidden().tartkitField()
-        }
+        TartkitFormRow(title) { input().labelsHidden().tartkitField() }
     }
 
     private func login() {

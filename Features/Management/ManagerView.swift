@@ -275,16 +275,15 @@ struct VMNameConfirmation: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            WindowHeading(icon: renaming ? .edit : .trash, title: renaming ? "重命名虚拟机" : "删除虚拟机",
+            EditorHeading(icon: renaming ? .edit : .trash, title: renaming ? "重命名虚拟机" : "删除虚拟机",
                           subtitle: renaming ? targets.first : nil, color: renaming ? TartkitTheme.accent : TartkitTheme.error)
-            VStack(alignment: .leading, spacing: Space.xl) {
+            EditorFormBody {
                 TartkitFormSection {
                     if !renaming {
                         VStack(alignment: .leading, spacing: Space.sm) {
                             Text("输入下列名称确认删除，每行一个。").font(.callout).foregroundStyle(TartkitTheme.secondaryText)
-                            ScrollView { Text(verbatim: targets.joined(separator: "\n")).textSelection(.enabled)
-                                    .frame(maxWidth: .infinity, alignment: .leading) }
-                                .frame(height: min(CGFloat(targets.count) * 19, 90))
+                            Text(verbatim: targets.joined(separator: "\n")).textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                     TartkitFormRow(renaming ? "新名称" : "确认名称") {
@@ -297,15 +296,18 @@ struct VMNameConfirmation: View {
                 if let name = targets.first {
                     CommandBar(context: context, arguments: renaming ? ["rename", name, input] : ["delete"] + targets)
                 }
-            }.padding(Space.xl)
-            TartkitActionBar {
+            }
+            EditorActionBar(onCancel: cancel) {
                 Spacer()
-                Button("取消", action: cancel).keyboardShortcut(.cancelAction)
-                Button(renaming ? "重命名" : "删除", role: renaming ? nil : .destructive, action: approve)
+                Button(role: renaming ? nil : .destructive, action: approve) {
+                    Label { Text(renaming ? "重命名" : "删除") } icon: { PhIcon(renaming ? .edit : .trash, size: 14) }
+                }
+                    .keyboardShortcut(.defaultAction)
                     .buttonStyle(FlatButtonStyle(prominent: true))
                     .disabled(renaming ? input.isEmpty || input == targets.first : input.components(separatedBy: "\n").sorted() != targets)
             }
-        }.frame(width: 490).background(TartkitTheme.background)
+        }.frame(width: 490).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)
+            .background(TartkitTheme.background)
     }
 }
 

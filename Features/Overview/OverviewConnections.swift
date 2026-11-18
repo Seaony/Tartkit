@@ -43,8 +43,8 @@ struct ResolverView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            WindowHeading(icon: .registry, title: "解析 IP 地址", subtitle: vm.name, color: TartkitTheme.locationColor("blue"))
-            VStack(alignment: .leading, spacing: Space.xl) {
+            EditorHeading(icon: .registry, title: "解析 IP 地址", subtitle: vm.name, color: TartkitTheme.locationColor("blue"))
+            EditorFormBody {
                 TartkitFormSection(title: "查询设置") {
                     TartkitFormRow("解析方式") {
                         Picker("解析方式", selection: $resolver) {
@@ -60,13 +60,12 @@ struct ResolverView: View {
                         }
                     }
                 }
-                OverviewCommandLine(context: model.commandContext, arguments: args)
-            }.padding(Space.xl)
-            TartkitActionBar {
                 if let error { Text(verbatim: error).font(.caption).foregroundStyle(TartkitTheme.error).textSelection(.enabled) }
+                OverviewCommandLine(context: model.commandContext, arguments: args)
+            }
+            EditorActionBar(onCancel: { dismiss() }) {
                 Spacer(minLength: Space.sm)
-                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("查询") {
+                Button {
                     Task {
                         guard let client = model.client else {
                             self.error = String(localized: "没找到 tart")
@@ -90,9 +89,10 @@ struct ResolverView: View {
                             dismiss()
                         } catch { self.error = error.localizedDescription }
                     }
-                }.buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction).disabled(wait < 0 || wait > Int(Int32.max))
+                } label: { Label { Text("查询") } icon: { PhIcon(.registry, size: 14) } }
+                .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction).disabled(wait < 0 || wait > Int(Int32.max))
             }
-        }.frame(width: 460)
+        }.frame(width: 460).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)
             .background(TartkitTheme.background)
             .buttonStyle(FlatButtonStyle()).disabled(running)
     }
@@ -110,30 +110,29 @@ struct GuestCommandView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            WindowHeading(icon: .terminal, title: "在虚拟机中执行", subtitle: vm.name, color: TartkitTheme.locationColor("purple"))
-            VStack(alignment: .leading, spacing: Space.xl) {
-                TartkitFormSection(title: "命令") {
-                    TextField("命令", text: $command, axis: .vertical)
-                        .font(.system(.body, design: .monospaced)).lineLimit(2...6).textFieldStyle(.plain)
-                        .padding(Space.sm)
-                        .background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
-                        .overlay { RoundedRectangle(cornerRadius: Radius.control).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
+            EditorHeading(icon: .terminal, title: "在虚拟机中执行", subtitle: vm.name, color: TartkitTheme.locationColor("purple"))
+            EditorFormBody {
+                TartkitFormSection {
+                    TartkitFormRow("命令") {
+                        TextField("命令", text: $command, axis: .vertical)
+                            .font(.system(.body, design: .monospaced)).lineLimit(2...6).textFieldStyle(.plain)
+                            .padding(Space.sm)
+                            .background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
+                            .overlay { RoundedRectangle(cornerRadius: Radius.control).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
+                    }
                 }
                 if let output {
                     TartkitFormSection(title: "输出") {
-                        ScrollView {
-                            Text(verbatim: output).font(.system(.callout, design: .monospaced))
-                                .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                        }.frame(height: 120)
+                        Text(verbatim: output).font(.system(.callout, design: .monospaced))
+                            .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 OverviewCommandLine(context: model.commandContext, arguments: args)
-            }.padding(Space.xl)
-            TartkitActionBar {
+            }
+            EditorActionBar(onCancel: { dismiss() }) {
                 if running { ProgressView().controlSize(.small) }
                 Spacer()
-                Button("关闭") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("执行") {
+                Button {
                     Task {
                         guard let client = model.client else { return }
                         running = true
@@ -143,10 +142,11 @@ struct GuestCommandView: View {
                             output = result.diagnostic.isEmpty ? String(localized: "命令已退出，没有输出。") : result.diagnostic
                         } catch { output = error.localizedDescription }
                     }
-                }.buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction).disabled(command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || running)
+                } label: { Label { Text("执行") } icon: { PhIcon(.play, size: 14) } }
+                .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction).disabled(command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || running)
             }
         }
-        .frame(width: 500)
+        .frame(width: 500).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)
         .background(TartkitTheme.background).buttonStyle(FlatButtonStyle())
     }
 }

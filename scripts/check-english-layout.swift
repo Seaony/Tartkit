@@ -40,7 +40,7 @@ let bodyFont = NSFont.systemFont(ofSize: 13)
 let buttonFont = NSFont.systemFont(ofSize: 13, weight: .medium)
 let managerWidth: CGFloat = 760 - 270
 segments(["概览", "启动配置", "快照", "共享目录", "日志"], width: managerWidth - 40)
-segments(["画面", "启动方式", "网络", "共享", "磁盘", "设备", "高级"], width: 600 - 2 * 24)
+segments(["画面", "启动方式", "网络", "共享", "磁盘", "设备", "高级"], width: 576 - 2 * 28)
 let storageCard = managerWidth - 2 * 20 - 2 * 14
 let ruleTitleWidth = widthOf(localized("清理范围"), font: bodyFont)
 segments(["缓存", "不常用虚拟机"], width: storageCard - ruleTitleWidth - 2 * 12)
@@ -68,10 +68,10 @@ let settingsRow = settingsWidth - 2 * 20 - 2 * 14
 fits(localized("打开登录项设置"), font: buttonFont, width: settingsRow - 2 * 14)
 fits(localized("tart 可执行文件"), font: bodyFont, width: settingsRow - 340 - 2 * 12)
 
-// 向导固定宽 576pt，卡片区出现常显滚动条时按剩余空间测量。
-let legacyScroller = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
-let sourceGridWidth = 576 - legacyScroller - 2 * 24
-let sourceTileText = (sourceGridWidth - 3 * 8) / 4 - 2 * 10
+// 四组各自横向滚动，四张完整卡片后留出第五张的边缘。
+let sourceStripWidth: CGFloat = 576 - 2 * 24
+let sourceTileWidth: CGFloat = 120
+let sourceTileText = sourceTileWidth - 2 * 10
 func fitsSourceTile(_ value: String, size: CGFloat, weight: Font.Weight) {
     let text = NSHostingView(rootView: Text(verbatim: value).font(.system(size: size, weight: weight)).fixedSize())
     let measured = text.fittingSize.width
@@ -86,7 +86,7 @@ let tileDetails = ["Golden Gate", "Tahoe", "Sequoia", "Sonoma", "macOS · IPSW"]
 for detail in tileDetails { fitsSourceTile(detail, size: 10, weight: .regular) }
 let linuxHeading = widthOf("Linux", font: .systemFont(ofSize: 12, weight: .semibold))
 fits(localized("预装镜像的用户名和密码都是 admin。"), font: .systemFont(ofSize: 11),
-     width: sourceGridWidth - 2 * 4 - linuxHeading - 8)
+     width: sourceStripWidth - 2 * 4 - linuxHeading - 8)
 
 struct ReleaseList: Decodable {
     struct Release: Decodable { let version: String; let buildid: String; let filesize: Int64 }
@@ -97,24 +97,30 @@ let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deleti
 let releases = try JSONDecoder().decode(ReleaseList.self, from: Data(contentsOf: fixture)).firmwares
 for release in releases {
     let size = (Double(release.filesize) / 1_000_000_000).formatted(.number.locale(locale).precision(.fractionLength(1)))
-    fitsSourceTile(release.version, size: 12, weight: .medium)
+    fitsSourceTile("macOS " + release.version, size: 12, weight: .medium)
     fitsSourceTile(release.buildid + " · " + size + " GB", size: 10, weight: .regular)
 }
-let detailSection: CGFloat = 500 - 2 * 24 - 2 * 14
+let labelColumn: CGFloat = 110
+for key in ["名称", "种类", "IPSW 下载地址", "IPSW 文件", "磁盘大小", "磁盘格式", "虚拟机", "来源", "新名称",
+            "镜像地址", "远程镜像", "推送目标", "归档文件", "保存位置", "并发数", "自动清理上限", "标签", "分块大小",
+            "配置名称", "显示方式", "网络模式", "桥接网卡", "CIDR", "外部端口", "虚拟机端口", "宿主机目录", "挂载标签",
+            "同步方式", "磁盘缓存", "镜像文件路径", "块设备路径", "NBD 地址", "串口连接", "串口路径", "全名", "用户名",
+            "密码", "额外参数", "命令", "备注（可选）", "解析方式", "等待时间", "CPU", "内存", "磁盘容量", "磁盘镜像", "分辨率", "MAC", "SSH 用户名", "仓库主机"] {
+    fits(localized(key), font: bodyFont, width: labelColumn)
+}
+let detailSection: CGFloat = 576 - 2 * 28 - 2 * 14 - labelColumn - 12
 segments(["纯净", "基础", "含 Xcode"], width: detailSection)
 for key in ["已设置自动登录，未预装额外软件。", "已安装 Homebrew 等工具，不含 Xcode。", "在基础系统上预装 Xcode 和 Flutter，镜像较大。"] {
     fits(localized(key), font: .systemFont(ofSize: 12), width: detailSection)
 }
-let macTitle = localized("macOS %lld %@ · 预装系统", 27, "Golden Gate")
-let installerTitle = localized("macOS %@ · 官方安装镜像", "26.6.2")
-let linuxTitle = localized("%@ · 预装系统", "Ubuntu 24.04")
-require(macTitle == "macOS 27 Golden Gate · Preinstalled", macTitle)
-require(installerTitle == "macOS 26.6.2 · Official installer", installerTitle)
-require(linuxTitle == "Ubuntu 24.04 · Preinstalled", linuxTitle)
+let editorTitleWidth: CGFloat = 576 - 2 * 28 - 44 - 2 * 12
+fits("macOS 27 Golden Gate", font: .systemFont(ofSize: 14, weight: .semibold), width: editorTitleWidth)
+fits(localized("预装系统 · 开箱即用"), font: .systemFont(ofSize: 11), width: editorTitleWidth)
+require(localized("下一步") == "Next" && localized("上一步") == "Back", "向导的前后导航按钮译文错误")
 require(localized("<名称>") == "<name>", "空名称时缺少英文命令占位符")
 require(localized("需要宿主机升级到 macOS %@", "27.2.1").contains("27.2.1"), "升级说明缺少宿主机版本")
 require(localized("%lld 个版本", 1) == "1 version" && localized("%lld 个版本", 61) == "61 versions", "版本数量的单复数错误")
-checks += 6
+checks += 4
 
 // 侧栏选中时用 medium，带计数的行多一个间距和数字宽度。
 let sidebarContent: CGFloat = 160 - 2 * 8 - 2 * 8 - 18 - 4

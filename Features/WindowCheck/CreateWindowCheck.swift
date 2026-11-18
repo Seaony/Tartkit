@@ -5,68 +5,112 @@ import TartCore
 
 @MainActor
 enum CreateWindowCheck {
-    private static let directory = URL(filePath: "/tmp/tartkit-ui-preview/create-redesign", directoryHint: .isDirectory)
+    private static let directory = URL(filePath: "/tmp/tartkit-ui-preview/create-v3", directoryHint: .isDirectory)
+
+    @Observable fileprivate final class Presentation {
+        var view = AnyView(EmptyView())
+        var id = UUID()
+        var title: LocalizedStringKey = "新建虚拟机"
+    }
+
+    private static let presentation = Presentation()
+
+    struct Content: View {
+        var body: some View {
+            presentation.view.id(presentation.id).navigationTitle(presentation.title)
+        }
+    }
 
     static func run() async throws {
         guard CommandLine.arguments.contains("--check-create-window") else { return }
         guard let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
-              front != ProcessInfo.processInfo.processIdentifier, NSApp.setActivationPolicy(.prohibited)
-        else { throw error("无法在后台验收新建窗口") }
+              front != ProcessInfo.processInfo.processIdentifier else { throw error("无法核对当前前台进程") }
         guard CGPreflightScreenCaptureAccess() else { throw error("没有截屏权限，未请求系统授权") }
         let firmwares = try firmwareFixture()
-        print("使用实测 IPSW 清单，\(firmwares.count) 个版本。")
         let model = AppModel(profileFile: directory.appending(path: "fixture-profiles.json"))
         model.installation = TartInstallation(executable: URL(filePath: "/usr/bin/true"), version: "2.41.1")
         model.locating = false
+        let vm = VM(name: "codeedge-sequoia")
+        model.machines = [vm, VM(name: "macos-sequoia-base")]
+        let profile = Profile()
+        model.editProfile(vm.name, profile: profile, temporary: false)
+        let context = ValidationContext(os: "darwin", hostMajor: 27, supportsNested: true, hasRosetta: true,
+            hasMachineIdentifier: true, canProvision: false, macAddress: "86:44:0f:12:49:26", runningMACs: [])
+        var clone = TransferDraft(kind: .clone, vm: "macos-sequoia-base")
+        clone.name = "sequoia-dev"
+        var pages: [(String, AnyView)] = [
+            ("picker", .picker), ("selected-official", .selectedOfficial), ("macos", .macOS), ("official", .official),
+        ].map { (name: String, state: CreateWizardPreview) in
+            (name, AnyView(CreateWizard(model: model, preview: state, previewFirmwares: firmwares)))
+        }
+        pages.append(("clone", AnyView(TransferView(model: model, previewDraft: clone, advanced: true))))
+        pages.append(("profile", AnyView(ProfileEditor(model: model, previewProfile: profile, previewContext: context))))
+        if let name = ProcessInfo.processInfo.environment["TARTKIT_CHECK_SCREEN"] {
+            pages = pages.filter { $0.0 == name }
+            guard !pages.isEmpty else { throw error("没有对应的验收画面：\(name)") }
+        }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let states: [(String, CreateWizardPreview)] = [
-            ("picker", .picker), ("all-versions", .allVersions), ("macos", .macOS),
-            ("official", .official), ("custom-url", .customURL), ("empty-name", .emptyName),
-        ]
-        let window = CreateCheckPanel(contentRect: .zero,
-            styleMask: [.nonactivatingPanel, .titled, .closable, .miniaturizable],
-            backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        let item = try await newWindowItem()
+        guard NSApp.setActivationPolicy(.prohibited) else { throw error("无法禁止验收进程激活") }
+        select(pages[0].1, name: pages[0].0, dark: false)
+        guard let action = item.action, NSApp.sendAction(action, to: item.target, from: item) else {
+            throw error("未能打开本进程的虚拟机操作窗口")
+        }
+        var shown: NSWindow?
+        for _ in 0..<30 {
+            try await Task.sleep(for: .milliseconds(50))
+            try checkFront(front, allowOtherForegroundChanges: true)
+            if let window = NSApp.windows.first(where: { $0.isVisible && $0.styleMask.contains(.titled) && $0.frame.width >= 400 }) {
+                shown = window
+                break
+            }
+        }
+        guard let window = shown else { throw error("系统未显示虚拟机操作窗口") }
         window.ignoresMouseEvents = true
-        window.hidesOnDeactivate = false
-        window.isFloatingPanel = false
-        window.animationBehavior = .none
-        window.collectionBehavior = [.transient, .ignoresCycle]
-        window.title = String(localized: "新建虚拟机")
+        window.orderBack(nil)
         defer { window.orderOut(nil); window.close() }
+        print("生产窗体 \(type(of: window))，标题 \(window.title)，隐藏标题 \(window.titleVisibility == .hidden)，透明标题栏 \(window.titlebarAppearsTransparent)，完整内容 \(window.styleMask.contains(.fullSizeContentView))，实测清单 \(firmwares.count) 个版本。")
+        guard window.titleVisibility == .hidden, window.styleMask.contains(.fullSizeContentView) else {
+            throw error("窗口未采用全尺寸内容或隐藏标题样式")
+        }
         for dark in [false, true] {
             let suffix = dark ? "dark" : "light"
             let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             NSApp.appearance = appearance
             window.appearance = appearance
-            for (label, state) in states {
-                let saveImage = !CommandLine.arguments.contains("--revised-screens")
-                    || [.picker, .allVersions, .macOS].contains(state)
-                let wizard = CreateWizard(model: model, preview: state, previewFirmwares: firmwares)
-                    .environment(\.locale, Locale(identifier: "zh-Hans"))
-                    .environment(\.colorScheme, dark ? .dark : .light)
-                let host = NSHostingView(rootView: wizard)
-                window.contentView = host
-                window.setContentSize(host.fittingSize)
-                window.center()
-                window.orderBack(nil)
-                try await Task.sleep(for: .milliseconds(160))
-                window.setContentSize(host.fittingSize)
+            for (name, page) in pages {
+                select(page, name: name, dark: dark)
+                try await Task.sleep(for: .milliseconds(450))
                 window.contentView?.layoutSubtreeIfNeeded()
                 window.displayIfNeeded()
-                try await Task.sleep(for: .milliseconds(80))
-                try checkFront(front)
-                guard window.isVisible, window.windowNumber > 0, !window.isKeyWindow,
-                      host.bounds.width == 576, host.bounds.height > 0, host.bounds.height <= 680,
-                      ![.picker, .allVersions].contains(state) || host.bounds.height >= 520,
-                      state != .macOS || host.bounds.height < 520 else {
-                    throw error("新建向导窗口不可见或内容尺寸异常：\(host.bounds.size)")
+                try checkFront(front, allowOtherForegroundChanges: true)
+                let size = window.contentLayoutRect.size
+                guard window.isVisible, window.windowNumber > 0, abs(size.width - 576) < 1,
+                      size.height > 120, size.height <= 681 else {
+                    throw error("系统窗口尺寸异常：\(name) \(size)，外框 \(window.frame.size)")
                 }
-                let file = directory.appending(path: "\(label)-\(suffix).png")
-                print("内容尺寸：\(label) \(host.bounds.size)")
-                if saveImage { try capture(window, to: file, front: front) }
+                print("\(name) 内容尺寸 \(size)。")
+                try capture(window, to: directory.appending(path: "\(name)-\(suffix).png"), front: front, allowOtherForegroundChanges: true)
             }
         }
+    }
+
+    private static func select(_ page: AnyView, name: String, dark: Bool) {
+        presentation.title = name == "clone" ? "克隆虚拟机" : name == "profile" ? "编辑启动配置" : "新建虚拟机"
+        presentation.view = AnyView(page.environment(\.locale, Locale(identifier: "zh-Hans"))
+            .environment(\.colorScheme, dark ? .dark : .light))
+        presentation.id = UUID()
+    }
+
+    private static func newWindowItem() async throws -> NSMenuItem {
+        for _ in 0..<25 {
+            if let item = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items)
+                .first(where: { $0.keyEquivalent == "n" && $0.keyEquivalentModifierMask.contains(.command) && !$0.isHidden }) {
+                return item
+            }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        throw error("本进程菜单中没有新建虚拟机入口")
     }
 
     static func firmwareFixture() throws -> [IPSWFirmware] {
@@ -79,8 +123,8 @@ enum CreateWindowCheck {
         return firmwares
     }
 
-    static func capture(_ window: NSWindow, to file: URL, front: pid_t) throws {
-        try checkFront(front)
+    static func capture(_ window: NSWindow, to file: URL, front: pid_t, allowOtherForegroundChanges: Bool = false) throws {
+        try checkFront(front, allowOtherForegroundChanges: allowOtherForegroundChanges)
         let process = Process()
         process.executableURL = URL(filePath: "/usr/sbin/screencapture")
         process.arguments = ["-x", "-o", "-l", String(window.windowNumber), file.path]
@@ -90,14 +134,19 @@ enum CreateWindowCheck {
               bitmap.pixelsWide >= Int(window.frame.width), bitmap.pixelsHigh >= Int(window.frame.height) else {
             throw error("未能截取完整的新建向导窗口：\(file.lastPathComponent)")
         }
-        print("\(file.lastPathComponent)：窗口 \(window.windowNumber)，\(bitmap.pixelsWide) × \(bitmap.pixelsHigh) px，前台 PID \(front)。")
-        try checkFront(front)
+        let observed = try checkFront(front, allowOtherForegroundChanges: allowOtherForegroundChanges)
+        print("\(file.lastPathComponent)：窗口 \(window.windowNumber)，\(bitmap.pixelsWide) × \(bitmap.pixelsHigh) px，前台 PID \(observed)。")
     }
 
-    private static func checkFront(_ expected: pid_t) throws {
-        if NSWorkspace.shared.frontmostApplication?.processIdentifier != expected || NSApp.isActive {
-            throw error("前台进程变化，停止截图")
+    @discardableResult
+    private static func checkFront(_ initial: pid_t, allowOtherForegroundChanges: Bool = false) throws -> pid_t {
+        guard let observed = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              !NSApp.isActive, observed != ProcessInfo.processInfo.processIdentifier,
+              allowOtherForegroundChanges || observed == initial else {
+            throw error("探针成为前台或无法验证前台进程，停止截图")
         }
+        if observed != initial { print("前台由 \(initial) 变为 \(observed)，均为其他应用。") }
+        return observed
     }
 
     private static func error(_ text: String) -> NSError {

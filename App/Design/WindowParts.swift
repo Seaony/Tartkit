@@ -60,6 +60,45 @@ struct TartkitActionBar<Content: View>: View {
     }
 }
 
+struct EditorHeading: View {
+    let icon: PhIconName
+    let title: LocalizedStringKey
+    var subtitle: String? = nil
+    var color: Color = TartkitTheme.accent
+
+    var body: some View {
+        HStack(spacing: Space.md) {
+            PhIcon(icon, size: 44).foregroundStyle(color)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 14, weight: .semibold))
+                if let subtitle {
+                    Text(verbatim: subtitle).font(.system(size: 11)).foregroundStyle(TartkitTheme.secondaryText)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 28).padding(.top, Space.sm)
+    }
+}
+
+struct EditorActionBar<Content: View>: View {
+    var onCancel: () -> Void
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TartkitSeparator().padding(.horizontal, 28)
+            HStack(spacing: Space.sm) { content }.padding(Space.xl)
+        }
+        .labelStyle(.titleAndIcon)
+        .buttonStyle(FlatButtonStyle())
+        .background {
+            Button("关闭", action: onCancel).keyboardShortcut(.cancelAction)
+                .hidden().frame(width: 0, height: 0).accessibilityHidden(true)
+        }
+    }
+}
+
 struct TartkitPanelBanner<Content: View>: View {
     let title: LocalizedStringKey
     let message: String
@@ -81,5 +120,26 @@ struct TartkitPanelBanner<Content: View>: View {
         .padding(Space.md)
         .background(warning ? TartkitTheme.warningBackground : TartkitTheme.errorBackground,
                     in: .rect(cornerRadius: Radius.row))
+    }
+}
+
+// 同一份表单随内容收放；超出窗口高度时只滚动中间，不替换正在编辑的控件。
+struct EditorFormBody<Content: View>: View {
+    var onMeasured: ((CGFloat) -> Void)? = nil
+    @ViewBuilder var content: Content
+    @State private var measuredHeight: CGFloat?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.lg) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 28).padding(.top, Space.md).padding(.bottom, Space.lg)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded(.up) } action: { height in
+                    measuredHeight = height
+                    onMeasured?(height)
+                }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(idealHeight: measuredHeight, maxHeight: measuredHeight)
     }
 }

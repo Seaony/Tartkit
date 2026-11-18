@@ -238,22 +238,20 @@ struct StorageConfirmation: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            WindowHeading(icon: .trash, title: "清理虚拟机", subtitle: String(localized: "将永久删除以下虚拟机及其磁盘。"), color: TartkitTheme.error)
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    TartkitFormSection(title: "虚拟机") {
-                        ForEach(names, id: \.self) { Text(verbatim: $0).textSelection(.enabled) }
-                    }
-                    StorageCommandList(context: context, operations: operations)
-                }.padding(Space.margin)
-            }.frame(maxHeight: 340).fixedSize(horizontal: false, vertical: true)
-            TartkitActionBar {
-                Spacer()
-                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("清理虚拟机", role: .destructive, action: approve)
-                    .buttonStyle(FlatButtonStyle(prominent: true))
+            EditorHeading(icon: .trash, title: "清理虚拟机", subtitle: String(localized: "将永久删除以下虚拟机及其磁盘。"), color: TartkitTheme.error)
+            EditorFormBody {
+                TartkitFormSection(title: "虚拟机") {
+                    ForEach(names, id: \.self) { Text(verbatim: $0).textSelection(.enabled) }
+                }
+                StorageCommandList(context: context, operations: operations)
             }
-        }.frame(width: 500).foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
+            EditorActionBar(onCancel: { dismiss() }) {
+                Spacer()
+                Button(role: .destructive, action: approve) { Label { Text("清理虚拟机") } icon: { PhIcon(.trash, size: 14) } }
+                    .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction)
+            }
+        }.frame(width: 500).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
     }
 }
 

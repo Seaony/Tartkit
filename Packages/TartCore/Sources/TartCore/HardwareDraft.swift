@@ -38,21 +38,25 @@ public struct HardwareDraft: Sendable {
         return Int((value * 1024).rounded())
     }
 
-    public var validation: String? {
+    public enum Field: Sendable { case memory, resolution, mac, disk, sshUser }
+
+    public var validation: String? { validationIssue?.message }
+
+    public var validationIssue: (field: Field, message: String)? {
         guard let memoryMB, memoryMB >= config.minimumMemoryMB else {
-            return String(localized: "内存至少需要 \(config.minimumMemoryMB) MB。")
+            return (.memory, String(localized: "内存至少需要 \(config.minimumMemoryMB) MB。"))
         }
         guard display.wholeMatch(of: /[1-9][0-9]*x[1-9][0-9]*/) != nil else {
-            return String(localized: "请输入宽×高，例如 1440x900。")
+            return (.resolution, String(localized: "请输入宽×高，例如 1440x900。"))
         }
         guard randomMAC || mac.wholeMatch(of: /([a-fA-F0-9]{2}:){5}[a-fA-F0-9]{2}/) != nil else {
-            return String(localized: "请输入六组十六进制数，用冒号分隔。")
+            return (.mac, String(localized: "请输入六组十六进制数，用冒号分隔。"))
         }
         if let disk = detail.diskGB, (Int(diskGB) ?? -1) < disk {
-            return String(localized: "磁盘容量只能增大，当前为 \(disk) GB。")
+            return (.disk, String(localized: "磁盘容量只能增大，当前为 \(disk) GB。"))
         }
         guard !sshUser.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return String(localized: "请输入 SSH 用户名。")
+            return (.sshUser, String(localized: "请输入 SSH 用户名。"))
         }
         return nil
     }

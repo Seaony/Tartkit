@@ -6,21 +6,15 @@ struct CreateSourcePicker: View {
     let failed: Bool
     let loading: Bool
     let hostVersion: OperatingSystemVersion
-    @Binding var expanded: Bool
+    @Binding var selection: CreateSource?
     let onSelect: (CreateSource) -> Void
     let onCancel: () -> Void
 
     @Environment(\.locale) private var locale
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @FocusState private var focusedID: String?
-    @State private var keyboardNavigation = false
-    @State private var keyboardID: String?
-
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.sm), count: 4)
-    private let disclosureID = "all-versions"
+    @FocusState private var focused: CreateSource?
 
     private struct Tile: Identifiable {
-        let id: String
+        var id: CreateSource { source }
         let source: CreateSource
         let title: String
         let subtitle: String
@@ -45,11 +39,11 @@ struct CreateSourcePicker: View {
         String(localized: "需要宿主机升级到 macOS \(version)", locale: locale)
     }
 
-    private func firmwareTile(_ firmware: IPSWFirmware, grouped: Bool) -> Tile {
+    private func firmwareTile(_ firmware: IPSWFirmware) -> Tile {
         let amount = size(firmware.size)
         let date = firmware.date.formatted(.dateTime.locale(locale).year().month().day())
-        return Tile(id: (grouped ? "version/" : "latest/") + firmware.id, source: .official(firmware),
-                    title: firmware.version, subtitle: grouped ? firmware.build + " · " + amount : amount,
+        return Tile(source: .official(firmware), title: "macOS " + firmware.version,
+                    subtitle: firmware.build + " · " + amount,
                     icon: .download, color: "teal", help: [firmware.version, firmware.build, date, amount].joined(separator: " · "),
                     unavailable: firmware.isAvailable(on: hostVersion) ? nil : upgrade(String(firmware.major)))
     }
@@ -58,7 +52,7 @@ struct CreateSourcePicker: View {
         let releases = failed ? [] : IPSWCatalog.groups(firmwares)
         let presets: [MacTemplate] = [.goldenGate, .tahoe, .sequoia, .sonoma]
         let mac = presets.map { preset in
-            Tile(id: "mac/" + preset.slug, source: .macOS(preset), title: "macOS " + String(preset.major),
+            Tile(source: .macOS(preset), title: "macOS " + String(preset.major),
                  subtitle: preset.codename, icon: .macVM, color: "blue",
                  unavailable: preset.major <= hostVersion.majorVersion ? nil : upgrade(String(preset.major)))
         }
@@ -67,157 +61,147 @@ struct CreateSourcePicker: View {
 
         let installs: [Tile]
         if failed {
-            installs = [Tile(id: "latest", source: .latest, title: String(localized: "最新版本", locale: locale),
+            installs = [Tile(source: .latest, title: String(localized: "最新版本", locale: locale),
                              subtitle: "macOS · IPSW", icon: .download, color: "teal")]
         } else {
-            installs = releases.map { firmwareTile($0.latest, grouped: false) }
+            installs = releases.flatMap(\.versions).map(firmwareTile)
         }
         result.append(SourceGroup(id: "official", title: String(localized: "官方安装镜像", locale: locale),
                                   note: String(localized: "全新系统，首次启动要走设置向导。", locale: locale), tiles: installs))
-        if expanded {
-            for release in releases {
-                result.append(SourceGroup(id: "group/" + String(release.major), title: "macOS " + String(release.major),
-                                          tiles: release.versions.map { firmwareTile($0, grouped: true) }))
-            }
-        }
-
         let linux: [LinuxTemplate] = [.ubuntu2404, .ubuntu2204, .debian, .fedora]
         var linuxTiles = linux.map { system in
             let description = switch system {
             case .ubuntu2404, .ubuntu2204: String(localized: "长期支持版", locale: locale)
             case .debian, .fedora: String(localized: "最新版", locale: locale)
             }
-            return Tile(id: "linux/" + system.image, source: .linux(system), title: system.title,
+            return Tile(source: .linux(system), title: system.title,
                         subtitle: description, icon: .linuxVM, color: "orange")
         }
-        linuxTiles.append(Tile(id: "blank", source: .blankLinux, title: String(localized: "空白磁盘", locale: locale),
+        linuxTiles.append(Tile(source: .blankLinux, title: String(localized: "空白磁盘", locale: locale),
                                subtitle: String(localized: "从 ISO 安装", locale: locale), icon: .storage, color: "gray"))
         result.append(SourceGroup(id: "linux", title: "Linux",
                                   note: String(localized: "预装镜像的用户名和密码都是 admin。", locale: locale), tiles: linuxTiles))
         result.append(SourceGroup(id: "custom", title: String(localized: "自定义", locale: locale), tiles: [
-            Tile(id: "url", source: .customURL, title: String(localized: "IPSW 下载地址", locale: locale),
+            Tile(source: .customURL, title: String(localized: "IPSW 下载地址", locale: locale),
                  subtitle: String(localized: "输入 URL", locale: locale), icon: .download, color: "blue"),
-            Tile(id: "file", source: .localFile, title: String(localized: "本地 IPSW 文件", locale: locale),
+            Tile(source: .localFile, title: String(localized: "本地 IPSW 文件", locale: locale),
                  subtitle: String(localized: "从本机选择", locale: locale), icon: .folder, color: "purple"),
-            Tile(id: "oci", source: .customImage, title: String(localized: "镜像地址", locale: locale),
+            Tile(source: .customImage, title: String(localized: "镜像地址", locale: locale),
                  subtitle: String(localized: "从仓库克隆", locale: locale), icon: .registry, color: "teal")
         ]))
         return result
     }
 
-    private var hasDisclosure: Bool { !failed && !firmwares.isEmpty }
-
     var body: some View {
         let sections = groups
+        let options = CreatePickerSelection(rows: sections.map { group in
+            group.tiles.map { $0.unavailable == nil ? $0.source : nil }
+        })
         VStack(spacing: 0) {
-            WindowHeading(icon: .cube, title: "新建虚拟机", subtitle: String(localized: "选择系统版本，再填写虚拟机名称和配置。", locale: locale))
-            ScrollViewReader { reader in
-                ScrollView { pickerContent(sections) }
-                    .task {
-                        if expanded {
-                            await Task.yield()
-                            reader.scrollTo(disclosureID, anchor: .top)
-                        }
-                    }
-                    .onChange(of: keyboardID) { _, target in
-                        guard keyboardNavigation, let target else { return }
-                        reader.scrollTo(target)
-                        // 先让滚动区加载目标磁贴，再交给它接收后续按键。
-                        Task { @MainActor in
-                            await Task.yield()
-                            if keyboardID == target { focusedID = target }
-                        }
-                    }
-                    .onChange(of: expanded) { _, value in
-                        if value { withAnimation(Motion.change(reduceMotion: reduceMotion)) { reader.scrollTo(disclosureID, anchor: .top) } }
-                    }
+            VStack(alignment: .leading, spacing: Space.lg) {
+                ForEach(sections) { group in
+                    sectionView(group, options: options)
+                }
             }
-            TartkitActionBar {
+            .padding(.horizontal, Space.xxl).padding(.vertical, Space.lg)
+            EditorActionBar(onCancel: onCancel) {
                 Spacer()
-                Button("取消", action: onCancel).keyboardShortcut(.cancelAction)
+                Button { apply(.confirm, options: options) } label: {
+                    HStack(spacing: Space.xs) {
+                        Text("下一步")
+                        PhIcon(.chevron, size: 12).rotationEffect(.degrees(-90))
+                    }
+                }
+                .buttonStyle(FlatButtonStyle(prominent: true))
+                .keyboardShortcut(.defaultAction)
+                .disabled(!options.canAdvance(selection))
             }
         }
         .frame(width: 576)
-        .frame(minHeight: 520, idealHeight: 680, maxHeight: 680)
+        .fixedSize(horizontal: false, vertical: true)
         .background(TartkitTheme.background)
         .foregroundStyle(TartkitTheme.primaryText)
-        .task {
-            let versions = expanded ? sections.filter { $0.id.hasPrefix("group/") } : []
-            let candidates = versions.isEmpty ? sections : versions
-            guard let first = candidates.lazy.flatMap(\.tiles).first(where: { $0.unavailable == nil }) else { return }
-            keyboardNavigation = true
-            keyboardID = first.id
-            focusedID = first.id
-        }
-        .onChange(of: focusedID) { _, id in
-            if let id, NSApp.currentEvent?.type == .keyDown {
-                keyboardNavigation = true
-                keyboardID = id
+        .background(PanelKeyboardAnchor { key in
+            switch key {
+            case 123: apply(.move(.left), options: options)
+            case 124: apply(.move(.right), options: options)
+            case 125: apply(.move(.down), options: options)
+            case 126: apply(.move(.up), options: options)
+            case 36, 76: apply(.confirm, options: options)
+            case 53: onCancel()
+            default: return false
+            }
+            return true
+        })
+        .onKeyPress(.leftArrow) { apply(.move(.left), options: options); return .handled }
+        .onKeyPress(.rightArrow) { apply(.move(.right), options: options); return .handled }
+        .onKeyPress(.upArrow) { apply(.move(.up), options: options); return .handled }
+        .onKeyPress(.downArrow) { apply(.move(.down), options: options); return .handled }
+        .onKeyPress(.return) { apply(.confirm, options: options); return .handled }
+        .onKeyPress(.escape) { onCancel(); return .handled }
+        .onChange(of: focused) { _, id in
+            if let id, NSApp.currentEvent?.type == .keyDown, NSApp.currentEvent?.keyCode == 48 {
+                selection = id
             }
         }
-        .onKeyPress(.leftArrow) { move(horizontal: -1, sections: sections) }
-        .onKeyPress(.rightArrow) { move(horizontal: 1, sections: sections) }
-        .onKeyPress(.upArrow) { move(vertical: -1, sections: sections) }
-        .onKeyPress(.downArrow) { move(vertical: 1, sections: sections) }
-        .onKeyPress(.return) { choose(in: sections) }
-        .onKeyPress(.escape) { onCancel(); return .handled }
     }
 
-    private func pickerContent(_ sections: [SourceGroup]) -> some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            ForEach(sections) { section in sectionView(section) }
+    private func apply(_ input: CreatePickerSelection.Input, options: CreatePickerSelection) {
+        let result = options.apply(input, to: selection)
+        selection = result.selected
+        if let source = result.selected {
+            if result.advance { onSelect(source) }
+            else { focused = source }
         }
-        .padding(.horizontal, Space.xxl).padding(.vertical, Space.md)
     }
 
-    private func sectionView(_ group: SourceGroup) -> some View {
+    private func sectionView(_ group: SourceGroup, options: CreatePickerSelection) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                 Text(verbatim: group.title).font(.system(size: 12, weight: .semibold))
                 if let note = group.note { Text(verbatim: note).font(.system(size: 11)) }
-                if group.id == "official", loading, !group.tiles.isEmpty, !failed {
-                    ProgressView().controlSize(.mini)
-                }
+                if group.id == "official", loading, !failed { ProgressView().controlSize(.mini) }
             }
             .foregroundStyle(TartkitTheme.secondaryText)
             .padding(.horizontal, Space.xs)
             if group.id == "official", failed {
                 Text("暂时取不到版本列表").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
                     .padding(.horizontal, Space.xs)
-            } else if group.id == "official", group.tiles.isEmpty {
-                HStack(spacing: Space.sm) {
-                    ProgressView().controlSize(.small)
-                    Text("正在获取版本列表…").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-                }.padding(.horizontal, Space.xs)
             }
-            LazyVGrid(columns: columns, spacing: Space.md) {
-                ForEach(group.tiles) { entry in tile(entry) }
-            }
-            if group.id == "official", hasDisclosure {
-                Button {
-                    keyboardNavigation = false
-                    expanded.toggle()
-                } label: {
-                    HStack(spacing: Space.xs) {
-                        Text("全部版本")
-                        PhIcon(.chevron, size: 11).rotationEffect(.degrees(expanded ? 0 : -90))
+            if group.tiles.isEmpty {
+                Text("正在获取版本列表…").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
+                    .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+            } else {
+                ScrollViewReader { reader in
+                    ScrollView(.horizontal) {
+                        HStack(spacing: Space.sm) {
+                            ForEach(group.tiles) { entry in tile(entry, options: options) }
+                        }
+                        .background(HorizontalWheelRouting())
+                    }
+                    .scrollIndicators(.hidden)
+                    .frame(height: 92)
+                    .task(id: group.tiles.map(\.id)) {
+                        guard let selection, group.tiles.contains(where: { $0.source == selection }) else { return }
+                        await Task.yield()
+                        reader.scrollTo(selection)
+                    }
+                    .onChange(of: selection) { _, target in
+                        if let target, group.tiles.contains(where: { $0.source == target }) {
+                            reader.scrollTo(target)
+                        }
                     }
                 }
-                .buttonStyle(FlatButtonStyle(focusOverride: keyboardNavigation && focusedID == disclosureID))
-                .focusable().focusEffectDisabled().focused($focusedID, equals: disclosureID)
-                .id(disclosureID)
             }
         }
     }
 
-    private func tile(_ entry: Tile) -> some View {
+    private func tile(_ entry: Tile, options: CreatePickerSelection) -> some View {
         let full = entry.help.isEmpty ? entry.title + " · " + entry.subtitle : entry.help
         let help = entry.unavailable.map { full + "\n" + $0 } ?? full
-        let focused = keyboardNavigation && focusedID == entry.id
-        return Button {
-            keyboardNavigation = false
-            onSelect(entry.source)
-        } label: {
+        let selected = selection == entry.source && entry.unavailable == nil
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        return Button { apply(.click(entry.source), options: options) } label: {
             VStack(spacing: Space.xs) {
                 PhIcon(entry.icon, size: 30).foregroundStyle(TartkitTheme.locationColor(entry.color))
                 VStack(spacing: 2) {
@@ -227,64 +211,58 @@ struct CreateSourcePicker: View {
                         .foregroundStyle(TartkitTheme.secondaryText)
                 }
             }
-            .padding(.horizontal, 10).frame(maxWidth: .infinity).frame(height: 92)
-            .contentShape(.rect(cornerRadius: 10))
+            .padding(.horizontal, 10).frame(width: 120, height: 92)
+            .background(selected ? TartkitTheme.accent.opacity(0.08) : .clear, in: shape)
+            .contentShape(shape)
         }
-        .buttonStyle(VMCardStyle(focused: focused))
-        .focusable().focusEffectDisabled().focused($focusedID, equals: entry.id)
+        .buttonStyle(VMCardStyle())
+        .overlay { if selected { shape.strokeBorder(TartkitTheme.accent, lineWidth: 2).allowsHitTesting(false) } }
+        .simultaneousGesture(TapGesture(count: 2).onEnded { apply(.doubleClick(entry.source), options: options) })
+        .focusable().focusEffectDisabled().focused($focused, equals: entry.source)
         .disabled(entry.unavailable != nil)
         .opacity(entry.unavailable == nil ? 1 : 0.47)
         .help(Text(verbatim: help))
         .accessibilityLabel(Text(verbatim: entry.title))
         .accessibilityValue(Text(verbatim: entry.unavailable ?? entry.subtitle))
-        .accessibilityAddTraits(focused ? .isSelected : [])
-        .id(entry.id)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .id(entry.source)
     }
+}
 
-    // 末行不足四列时也按画面中的实际列寻找目标，跳过宿主机不能运行的版本。
-    private func move(horizontal: Int = 0, vertical: Int = 0, sections: [SourceGroup]) -> KeyPress.Result {
-        var rows: [[String?]] = []
-        for section in sections {
-            let ids = section.tiles.map { $0.unavailable == nil ? $0.id : nil }
-            for start in stride(from: 0, to: ids.count, by: columns.count) {
-                rows.append(Array(ids[start..<min(ids.count, start + columns.count)]))
+// 只转换位于这一排可见范围内的竖向滚轮，触控板横向手势仍由原生滚动视图处理。
+private struct HorizontalWheelRouting: NSViewRepresentable {
+    func makeNSView(context: Context) -> WheelView { WheelView() }
+    func updateNSView(_ nsView: WheelView, context: Context) {}
+    static func dismantleNSView(_ view: WheelView, coordinator: Void) { view.stop() }
+
+    final class WheelView: NSView {
+        private var monitor: Any?
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            stop()
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+                guard let self, event.window === window, !isHiddenOrHasHiddenAncestor,
+                      abs(event.scrollingDeltaY) > abs(event.scrollingDeltaX),
+                      let scroll = enclosingScrollView, let document = scroll.documentView,
+                      scroll.visibleRect.contains(scroll.convert(event.locationInWindow, from: nil))
+                else { return event }
+                let clip = scroll.contentView
+                guard document.bounds.width > clip.bounds.width else { return event }
+                var bounds = clip.bounds
+                let step = event.hasPreciseScrollingDeltas ? 1 : scroll.horizontalLineScroll
+                bounds.origin.x -= event.scrollingDeltaY * step
+                clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+                scroll.reflectScrolledClipView(clip)
+                return nil
             }
-            if section.id == "official", hasDisclosure { rows.append([disclosureID]) }
         }
-        let eligible = rows.flatMap { $0.compactMap { $0 } }
-        guard let first = eligible.first else { return .ignored }
-        var target = first
-        if let id = focusedID ?? keyboardID ?? (expanded && hasDisclosure ? disclosureID : nil), let at = eligible.firstIndex(of: id) {
-            if horizontal != 0 {
-                target = eligible[min(max(0, at + horizontal), eligible.count - 1)]
-            } else if let row = rows.firstIndex(where: { $0.contains(id) }), let column = rows[row].firstIndex(of: id) {
-                target = id
-                var next = row + vertical
-                while rows.indices.contains(next) {
-                    let valid = rows[next].indices.filter { rows[next][$0] != nil }
-                    if let nearest = valid.min(by: { abs($0 - column) < abs($1 - column) }), let found = rows[next][nearest] {
-                        target = found
-                        break
-                    }
-                    next += vertical
-                }
-            }
-        }
-        keyboardNavigation = true
-        keyboardID = target
-        focusedID = target
-        return .handled
-    }
 
-    private func choose(in sections: [SourceGroup]) -> KeyPress.Result {
-        if focusedID == disclosureID, hasDisclosure {
-            expanded.toggle()
-            return .handled
+        func stop() {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
         }
-        guard let id = focusedID, let entry = sections.lazy.flatMap(\.tiles).first(where: { $0.id == id }),
-              entry.unavailable == nil else { return .ignored }
-        onSelect(entry.source)
-        return .handled
     }
-
 }
