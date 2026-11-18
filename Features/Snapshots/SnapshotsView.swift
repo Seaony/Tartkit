@@ -211,6 +211,14 @@ struct SnapshotsView: View {
             }
         }
 
+        var icon: PhIconName {
+            switch self {
+            case .create, .restore: .snapshots
+            case .delete: .trash
+            case .note: .edit
+            }
+        }
+
         var title: LocalizedStringKey {
             switch self {
             case .create: "新建快照"
@@ -305,7 +313,7 @@ struct SnapshotsView: View {
 
     private func sheet(_ selected: Action) -> some View {
         VStack(spacing: 0) {
-            EditorHeading(icon: selected.role == .destructive ? .warning : .snapshots, title: selected.title,
+            EditorHeading(icon: selected.icon, title: selected.title,
                           subtitle: sheetSubtitle(selected),
                           color: selected.role == .destructive ? TartkitTheme.error : TartkitTheme.locationColor("purple"))
             EditorFormBody {

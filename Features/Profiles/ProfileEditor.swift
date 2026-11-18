@@ -87,7 +87,7 @@ struct ProfileEditor: View {
     var body: some View {
         VStack(spacing: 0) {
             if let vm {
-                EditorHeading(icon: .play, title: windowTitle, subtitle: vm.name)
+                EditorHeading(os: context?.os ?? model.details[vm.name]?.os, fallback: .gear, title: windowTitle, subtitle: vm.name)
                     .fixedSize(horizontal: false, vertical: true)
                 EditorFormBody {
                     TartkitFormSection(title: "基本信息") {

@@ -24,7 +24,7 @@ struct BasicProfileTab: View {
     }
 
     private var display: some View {
-        TartkitFormSection(title: "画面") {
+        TartkitFormSection {
             TartkitFormRow("显示方式") {
                 Picker("显示方式", selection: Binding(get: { profile.display }, set: { mode in
                     profile.display = mode
@@ -52,7 +52,7 @@ struct BasicProfileTab: View {
     }
 
     private var boot: some View {
-        TartkitFormSection(title: "启动方式") {
+        TartkitFormSection {
             Toggle("进入恢复模式", isOn: $profile.recovery)
             Toggle("允许挂起", isOn: resuming ? .constant(true) : $profile.suspendable)
                 .disabled(resuming)
@@ -66,7 +66,7 @@ struct BasicProfileTab: View {
     }
 
     @ViewBuilder private var network: some View {
-        TartkitFormSection(title: "网络") {
+        TartkitFormSection {
             TartkitFormRow("网络模式") {
                 Picker("网络模式", selection: $profile.network.mode) {
                     Text("共享网络（NAT）").tag(Profile.Network.Mode.nat)

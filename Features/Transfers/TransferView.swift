@@ -208,7 +208,12 @@ struct TransferForm: View {
     private static let nameIssues = ["请输入虚拟机名称", "虚拟机名称不能是路径或选项", "该名称已被使用", "来源与新名称不能相同"]
 
     private func flavorPicker(_ source: CreateSource) -> some View {
-        row("种类") {
+        let description: LocalizedStringKey = switch flavor {
+        case .vanilla: "已设置自动登录，未预装额外软件。"
+        case .base: "已安装 Homebrew 等工具，不含 Xcode。"
+        case .xcode: "在基础系统上预装 Xcode 和 Flutter，镜像较大。"
+        }
+        return row("种类") {
             Picker("种类", selection: Binding(get: { flavor }, set: { value in
                 let defaultName = source.draft(flavor: flavor, existing: namePool).name
                 let replacement = source.draft(flavor: value, existing: namePool)
@@ -219,12 +224,10 @@ struct TransferForm: View {
                 Text("纯净").tag(TemplateFlavor.vanilla)
                 Text("基础").tag(TemplateFlavor.base)
                 Text("含 Xcode").tag(TemplateFlavor.xcode)
-            }.labelsHidden().pickerStyle(.segmented)
-            switch flavor {
-            case .vanilla: hint("已设置自动登录，未预装额外软件。")
-            case .base: hint("已安装 Homebrew 等工具，不含 Xcode。")
-            case .xcode: hint("在基础系统上预装 Xcode 和 Flutter，镜像较大。")
-            }
+            }.labelsHidden().pickerStyle(.segmented).fixedSize()
+            Text(description).font(.system(size: 12)).foregroundStyle(TartkitTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.trailing)
         }
     }
 

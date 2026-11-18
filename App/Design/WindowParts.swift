@@ -15,10 +15,15 @@ struct VMTypeIcon: View {
     let os: String
     let size: CGFloat
 
+    static func appearance(for os: String) -> (icon: PhIconName, color: Color) {
+        os.lowercased() == "linux"
+            ? (.linuxVM, TartkitTheme.locationColor("orange"))
+            : (.macVM, TartkitTheme.locationColor("blue"))
+    }
+
     var body: some View {
-        let linux = os == "linux"
-        PhIcon(linux ? .linuxVM : .macVM, size: size)
-            .foregroundStyle(TartkitTheme.locationColor(linux ? "orange" : "blue"))
+        let appearance = Self.appearance(for: os)
+        PhIcon(appearance.icon, size: size).foregroundStyle(appearance.color)
     }
 }
 
@@ -78,6 +83,14 @@ struct EditorHeading: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 28).padding(.top, Space.sm)
+    }
+}
+
+extension EditorHeading {
+    init(os: String?, fallback: PhIconName, title: LocalizedStringKey, subtitle: String?) {
+        let appearance = os.map(VMTypeIcon.appearance(for:))
+        self.init(icon: appearance?.icon ?? fallback, title: title, subtitle: subtitle,
+                  color: appearance?.color ?? TartkitTheme.accent)
     }
 }
 

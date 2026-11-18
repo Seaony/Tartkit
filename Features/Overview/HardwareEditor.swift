@@ -31,7 +31,7 @@ struct HardwareEditor: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            EditorHeading(icon: .gear, title: "修改配置", subtitle: vm.name)
+            EditorHeading(os: draft.detail.os, fallback: .gear, title: "修改配置", subtitle: vm.name)
             EditorFormBody {
                 TartkitFormSection(title: "计算与存储") {
                     TartkitFormRow("CPU") {
@@ -199,7 +199,7 @@ struct HardwareChangeConfirmation: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            EditorHeading(icon: .warning, title: "应用不可撤销的更改？", color: TartkitTheme.error)
+            EditorHeading(icon: .gear, title: "应用不可撤销的更改？", color: TartkitTheme.error)
             EditorFormBody {
                 TartkitFormSection {
                     if replacesDisk { Text("原磁盘内容会被覆盖，无法恢复。") }

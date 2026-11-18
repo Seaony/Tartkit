@@ -75,6 +75,7 @@ enum CreateWindowCheck {
         }
         for dark in [false, true] {
             let suffix = dark ? "dark" : "light"
+            if let appearance = ProcessInfo.processInfo.environment["TARTKIT_CHECK_APPEARANCE"], appearance != suffix { continue }
             let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             NSApp.appearance = appearance
             window.appearance = appearance
