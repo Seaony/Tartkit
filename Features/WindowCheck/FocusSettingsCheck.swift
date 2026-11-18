@@ -70,11 +70,35 @@ enum FocusSettingsCheck {
                 else { throw error("设置工具栏的当前选择与页面不一致：\(key)") }
                 print("原生工具栏 \(labels.joined(separator: " / "))，选中 \(settings.title)。")
                 try capture(settings, name: "settings-\(key)-\(suffix)", front: front)
+                if !dark && index == 0 {
+                    try await checkInitialTextFocus(settings)
+                    try checkFront(front)
+                }
             }
             try await checkPanel(dark: dark, front: front)
         }
         try checkFront(front)
         print("全部截图完成，前台 PID \(front)。")
+    }
+
+    private static func checkInitialTextFocus(_ window: NSWindow) async throws {
+        func isFieldEditor() -> Bool {
+            guard let editor = window.firstResponder as? NSTextView else { return false }
+            return editor.isFieldEditor
+        }
+        guard !isFieldEditor(), !(window.firstResponder is NSTextField) else {
+            throw error("设置首次显示时已有输入框取得焦点")
+        }
+        // 只让本窗口沿自己的 Tab 顺序移动，不投递键盘事件。
+        var visited = Set<ObjectIdentifier>()
+        while let responder = window.firstResponder, visited.insert(ObjectIdentifier(responder)).inserted {
+            window.selectNextKeyView(nil)
+            if isFieldEditor() { break }
+        }
+        guard isFieldEditor(), let editor = window.firstResponder else { throw error("Tab 顺序未抵达路径输入框") }
+        try await Task.sleep(for: .milliseconds(120))
+        guard window.firstResponder === editor else { throw error("设置取走了主动选中的输入焦点") }
+        print("通用页初开无输入焦点，Tab 顺序可进入路径输入框并保持编辑焦点。")
     }
 
     private static func settingsMenuItem() async throws -> NSMenuItem {

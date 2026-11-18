@@ -159,9 +159,7 @@ struct PanelView: View {
 
     private var panelHeader: some View {
         HStack(spacing: Space.sm) {
-            Image("BrandLogo")
-                .resizable().interpolation(.high).frame(width: 20, height: 20)
-                .clipShape(.rect(cornerRadius: 5)).accessibilityHidden(true)
+            TartkitAppIcon(size: 20).clipShape(.rect(cornerRadius: 5))
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "Tartkit").font(.system(size: 14, weight: .semibold))
                 if !running.isEmpty {

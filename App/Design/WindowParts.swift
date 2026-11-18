@@ -1,5 +1,16 @@
 import SwiftUI
 
+struct TartkitAppIcon: View {
+    let size: CGFloat
+    private static let icon = NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+
+    var body: some View {
+        Image(nsImage: Self.icon)
+            .resizable().interpolation(.high).frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 struct VMTypeIcon: View {
     let os: String
     let size: CGFloat

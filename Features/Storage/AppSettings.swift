@@ -19,7 +19,7 @@ struct AppSettings: View {
             aboutPage.tabItem { Label("关于", systemImage: "info.circle") }.tag("about")
         }
         .frame(width: 560)
-        .background(SettingsWindowSeparator())
+        .background(SettingsWindowSetup())
         .fixedSize(horizontal: false, vertical: true)
         .background(TartkitTheme.background)
         .buttonStyle(FlatButtonStyle())
@@ -83,9 +83,7 @@ struct AppSettings: View {
 
     private var aboutPage: some View {
         VStack(spacing: Space.lg) {
-            Image(nsImage: NSImage(named: "AppIcon") ?? NSApplication.shared.applicationIconImage)
-                .resizable().interpolation(.high).frame(width: 96, height: 96)
-                .accessibilityHidden(true)
+            TartkitAppIcon(size: 96)
             VStack(spacing: Space.xs) {
                 Text(verbatim: "Tartkit").font(.system(size: 20, weight: .semibold)).foregroundStyle(TartkitTheme.primaryText)
                 let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
@@ -133,15 +131,23 @@ private extension View {
     }
 }
 
-private struct SettingsWindowSeparator: NSViewRepresentable {
+private struct SettingsWindowSetup: NSViewRepresentable {
     func makeNSView(context: Context) -> Accessor { Accessor() }
     func updateNSView(_ nsView: Accessor, context: Context) {}
 
     final class Accessor: NSView {
+        override var acceptsFirstResponder: Bool { true }
+        override var canBecomeKeyView: Bool { false }
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             // 各页已有固定分隔线，避免鼠标移入窗口后又出现系统分隔线。
-            window?.titlebarSeparatorStyle = .none
+            guard let window else { return }
+            window.titlebarSeparatorStyle = .none
+            // 显示之前先停在无输入动作的视图，Tab 仍按系统的控件顺序前进。
+            if !window.isVisible {
+                window.initialFirstResponder = self
+                window.makeFirstResponder(self)
+            }
         }
     }
 }
