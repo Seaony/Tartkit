@@ -4,6 +4,7 @@ import TartCore
 struct ManagerView: View {
     @Bindable var model: AppModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.locale) private var locale
     @State private var page: String? = "vms"
     @State private var tab = "overview"
     @State private var watcher = UUID()
@@ -22,9 +23,13 @@ struct ManagerView: View {
                     ForEach(model.machines) { vm in
                         sidebarRow("vm/" + vm.name, title:vm.name, icon:model.details[vm.name]?.os == "linux" ? .linux : .macOS)
                     }
-                    Divider().padding(.vertical,Space.sm)
                     ForEach([("cache","镜像缓存",PhIconName.download),("jobs","任务",.jobs),("storage","存储",.storage),("registry","仓库",.registry)],id:\.0) { item in
                         sidebarRow(item.0,title:NSLocalizedString(item.1,comment:""),icon:item.2, count:item.0 == "cache" ? model.images.count : nil)
+                            .overlay(alignment: .top) {
+                                if item.0 == "cache" && !model.machines.isEmpty {
+                                    Divider().offset(y: -Space.xs / 2)
+                                }
+                            }
                     }
                 }.padding(Space.sm)
             }
@@ -68,7 +73,7 @@ struct ManagerView: View {
                         case "shares":
                             List(model.profile(for: vm.name).dirs) { dir in Text(verbatim: dir.path) }
                         case "profiles":
-                            Button(model.profile(for: vm.name).name) { openWindow(id: "profile") }
+                            ProfilesView(model:model,vm:vm)
                         default: Text("没有快照").foregroundStyle(.secondary)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -111,9 +116,17 @@ struct ManagerView: View {
                 if batch.contains(id) { batch.remove(id) } else { batch.insert(id) }
             } else { batch = [id] }
         } label: {
-            HStack { PhIcon(icon); Text(verbatim:title).lineLimit(1); Spacer()
-                if let count { Text(verbatim:String(count)).font(.caption.monospacedDigit()) }
-            }.padding(Space.sm).foregroundStyle(TartkitTheme.primaryText).contentShape(Rectangle())
+            HStack(spacing: Space.sm) {
+                PhIcon(icon, size: 16)
+                Text(verbatim: title).lineLimit(1)
+                Spacer(minLength: Space.xs)
+                if let count { Text(verbatim: String(count)).monospacedDigit().foregroundStyle(TartkitTheme.secondaryText) }
+            }
+            .font(.body)
+            .padding(.horizontal, Space.sm)
+            .frame(height: Space.section)
+            .foregroundStyle(TartkitTheme.primaryText)
+            .contentShape(Rectangle())
         }.buttonStyle(.plain).pointerStyle(.link)
             .background(batch.contains(id) ? TartkitTheme.selection : .clear,in:.rect(cornerRadius:Radius.control))
             .accessibilityAddTraits(batch.contains(id) ? .isSelected : [])
@@ -128,20 +141,40 @@ struct ManagerView: View {
                     Circle().fill(vm.running ? TartkitTheme.statusGreen : vm.state == .suspended ? TartkitTheme.statusAmber : TartkitTheme.statusGrey).frame(width: 7,height: 7)
                     Text(vm.running ? "运行中" : vm.state == .suspended ? "已挂起" : "已停止")
                     Text(verbatim: "· " + (model.details[vm.name]?.os == "linux" ? "Linux" : "macOS") + " ·")
-                    Text("上次使用 \(vm.accessed.formatted(.relative(presentation:.numeric)))")
+                    Text("上次使用 \(Self.lastUsed(vm.accessed, locale: locale))")
                 }.font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Button(vm.running ? "停止" : "启动") {
-                Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } }
-            }.buttonStyle(FlatButtonStyle(prominent: true)).disabled(model.busy.contains(vm.name))
-            Menu {
-                ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
-                    Button(profile.name) { Task { await model.start(vm,profile:profile) } }
+            HStack(spacing: 0) {
+                Button {
+                    Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } }
+                } label: {
+                    Text(vm.running ? "停止" : "启动")
+                        .font(.body.weight(.medium))
+                        .padding(.horizontal, Space.md).frame(height: 28)
+                        .contentShape(Rectangle())
                 }
-                Divider()
-                Button("临时调整后启动…") { model.temporaryProfile = true; openWindow(id:"profile") }
-            } label: { PhIcon(.chevron) }.menuIndicator(.hidden).fixedSize().disabled(vm.running)
+                .buttonStyle(.plain)
+                Rectangle().fill(TartkitTheme.background.opacity(0.4)).frame(width: 1, height: 18)
+                Menu {
+                    ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
+                        Button(profile.name) { Task { await model.start(vm,profile:profile) } }
+                    }
+                    Divider()
+                    Button("临时调整后启动…") { model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:true); openWindow(id:"profile") }
+                } label: {
+                    PhIcon(.chevron, size: 13)
+                        .frame(width: 28, height: 28).contentShape(Rectangle())
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden)
+                .fixedSize().accessibilityLabel("启动配置")
+                .disabled(vm.running)
+                .opacity(vm.running ? 0.5 : 1)
+            }
+            .foregroundStyle(TartkitTheme.background)
+            .background(TartkitTheme.primaryText, in: .rect(cornerRadius: Radius.control))
+            .pointerStyle(.link)
+            .disabled(model.busy.contains(vm.name))
             Menu {
                 OverviewActions(model: model,vm: vm) { guest = vm }
                 Divider()
@@ -153,6 +186,15 @@ struct ManagerView: View {
                 Button("删除…",role:.destructive) { input = ""; action = "delete" }.disabled(vm.running)
             } label: { PhIcon(.more) }.menuIndicator(.hidden).fixedSize()
         }
+    }
+
+    static func lastUsed(_ accessed: Date, now: Date = .now, locale: Locale) -> String {
+        let past = min(accessed, now)
+        guard now.timeIntervalSince(past) >= 60 else { return String(localized: "刚刚", locale: locale) }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = locale
+        formatter.dateTimeStyle = .numeric
+        return formatter.localizedString(for: past, relativeTo: now)
     }
 
     var targets: [String] { batch.filter { $0.hasPrefix("vm/") }.map { String($0.dropFirst(3)) }.sorted() }

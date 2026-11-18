@@ -20,6 +20,15 @@ final class AppModel {
     var processes: [String: TartRunProcess] = [:]
     var selected: String?
     var temporaryProfile = false
+    var editorVM: String?
+    var editorRequest = UUID()
+    var editorProfile: Profile?
+    func editProfile(_ vm: String, profile: Profile?, temporary: Bool) {
+        editorVM = vm
+        editorProfile = profile
+        temporaryProfile = temporary
+        editorRequest = UUID()
+    }
     var transfer = "create"
     var importURL: URL?
     var snapshots: [VM] = []
@@ -153,8 +162,10 @@ final class AppModel {
 
     func profile(for name: String) -> Profile { store?.vms[name]?.defaultProfile ?? Profile() }
 
-    func start(_ vm: VM, profile chosen: Profile? = nil, password: String? = nil) async {
-        guard let installation, !vm.running, store != nil, busy.insert(vm.name).inserted else { return }
+    @discardableResult
+    func start(_ vm: VM, profile chosen: Profile? = nil, password: String? = nil) async -> Bool {
+        guard let installation, !vm.running, store != nil, busy.insert(vm.name).inserted else { return false }
+        var confirmed = false
         failures[vm.name] = nil
         expectedStops.remove(vm.name)
         do {
@@ -197,13 +208,20 @@ final class AppModel {
                 if vm.state == .suspended {
                     guard let current = socketIdentity(), current != previousSocket else { continue }
                 }
-                if let current = try await client?.get(vm.name), current.running { await refresh(); break }
+                if let current = try await client?.get(vm.name), current.running { confirmed = true; await refresh(); break }
+            }
+            if confirmed, profile.provisioning != nil, let store,
+               var saved = store.vms[vm.name]?.profiles.first(where: { $0.id == profile.id && $0.provisioning != nil }) {
+                saved.provisioning = nil
+                do { try store.save(saved, for:vm.name,password:nil) }
+                catch { errorMessage = error.localizedDescription }
             }
         } catch {
             failures[vm.name] = error.localizedDescription
             errorMessage = error.localizedDescription
         }
         busy.remove(vm.name)
+        return confirmed
     }
 
     func validationContext(for vm: VM) throws -> ValidationContext? {

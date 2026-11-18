@@ -178,7 +178,7 @@ struct PanelView: View {
                     }.disabled(model.ips[vm.name] == nil)
                     Divider()
                     Button("在管理窗口中打开") { model.selected = vm.name; openWindow(id: "manager") }
-                    Button("编辑启动配置…") { model.selected = vm.name; openWindow(id: "profile") }
+                    Button("编辑启动配置…") { model.selected = vm.name; model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:false); openWindow(id: "profile") }
                 }
                 .transition(.vmPanelItem(reduceMotion: reduceMotion))
         }

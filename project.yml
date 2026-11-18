@@ -25,6 +25,7 @@ targets:
     sources:
       - App
       - Features/Management
+      - Features/Profiles
       - Features/Overview
       - path: docs/THIRD_PARTY_NOTICES.md
         buildPhase: resources

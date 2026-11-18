@@ -1,6 +1,38 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
+    " 副本": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " 副本"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " copy"
+          }
+        }
+      }
+    },
+    "%@（当前不可用）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（当前不可用）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (unavailable)"
+          }
+        }
+      }
+    },
     "%lld GB（已用 %@ GB，%@ 格式）": {
       "localizations": {
         "zh-Hans": {
@@ -145,6 +177,38 @@
         }
       }
     },
+    "NBD 地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NBD 地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NBD URL"
+          }
+        }
+      }
+    },
+    "Rosetta": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosetta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosetta"
+          }
+        }
+      }
+    },
     "SSH 用户名": {
       "localizations": {
         "zh-Hans": {
@@ -177,6 +241,22 @@
         }
       }
     },
+    "TCP 端口转发": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TCP 端口转发"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TCP port forwarding"
+          }
+        }
+      }
+    },
     "Tartkit": {
       "localizations": {
         "zh-Hans": {
@@ -189,6 +269,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tartkit"
+          }
+        }
+      }
+    },
+    "USB 配件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB 配件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB accessories"
           }
         }
       }
@@ -209,6 +305,22 @@
         }
       }
     },
+    "tart 没有列出可桥接的网卡。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tart 没有列出可桥接的网卡。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tart found no interfaces available for bridging."
+          }
+        }
+      }
+    },
     "上次使用 %@": {
       "localizations": {
         "zh-Hans": {
@@ -225,6 +337,70 @@
         }
       }
     },
+    "不开窗口（后台运行）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不开窗口（后台运行）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run in the background"
+          }
+        }
+      }
+    },
+    "串口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "串口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serial port"
+          }
+        }
+      }
+    },
+    "串口路径": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "串口路径"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serial port path"
+          }
+        }
+      }
+    },
+    "串口连接": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "串口连接"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection"
+          }
+        }
+      }
+    },
     "临时调整后启动…": {
       "localizations": {
         "zh-Hans": {
@@ -237,6 +413,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adjust and start…"
+          }
+        }
+      }
+    },
+    "仅与本机通信": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅与本机通信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host only"
           }
         }
       }
@@ -273,6 +465,70 @@
         }
       }
     },
+    "优先采用最长前缀，前缀相同时优先拦截。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "优先采用最长前缀，前缀相同时优先拦截。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The longest prefix wins. Matching prefixes are blocked."
+          }
+        }
+      }
+    },
+    "使用已有串口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用已有串口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use existing port"
+          }
+        }
+      }
+    },
+    "使用相同挂载标签的目录需要不同的名称。名称、路径和标签不能含冒号或英文逗号。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用相同挂载标签的目录需要不同的名称。名称、路径和标签不能含冒号或英文逗号。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders with the same mount tag need distinct names. Names, paths and tags cannot contain colons or commas."
+          }
+        }
+      }
+    },
+    "使用默认标签时，目录会出现在虚拟机的 /Volumes/My Shared Files。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用默认标签时，目录会出现在虚拟机的 /Volumes/My Shared Files。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the default tag, folders appear under /Volumes/My Shared Files in the guest."
+          }
+        }
+      }
+    },
     "保存": {
       "localizations": {
         "zh-Hans": {
@@ -285,6 +541,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save"
+          }
+        }
+      }
+    },
+    "保存配置时，密码会存入钥匙串。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存配置时，密码会存入钥匙串。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving this profile stores the password in Keychain."
           }
         }
       }
@@ -337,6 +609,70 @@
         }
       }
     },
+    "允许挂起": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许挂起"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow suspension"
+          }
+        }
+      }
+    },
+    "允许挂起时需要保留所有输入设备。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许挂起时需要保留所有输入设备。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspendable VMs require all input devices."
+          }
+        }
+      }
+    },
+    "允许的网段": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许的网段"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed networks"
+          }
+        }
+      }
+    },
+    "先核对设备编号，再在终端调整权限。更改后，当前账户下的所有程序都能访问该设备。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先核对设备编号，再在终端调整权限。更改后，当前账户下的所有程序都能访问该设备。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the disk identifier before changing permissions in Terminal. This grants every app running under your account access to the device."
+          }
+        }
+      }
+    },
     "克隆…": {
       "localizations": {
         "zh-Hans": {
@@ -349,6 +685,102 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clone…"
+          }
+        }
+      }
+    },
+    "全名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full name"
+          }
+        }
+      }
+    },
+    "共享": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing"
+          }
+        }
+      }
+    },
+    "共享 Rosetta": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享 Rosetta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share Rosetta"
+          }
+        }
+      }
+    },
+    "共享剪贴板": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享剪贴板"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share clipboard"
+          }
+        }
+      }
+    },
+    "共享剪贴板需要在虚拟机内安装 spice-vdagent。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享剪贴板需要在虚拟机内安装 spice-vdagent。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install spice-vdagent in the guest to share the clipboard."
+          }
+        }
+      }
+    },
+    "共享剪贴板需要在虚拟机内安装 tart-guest-agent。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享剪贴板需要在虚拟机内安装 tart-guest-agent。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install tart-guest-agent in the guest to share the clipboard."
           }
         }
       }
@@ -369,6 +801,22 @@
         }
       }
     },
+    "共享网络（NAT）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享网络（NAT）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared network (NAT)"
+          }
+        }
+      }
+    },
     "关闭": {
       "localizations": {
         "zh-Hans": {
@@ -381,6 +829,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close"
+          }
+        }
+      }
+    },
+    "关闭同步": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭同步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable synchronization"
+          }
+        }
+      }
+    },
+    "关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabling synchronization can speed up writes. A power failure or crash may cause data loss."
           }
         }
       }
@@ -417,6 +897,22 @@
         }
       }
     },
+    "内置 VNC（实验）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置 VNC（实验）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in VNC (experimental)"
+          }
+        }
+      }
+    },
     "分辨率": {
       "localizations": {
         "zh-Hans": {
@@ -445,6 +941,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "List view"
+          }
+        }
+      }
+    },
+    "刚刚": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刚刚"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "just now"
           }
         }
       }
@@ -513,6 +1025,22 @@
         }
       }
     },
+    "删除配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete profile"
+          }
+        }
+      }
+    },
     "单位": {
       "localizations": {
         "zh-Hans": {
@@ -577,6 +1105,70 @@
         }
       }
     },
+    "只读": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只读"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read-only"
+          }
+        }
+      }
+    },
+    "可挂起配置会精简声音设备，触控板、鼠标和键盘须保持开启。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可挂起配置会精简声音设备，触控板、鼠标和键盘须保持开启。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspension reduces audio devices and requires the trackpad, mouse, and keyboard to stay enabled."
+          }
+        }
+      }
+    },
+    "同步方式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步方式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write synchronization"
+          }
+        }
+      }
+    },
+    "名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
     "启动": {
       "localizations": {
         "zh-Hans": {
@@ -593,6 +1185,22 @@
         }
       }
     },
+    "启动后可在运行日志中查看串口路径。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动后可在运行日志中查看串口路径。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The serial port path appears in the run log after startup."
+          }
+        }
+      }
+    },
     "启动失败": {
       "localizations": {
         "zh-Hans": {
@@ -605,6 +1213,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Launch failed"
+          }
+        }
+      }
+    },
+    "启动方式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动方式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boot"
           }
         }
       }
@@ -673,6 +1297,22 @@
         }
       }
     },
+    "在宿主机的终端安装 Rosetta 后即可共享。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在宿主机的终端安装 Rosetta 后即可共享。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Rosetta in Terminal on the host to enable sharing."
+          }
+        }
+      }
+    },
     "在管理窗口中打开": {
       "localizations": {
         "zh-Hans": {
@@ -733,6 +1373,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Run command in VM…"
+          }
+        }
+      }
+    },
+    "块设备": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "块设备"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block device"
+          }
+        }
+      }
+    },
+    "块设备路径": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "块设备路径"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device path"
+          }
+        }
+      }
+    },
+    "声音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
           }
         }
       }
@@ -801,6 +1489,54 @@
         }
       }
     },
+    "复制配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate profile"
+          }
+        }
+      }
+    },
+    "外设": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外设"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peripherals"
+          }
+        }
+      }
+    },
+    "外部端口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外部端口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "External port"
+          }
+        }
+      }
+    },
     "好": {
       "localizations": {
         "zh-Hans": {
@@ -813,6 +1549,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "存为新配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存为新配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as new profile"
           }
         }
       }
@@ -833,6 +1585,22 @@
         }
       }
     },
+    "安装后按说明设置 SUID，或仅允许 softnet 免密使用 sudo 来创建网络接口。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装后按说明设置 SUID，或仅允许 softnet 免密使用 sudo 来创建网络接口。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After installing, follow the guide to set the SUID bit or allow passwordless sudo for Softnet so it can create network interfaces."
+          }
+        }
+      }
+    },
     "安装客户端代理…": {
       "localizations": {
         "zh-Hans": {
@@ -845,6 +1613,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Install guest agent…"
+          }
+        }
+      }
+    },
+    "安装系统和进入恢复模式时也能连接。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装系统和进入恢复模式时也能连接。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available during installation and in Recovery."
           }
         }
       }
@@ -881,6 +1665,38 @@
         }
       }
     },
+    "宿主机目录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宿主机目录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host folder"
+          }
+        }
+      }
+    },
+    "密码": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        }
+      }
+    },
     "导入…": {
       "localizations": {
         "zh-Hans": {
@@ -913,6 +1729,22 @@
         }
       }
     },
+    "屏幕共享": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕共享"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen Sharing"
+          }
+        }
+      }
+    },
     "屏幕共享连接": {
       "localizations": {
         "zh-Hans": {
@@ -925,6 +1757,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect with Screen Sharing"
+          }
+        }
+      }
+    },
+    "嵌套虚拟化": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "嵌套虚拟化"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nested virtualization"
           }
         }
       }
@@ -1073,6 +1921,38 @@
         }
       }
     },
+    "开启": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        }
+      }
+    },
+    "开启远程登录（SSH）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启远程登录（SSH）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Remote Login (SSH)"
+          }
+        }
+      }
+    },
     "强制停止": {
       "localizations": {
         "zh-Hans": {
@@ -1117,6 +1997,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resume"
+          }
+        }
+      }
+    },
+    "恢复现场时会沿用可挂起设备，本次忽略关闭触控板、鼠标和键盘的选项。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复现场时会沿用可挂起设备，本次忽略关闭触控板、鼠标和键盘的选项。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resuming uses the saved input devices. Trackpad, mouse, and keyboard settings do not apply to this launch."
           }
         }
       }
@@ -1185,6 +2081,22 @@
         }
       }
     },
+    "拦截的网段": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拦截的网段"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocked networks"
+          }
+        }
+      }
+    },
     "挂起": {
       "localizations": {
         "zh-Hans": {
@@ -1213,6 +2125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suspend failed. Check the log."
+          }
+        }
+      }
+    },
+    "挂载标签": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挂载标签"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mount tag"
           }
         }
       }
@@ -1265,6 +2193,22 @@
         }
       }
     },
+    "新增配置…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增配置…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New profile…"
+          }
+        }
+      }
+    },
     "新建…": {
       "localizations": {
         "zh-Hans": {
@@ -1297,6 +2241,22 @@
         }
       }
     },
+    "新配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New profile"
+          }
+        }
+      }
+    },
     "日常": {
       "localizations": {
         "zh-Hans": {
@@ -1325,6 +2285,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Logs"
+          }
+        }
+      }
+    },
+    "显示方式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示方式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display mode"
           }
         }
       }
@@ -1377,6 +2353,38 @@
         }
       }
     },
+    "来源": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        }
+      }
+    },
+    "查看 softnet 权限说明": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看 softnet 权限说明"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Softnet permissions guide"
+          }
+        }
+      }
+    },
     "查询": {
       "localizations": {
         "zh-Hans": {
@@ -1389,6 +2397,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Look up"
+          }
+        }
+      }
+    },
+    "桥接": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桥接"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridged"
+          }
+        }
+      }
+    },
+    "桥接网卡": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桥接网卡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network interface"
           }
         }
       }
@@ -1421,6 +2461,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Starting"
+          }
+        }
+      }
+    },
+    "每行传入一个参数，空格会保留。--net-fd 和 --net-softnet-control-fd 需要父进程传入文件描述符，Tartkit 无法提供。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每行传入一个参数，空格会保留。--net-fd 和 --net-softnet-control-fd 需要父进程传入文件描述符，Tartkit 无法提供。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter one argument per line. Spaces are preserved. --net-fd and --net-softnet-control-fd require inherited file descriptors, which Tartkit cannot supply."
           }
         }
       }
@@ -1473,6 +2529,70 @@
         }
       }
     },
+    "添加目录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加目录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add folder"
+          }
+        }
+      }
+    },
+    "添加磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add disk"
+          }
+        }
+      }
+    },
+    "添加端口转发": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加端口转发"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add port forward"
+          }
+        }
+      }
+    },
+    "添加网段": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加网段"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add network"
+          }
+        }
+      }
+    },
     "用启动配置启动": {
       "localizations": {
         "zh-Hans": {
@@ -1485,6 +2605,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start with profile"
+          }
+        }
+      }
+    },
+    "用户名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username"
+          }
+        }
+      }
+    },
+    "画面": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display"
           }
         }
       }
@@ -1553,6 +2705,22 @@
         }
       }
     },
+    "磁盘缓存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘缓存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk cache"
+          }
+        }
+      }
+    },
     "磁盘镜像": {
       "localizations": {
         "zh-Hans": {
@@ -1601,6 +2769,86 @@
         }
       }
     },
+    "移除目录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除目录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove folder"
+          }
+        }
+      }
+    },
+    "移除磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove disk"
+          }
+        }
+      }
+    },
+    "移除端口转发": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除端口转发"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove port forward"
+          }
+        }
+      }
+    },
+    "移除网段": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除网段"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove network"
+          }
+        }
+      }
+    },
+    "移除首次启动设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除首次启动设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove first-boot setup"
+          }
+        }
+      }
+    },
     "等待地址": {
       "localizations": {
         "zh-Hans": {
@@ -1633,6 +2881,86 @@
         }
       }
     },
+    "系统快捷键发给虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统快捷键发给虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send system shortcuts to the virtual machine"
+          }
+        }
+      }
+    },
+    "系统快捷键需要使用虚拟机窗口。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统快捷键需要使用虚拟机窗口。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System shortcuts require a virtual machine window."
+          }
+        }
+      }
+    },
+    "系统盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System disk"
+          }
+        }
+      }
+    },
+    "编辑…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit…"
+          }
+        }
+      }
+    },
+    "编辑启动配置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑启动配置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit launch profile"
+          }
+        }
+      }
+    },
     "编辑启动配置…": {
       "localizations": {
         "zh-Hans": {
@@ -1645,6 +2973,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit launch profile…"
+          }
+        }
+      }
+    },
+    "网络": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        }
+      }
+    },
+    "网络模式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网络模式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network mode"
+          }
+        }
+      }
+    },
+    "自动": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        }
+      }
+    },
+    "自动创建": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动创建"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create automatically"
           }
         }
       }
@@ -1665,6 +3057,22 @@
         }
       }
     },
+    "自动登录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动登录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in automatically"
+          }
+        }
+      }
+    },
     "自定义": {
       "localizations": {
         "zh-Hans": {
@@ -1677,6 +3085,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Custom"
+          }
+        }
+      }
+    },
+    "虚拟化": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟化"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtualization"
           }
         }
       }
@@ -1745,6 +3169,54 @@
         }
       }
     },
+    "虚拟机未启动，请查看当前状态": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机未启动，请查看当前状态"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The VM did not start. Check its current state."
+          }
+        }
+      }
+    },
+    "虚拟机窗口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机窗口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual machine window"
+          }
+        }
+      }
+    },
+    "虚拟机端口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机端口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest port"
+          }
+        }
+      }
+    },
     "虚拟机管理": {
       "localizations": {
         "zh-Hans": {
@@ -1809,6 +3281,54 @@
         }
       }
     },
+    "触控板": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触控板"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad"
+          }
+        }
+      }
+    },
+    "设为默认": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设为默认"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set as default"
+          }
+        }
+      }
+    },
+    "设备": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices"
+          }
+        }
+      }
+    },
     "设置": {
       "localizations": {
         "zh-Hans": {
@@ -1821,6 +3341,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        }
+      }
+    },
+    "设置用户账户": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置用户账户"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configure user account"
           }
         }
       }
@@ -1869,6 +3405,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop the VM before editing its configuration."
+          }
+        }
+      }
+    },
+    "请先在虚拟机中开启「远程登录」。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在虚拟机中开启「远程登录」。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Remote Login in the virtual machine first."
           }
         }
       }
@@ -1953,6 +3505,38 @@
         }
       }
     },
+    "转发的端口可从局域网或外网访问，宿主机无法直接连接。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转发的端口可从局域网或外网访问，宿主机无法直接连接。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to forwarded ports from the LAN or an external network. The host cannot connect directly."
+          }
+        }
+      }
+    },
+    "软件网络": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件网络"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Software networking"
+          }
+        }
+      }
+    },
     "输入下列名称确认删除，每行一个。": {
       "localizations": {
         "zh-Hans": {
@@ -1965,6 +3549,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "To confirm deletion, enter these names, one per line."
+          }
+        }
+      }
+    },
+    "输入设备": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入设备"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input devices"
           }
         }
       }
@@ -2001,6 +3601,54 @@
         }
       }
     },
+    "进入恢复模式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进入恢复模式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start in Recovery"
+          }
+        }
+      }
+    },
+    "远程虚拟机镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程虚拟机镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote VM image"
+          }
+        }
+      }
+    },
+    "远程镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote image"
+          }
+        }
+      }
+    },
     "退出": {
       "localizations": {
         "zh-Hans": {
@@ -2013,6 +3661,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quit"
+          }
+        }
+      }
+    },
+    "选择…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose…"
+          }
+        }
+      }
+    },
+    "选择网卡": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择网卡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose an interface"
           }
         }
       }
@@ -2045,6 +3725,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose resolver"
+          }
+        }
+      }
+    },
+    "配置名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配置名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile name"
           }
         }
       }
@@ -2113,6 +3809,54 @@
         }
       }
     },
+    "键盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyboard"
+          }
+        }
+      }
+    },
+    "镜像文件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜像文件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk image file"
+          }
+        }
+      }
+    },
+    "镜像文件路径": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜像文件路径"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk image path"
+          }
+        }
+      }
+    },
     "镜像缓存": {
       "localizations": {
         "zh-Hans": {
@@ -2125,6 +3869,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Image cache"
+          }
+        }
+      }
+    },
+    "附加磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附加磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Additional disks"
           }
         }
       }
@@ -2157,6 +3917,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start with a suspendable profile first"
+          }
+        }
+      }
+    },
+    "需要 macOS 15 或更新版本，以及 M3 或更新的芯片。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 macOS 15 或更新版本，以及 M3 或更新的芯片。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires macOS 15 or later and an M3 or newer chip."
+          }
+        }
+      }
+    },
+    "需要安装 softnet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要安装 softnet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Softnet is required"
+          }
+        }
+      }
+    },
+    "额外参数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "额外参数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Additional arguments"
+          }
+        }
+      }
+    },
+    "首次启动设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次启动设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First boot setup"
+          }
+        }
+      }
+    },
+    "高级": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced"
+          }
+        }
+      }
+    },
+    "默认": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        }
+      }
+    },
+    "鼠标": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鼠标"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mouse"
           }
         }
       }

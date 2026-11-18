@@ -8,10 +8,11 @@ struct TartkitApp: App {
 
     init() {
         #if DEBUG
-        if CommandLine.arguments.contains(where: { ["--render-m0", "--render-m1", "--render-m2", "--check-m1"].contains($0) }) {
+        if CommandLine.arguments.contains(where: { ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--check-m1"].contains($0) }) {
             Task { @MainActor in
                 do {
                     if CommandLine.arguments.contains("--check-m1") { try await RunAcceptance.run() }
+                    else if CommandLine.arguments.contains("--render-m3") { try ProfilePreview.render() }
                     else if CommandLine.arguments.contains("--render-m2") { try ManagementPreview.render() }
                     else if CommandLine.arguments.contains("--render-m1") { try DevelopmentPreview.renderM1() }
                     else { try await DevelopmentPreview.renderM0() }
@@ -36,6 +37,9 @@ struct TartkitApp: App {
         }
         .defaultLaunchBehavior(.suppressed)
         .keyboardShortcut("o")
+        Window("编辑启动配置", id:"profile") {
+            ProfileEditor(model:model)
+        }.defaultLaunchBehavior(.suppressed)
         Settings {
             SettingsContent(path: $tartPath)
         }
