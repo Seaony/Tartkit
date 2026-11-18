@@ -71,6 +71,20 @@ public struct TransferDraft: Sendable {
         request.applying(environment: environment)
     }
 
+    public func formCommands(in context: TartCommandContext, environment: [String: String],
+                             namePlaceholder: String) -> (preview: String, copy: String) {
+        let operation = request(environment: environment)
+        guard [.create, .clone, .import].contains(kind),
+              name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return operation.commands(in: context)
+        }
+        // 名称未填写时不生成中间名，也不提供可执行的复制内容。
+        var arguments = operation.arguments
+        arguments[kind == .create ? 1 : 2] = namePlaceholder
+        let preview = context.preview(arguments).replacingOccurrences(of: CommandPreview.quote(namePlaceholder), with: namePlaceholder)
+        return (preview, "")
+    }
+
     public func issue(existingVMs: Set<String>, linuxVMs: Set<String>, reservedNames: Set<String> = []) -> String? {
         if [.create, .clone, .import].contains(kind) {
             if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "请输入虚拟机名称" }
@@ -87,7 +101,7 @@ public struct TransferDraft: Sendable {
             }
             if UInt16(diskSize).map({ $0 > 0 }) != true { return "磁盘大小须为正整数" }
         case .clone:
-            if source.isEmpty { return "请选择克隆来源" }
+            if source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source.hasPrefix("-") { return "请选择克隆来源" }
             if source == name { return "来源与新名称不能相同" }
             if stacked && linuxVMs.contains(source) { return "堆叠磁盘仅支持 macOS 镜像" }
             if !pruneLimit.isEmpty, UInt(pruneLimit) == nil { return "清理上限须为非负整数" }

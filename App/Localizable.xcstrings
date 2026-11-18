@@ -33,6 +33,22 @@
         }
       }
     },
+    "%@ · 预装系统": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 预装系统"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Preinstalled"
+          }
+        }
+      }
+    },
     "%@ 启动失败": {
       "localizations": {
         "en": {
@@ -77,6 +93,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld GB (%@ GB used, %@ format)"
+          }
+        }
+      }
+    },
+    "%lld 个版本": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个版本"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld version"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld versions"
+                }
+              }
+            }
           }
         }
       }
@@ -207,6 +251,22 @@
         }
       }
     },
+    "<名称>": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "<名称>"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "<name>"
+          }
+        }
+      }
+    },
     "ARP 邻居表": {
       "localizations": {
         "zh-Hans": {
@@ -298,7 +358,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "IPSW download URL"
+            "value": "IPSW URL"
           }
         }
       }
@@ -315,6 +375,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "IPSW file"
+          }
+        }
+      }
+    },
+    "IPSW 缓存写入失败：%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSW 缓存写入失败：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not write the IPSW cache: %@"
+          }
+        }
+      }
+    },
+    "IPSW 缓存读取失败：%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSW 缓存读取失败：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the IPSW cache: %@"
+          }
+        }
+      }
+    },
+    "IPSWFirmware 需要正式版系统版本号": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSWFirmware 需要正式版系统版本号"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSWFirmware requires a production release version."
+          }
+        }
+      }
+    },
+    "Linux · 空白磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux · 空白磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux · Blank disk"
           }
         }
       }
@@ -523,6 +647,38 @@
         }
       }
     },
+    "macOS %@ · 官方安装镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS %@ · 官方安装镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS %@ · Official installer"
+          }
+        }
+      }
+    },
+    "macOS %lld %@ · 预装系统": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS %lld %@ · 预装系统"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS %lld %@ · Preinstalled"
+          }
+        }
+      }
+    },
     "tart": {
       "localizations": {
         "en": {
@@ -567,6 +723,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tart found no interfaces available for bridging."
+          }
+        }
+      }
+    },
+    "上一步": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
           }
         }
       }
@@ -791,6 +963,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "For macOS images only. Clones share a read-only base disk."
+          }
+        }
+      }
+    },
+    "从 ISO 安装": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 ISO 安装"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install from an ISO"
+          }
+        }
+      }
+    },
+    "从仓库克隆": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从仓库克隆"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clone from registry"
+          }
+        }
+      }
+    },
+    "从本机选择": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从本机选择"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a file"
           }
         }
       }
@@ -1287,6 +1507,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Full name"
+          }
+        }
+      }
+    },
+    "全新系统，首次启动要走设置向导。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全新系统，首次启动要走设置向导。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up a fresh system at first boot."
+          }
+        }
+      }
+    },
+    "全部版本": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部版本"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All versions"
           }
         }
       }
@@ -1947,6 +2199,22 @@
         }
       }
     },
+    "含 Xcode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含 Xcode"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Xcode"
+          }
+        }
+      }
+    },
     "启动": {
       "localizations": {
         "zh-Hans": {
@@ -2123,6 +2391,22 @@
         }
       }
     },
+    "在基础系统上预装 Xcode 和 Flutter，镜像较大。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在基础系统上预装 Xcode 和 Flutter，镜像较大。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds Xcode and Flutter to the base system. The image is larger."
+          }
+        }
+      }
+    },
     "在宿主机的终端安装 Rosetta 后即可共享。": {
       "localizations": {
         "zh-Hans": {
@@ -2295,6 +2579,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "基本信息"
+          }
+        }
+      }
+    },
+    "基础": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基础"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base"
           }
         }
       }
@@ -2683,6 +2983,22 @@
         }
       }
     },
+    "官方安装镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "官方安装镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official installers"
+          }
+        }
+      }
+    },
     "客户端代理": {
       "localizations": {
         "zh-Hans": {
@@ -2987,6 +3303,22 @@
         }
       }
     },
+    "已安装 Homebrew 等工具，不含 Xcode。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装 Homebrew 等工具，不含 Xcode。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes Homebrew and other tools. Xcode is not installed."
+          }
+        }
+      }
+    },
     "已完成": {
       "localizations": {
         "zh-Hans": {
@@ -3095,6 +3427,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Installed elsewhere? Open Settings"
+          }
+        }
+      }
+    },
+    "已设置自动登录，未预装额外软件。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已设置自动登录，未预装额外软件。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic login is enabled. No additional software is installed."
           }
         }
       }
@@ -3283,6 +3631,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start at login"
+          }
+        }
+      }
+    },
+    "开箱即用，用户名和密码都是 admin。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开箱即用，用户名和密码都是 admin。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to use. The username and password are both admin."
           }
         }
       }
@@ -4135,6 +4499,22 @@
         }
       }
     },
+    "暂时取不到版本列表": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时取不到版本列表"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The version list is currently unavailable."
+          }
+        }
+      }
+    },
     "更多操作": {
       "localizations": {
         "en": {
@@ -4199,6 +4579,22 @@
         }
       }
     },
+    "最新版本 · 官方安装镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新版本 · 官方安装镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest version · Official installer"
+          }
+        }
+      }
+    },
     "未使用天数": {
       "localizations": {
         "zh-Hans": {
@@ -4211,6 +4607,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Days since last use"
+          }
+        }
+      }
+    },
+    "本地 IPSW 文件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地 IPSW 文件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local IPSW file"
           }
         }
       }
@@ -4499,6 +4911,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Starting"
+          }
+        }
+      }
+    },
+    "正在获取版本列表…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在获取版本列表…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting the version list…"
           }
         }
       }
@@ -5159,6 +5587,22 @@
         }
       }
     },
+    "种类": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "种类"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variant"
+          }
+        }
+      }
+    },
     "秒": {
       "localizations": {
         "zh-Hans": {
@@ -5267,6 +5711,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove first-boot setup"
+          }
+        }
+      }
+    },
+    "空白磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空白磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blank disk"
           }
         }
       }
@@ -5427,6 +5887,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "System disk"
+          }
+        }
+      }
+    },
+    "纯净": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯净"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vanilla"
           }
         }
       }
@@ -5683,6 +6159,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Custom"
+          }
+        }
+      }
+    },
+    "自定义 IPSW 下载地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义 IPSW 下载地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom IPSW URL"
+          }
+        }
+      }
+    },
+    "自定义镜像地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义镜像地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom image address"
           }
         }
       }
@@ -6615,6 +7123,22 @@
         }
       }
     },
+    "输入 URL": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 URL"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a URL"
+          }
+        }
+      }
+    },
     "输入下列名称确认删除，每行一个。": {
       "localizations": {
         "zh-Hans": {
@@ -6935,6 +7459,22 @@
         }
       }
     },
+    "选择系统版本，再填写虚拟机名称和配置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择系统版本，再填写虚拟机名称和配置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a system, then name and configure your VM."
+          }
+        }
+      }
+    },
     "选择网卡": {
       "localizations": {
         "zh-Hans": {
@@ -7127,6 +7667,22 @@
         }
       }
     },
+    "镜像地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜像地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image address"
+          }
+        }
+      }
+    },
     "镜像将保存在本机缓存中。": {
       "localizations": {
         "en": {
@@ -7283,6 +7839,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Softnet is required"
+          }
+        }
+      }
+    },
+    "需要宿主机升级到 macOS %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要宿主机升级到 macOS %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires macOS %@ or later on the host"
+          }
+        }
+      }
+    },
+    "预装好的系统": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预装好的系统"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preinstalled systems"
+          }
+        }
+      }
+    },
+    "预装系统": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预装系统"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preinstalled"
           }
         }
       }

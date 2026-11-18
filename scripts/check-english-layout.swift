@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 // 直接读取编译过的英文资源，使用 AppKit 的控件和系统字号测量。
 let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
@@ -66,6 +67,50 @@ checks += 3
 let settingsRow = settingsWidth - 2 * 20 - 2 * 14
 fits(localized("打开登录项设置"), font: buttonFont, width: settingsRow - 2 * 14)
 fits(localized("tart 可执行文件"), font: bodyFont, width: settingsRow - 340 - 2 * 12)
+
+// 向导最窄 560pt，展开全部版本时还需留出常显滚动条。
+let legacyScroller = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
+let sourceTileText = (560 - legacyScroller - 2 * 24 - 3 * 8) / 4 - 2 * 10
+func fitsSourceTile(_ value: String, size: CGFloat, weight: Font.Weight) {
+    let text = NSHostingView(rootView: Text(verbatim: value).font(.system(size: size, weight: weight)).fixedSize())
+    let measured = text.fittingSize.width
+    require(measured <= sourceTileText, "\(value) 磁贴文本宽 \(measured) pt，可用 \(sourceTileText) pt")
+    checks += 1
+}
+let tileTitles = ["macOS 27", "macOS 26", "macOS 15", "macOS 14", "Ubuntu 24.04", "Ubuntu 22.04", "Debian", "Fedora"]
+    + ["最新版本", "空白磁盘", "IPSW 下载地址", "本地 IPSW 文件", "镜像地址"].map { localized($0) }
+for title in tileTitles { fitsSourceTile(title, size: 12, weight: .medium) }
+let tileDetails = ["Golden Gate", "Tahoe", "Sequoia", "Sonoma", "macOS · IPSW"]
+    + ["预装系统", "从 ISO 安装", "输入 URL", "从本机选择", "从仓库克隆"].map { localized($0) }
+for detail in tileDetails { fitsSourceTile(detail, size: 10, weight: .regular) }
+
+struct ReleaseList: Decodable {
+    struct Release: Decodable { let version: String; let buildid: String; let filesize: Int64 }
+    let firmwares: [Release]
+}
+let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    .appending(path: "Packages/TartCore/Tests/TartCoreTests/Fixtures/ipsw-virtualmac.json")
+let releases = try JSONDecoder().decode(ReleaseList.self, from: Data(contentsOf: fixture)).firmwares
+for release in releases {
+    let size = (Double(release.filesize) / 1_000_000_000).formatted(.number.locale(locale).precision(.fractionLength(1)))
+    fitsSourceTile(release.version, size: 12, weight: .medium)
+    fitsSourceTile(release.buildid + " · " + size + " GB", size: 10, weight: .regular)
+}
+let detailSection: CGFloat = 500 - 2 * 24 - 2 * 14
+segments(["纯净", "基础", "含 Xcode"], width: detailSection)
+for key in ["已设置自动登录，未预装额外软件。", "已安装 Homebrew 等工具，不含 Xcode。", "在基础系统上预装 Xcode 和 Flutter，镜像较大。"] {
+    fits(localized(key), font: .systemFont(ofSize: 12), width: detailSection)
+}
+let macTitle = localized("macOS %lld %@ · 预装系统", 27, "Golden Gate")
+let installerTitle = localized("macOS %@ · 官方安装镜像", "26.6.2")
+let linuxTitle = localized("%@ · 预装系统", "Ubuntu 24.04")
+require(macTitle == "macOS 27 Golden Gate · Preinstalled", macTitle)
+require(installerTitle == "macOS 26.6.2 · Official installer", installerTitle)
+require(linuxTitle == "Ubuntu 24.04 · Preinstalled", linuxTitle)
+require(localized("<名称>") == "<name>", "空名称时缺少英文命令占位符")
+require(localized("需要宿主机升级到 macOS %@", "27.2.1").contains("27.2.1"), "升级说明缺少宿主机版本")
+require(localized("%lld 个版本", 1) == "1 version" && localized("%lld 个版本", 61) == "61 versions", "版本数量的单复数错误")
+checks += 6
 
 // 侧栏选中时用 medium，带计数的行多一个间距和数字宽度。
 let sidebarContent: CGFloat = 160 - 2 * 8 - 2 * 8 - 18 - 4

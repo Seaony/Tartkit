@@ -166,9 +166,11 @@ Tartkit 的差异点：完整的启动参数配置和冲突校验、命令预览
 
 ### 4.3 新建与复制
 
+新建窗口先用四列卡片选择来源，再填写名称和该来源适用的选项。预装 macOS 的纯净、基础和含 Xcode 三种镜像，以及预装 Linux，均交给克隆队列。官方 IPSW 按大版本展示，展开后可选小版本；每次打开先读缓存再刷新，获取失败时可选最新版本或自定义地址。名称自动避开已有虚拟机、快照和排队目标，手动清空后预览显示 `<名称>`，填写前无法新建。
+
 | tart 命令 | Tartkit 界面 |
 | --- | --- |
-| `create <名字> --from-ipsw <路径\|URL\|latest>` | 新建窗口 › macOS：选「最新版本」、本地 IPSW 文件或填 URL |
+| `create <名字> --from-ipsw <路径\|URL\|latest>` | 新建窗口 › 官方安装镜像选版本，或在「自定义」选本地 IPSW 文件、填下载地址 |
 | `create <名字> --linux` | 新建窗口 › Linux：建空盘，提示接着用「挂载 ISO」的启动配置装系统 |
 | `create --disk-size N --disk-format raw\|asif` | 新建窗口里的磁盘大小（默认 50 GB）和格式；asif 只在 macOS 26+ 可选，说明「性能更好，旧系统打不开」 |
 | `clone <来源> <新名字> [--insecure] [--concurrency N] [--stacked] [--overwrite] [--prune-limit N]` | 「克隆」窗口：来源可选本地虚拟机或填远程镜像（如 `ghcr.io/cirruslabs/macos-sequoia-base:latest`）；「堆叠磁盘」（`--stacked`，只读共享底盘，仅 macOS 镜像）、「覆盖同名虚拟机」、并发数、自动清理上限放在「高级」里 |

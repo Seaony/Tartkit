@@ -39,23 +39,47 @@ extension TransferKind {
 
 struct TransferView: View {
     let model: AppModel
+    var previewDraft: TransferDraft?
+    var advanced: Bool?
+
+    var body: some View {
+        Group {
+            if model.transfer == "create" && previewDraft == nil {
+                CreateWizard(model: model)
+            } else {
+                let kind = TransferKind(rawValue: model.transfer) ?? .create
+                let vm = [.push, .export, .clone].contains(kind) ? model.selected ?? model.machines.first?.name : nil
+                let initial = previewDraft ?? TransferDraft(kind: kind, vm: vm, file: kind == .import ? model.importURL : nil)
+                TransferForm(model: model, initial: initial, advanced: advanced,
+                             creationSource: initial.kind == .create ? .latest : nil)
+            }
+        }.id(model.transferRequest)
+    }
+}
+
+struct TransferForm: View {
+    let model: AppModel
+    let creationSource: CreateSource?
+    var goBack: ((TransferDraft, TemplateFlavor) -> Void)?
+    @State private var flavor: TemplateFlavor
     @State private var draft: TransferDraft
-    @State private var advanced = false
+    @State private var advanced: Bool
     @State private var attempted = false
     @AppStorage("pruneLimit") private var inheritedPruneLimit = 100
     @Environment(\.dismissWindow) private var dismissWindow
 
-    init(model: AppModel, previewDraft: TransferDraft? = nil, advanced: Bool? = nil) {
+    init(model: AppModel, initial: TransferDraft, advanced: Bool? = nil, creationSource: CreateSource? = nil,
+         flavor: TemplateFlavor = .base, goBack: ((TransferDraft, TemplateFlavor) -> Void)? = nil) {
         self.model = model
-        let initial = previewDraft ?? Self.initial(model)
+        self.creationSource = creationSource
+        self.goBack = goBack
         _draft = State(initialValue: initial)
-        _advanced = State(initialValue: advanced ?? (initial.kind == .clone))
+        _flavor = State(initialValue: flavor)
+        _advanced = State(initialValue: advanced ?? (initial.kind == .clone && (creationSource == nil || creationSource == .customImage)))
     }
 
-    private static func initial(_ model: AppModel) -> TransferDraft {
-        let kind = TransferKind(rawValue: model.transfer) ?? .create
-        let vm = [.push, .export, .clone].contains(kind) ? model.selected ?? model.machines.first?.name : nil
-        return TransferDraft(kind: kind, vm: vm, file: kind == .import ? model.importURL : nil)
+    private var namePool: Set<String> {
+        Set((model.machines + model.snapshots).map(\.name)).union(model.jobs.reservedNames(in: model.home))
     }
 
     var body: some View {
@@ -63,32 +87,34 @@ struct TransferView: View {
                                 linuxVMs: Set(model.details.keys.filter { model.details[$0]?.os.lowercased() == "linux" }),
                                 reservedNames: model.jobs.reservedNames(in: model.home))
         let request = draft.request(environment: model.environment)
-        let commands = request.commands(in: model.commandContext)
+        let commands = draft.formCommands(in: model.commandContext, environment: model.environment, namePlaceholder: String(localized: "<名称>"))
         VStack(alignment: .leading, spacing: 0) {
-            WindowHeading(icon: draft.kind == .create ? (draft.linux ? .linuxVM : .macVM) : draft.kind.icon,
-                          title: draft.kind.title, subtitle: subtitle, color: headingColor)
+            WindowHeading(icon: creationSource?.icon ?? draft.kind.icon,
+                          title: creationSource == nil ? draft.kind.title : "新建虚拟机",
+                          subtitle: creationSource?.detailTitle ?? subtitle, color: creationSource?.color ?? headingColor)
             ViewThatFits(in: .vertical) {
                 formContent(commands: commands).fixedSize(horizontal: false, vertical: true)
                 ScrollView { formContent(commands: commands) }.frame(height: formHeightLimit)
             }
             .frame(maxHeight: formHeightLimit)
             TartkitActionBar {
+                if let goBack { Button("上一步") { goBack(draft, flavor) } }
                 if model.installation == nil {
                     Text("没找到 tart").font(.caption).foregroundStyle(TartkitTheme.error)
-                } else if attempted, let issue {
+                } else if attempted || creationSource != nil, let issue {
                     Text(LocalizedStringKey(issue)).font(.caption).foregroundStyle(TartkitTheme.error)
                 }
                 Spacer(minLength: Space.sm)
                 Button("取消") { dismissWindow(id: "transfer") }
                     .keyboardShortcut(.cancelAction)
-                Button(draft.kind.verb, role: draft.kind == .clone && draft.overwrite ? .destructive : nil) {
+                Button(creationSource == nil ? draft.kind.verb : "新建", role: draft.kind == .clone && draft.overwrite ? .destructive : nil) {
                     attempted = true
                     guard issue == nil, let installation = model.installation else { return }
                     model.submitTransfer(draft, request: request, installation: installation)
                     dismissWindow(id: "transfer")
                 }
                 .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction)
-                .disabled(model.installation == nil)
+                .disabled(model.installation == nil || (creationSource != nil && issue != nil))
             }
         }
         .font(.system(size: 13))
@@ -97,7 +123,7 @@ struct TransferView: View {
         .tint(TartkitTheme.accent)
         .frame(minWidth: 500, idealWidth: 576, maxWidth: 720)
         .fixedSize(horizontal: false, vertical: true)
-        .onChange(of: model.transferRequest) { reset() }
+
     }
 
     private var formHeightLimit: CGFloat {
@@ -125,21 +151,22 @@ struct TransferView: View {
 
     private func formContent(commands: (preview: String, copy: String)) -> some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            if draft.kind == .create {
+            if let creationSource {
                 TartkitFormSection(title: "基本信息") {
                     row("名称") { TextField("", text: $draft.name).tartkitField().accessibilityLabel("虚拟机名称") }
-                    row("系统") {
-                        Picker("系统", selection: $draft.linux) {
-                            Text(verbatim: "macOS").tag(false)
-                            Text(verbatim: "Linux").tag(true)
-                        }.pickerStyle(.segmented).labelsHidden()
+                    if case .macOS = creationSource { flavorPicker(creationSource) }
+                }
+                if draft.kind == .create {
+                    TartkitFormSection(title: "安装与磁盘") { createDiskFields }
+                } else if creationSource == .customImage {
+                    TartkitFormSection(title: "远程镜像") {
+                        row("镜像地址") { TextField("主机/仓库:标签", text: $draft.source).tartkitField() }
                     }
                 }
-                TartkitFormSection(title: "安装与磁盘") { createDiskFields }
             } else {
                 TartkitFormSection(title: "基本信息") { transferFields }
             }
-            if [.clone, .pull, .push].contains(draft.kind) {
+            if [.clone, .pull, .push].contains(draft.kind) && (creationSource == nil || creationSource == .customImage) {
                 TartkitFormSection {
                     Button { advanced.toggle() } label: {
                         HStack(spacing: Space.sm) {
@@ -161,31 +188,38 @@ struct TransferView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func reset() {
-        draft = Self.initial(model)
-        attempted = false
-        advanced = draft.kind == .clone
+    private func flavorPicker(_ source: CreateSource) -> some View {
+        row("种类") {
+            Picker("种类", selection: Binding(get: { flavor }, set: { value in
+                let defaultName = source.draft(flavor: flavor, existing: namePool).name
+                let replacement = source.draft(flavor: value, existing: namePool)
+                draft.source = replacement.source
+                if draft.name == defaultName { draft.name = replacement.name }
+                flavor = value
+            })) {
+                Text("纯净").tag(TemplateFlavor.vanilla)
+                Text("基础").tag(TemplateFlavor.base)
+                Text("含 Xcode").tag(TemplateFlavor.xcode)
+            }.labelsHidden().pickerStyle(.segmented)
+            switch flavor {
+            case .vanilla: hint("已设置自动登录，未预装额外软件。")
+            case .base: hint("已安装 Homebrew 等工具，不含 Xcode。")
+            case .xcode: hint("在基础系统上预装 Xcode 和 Flutter，镜像较大。")
+            }
+        }
     }
 
     @ViewBuilder private var createDiskFields: some View {
-        if draft.linux {
-            hint("建好后，在启动配置中挂载 ARM64 安装 ISO。")
-        } else {
-            row("安装镜像") {
-                Picker("安装镜像", selection: $draft.ipsw) {
-                    Text("最新版本").tag(TransferDraft.IPSW.latest)
-                    Text("本地文件").tag(TransferDraft.IPSW.file)
-                    Text("下载地址").tag(TransferDraft.IPSW.url)
-                }.labelsHidden()
-            }
-            if draft.ipsw == .file {
-                row("IPSW 文件") {
-                    choose(draft.ipswLocation.isEmpty ? nil : URL(filePath: draft.ipswLocation)) {
-                        if let url = openFile(extension: "ipsw") { draft.ipswLocation = url.path }
-                    }
+        if draft.linux { hint("建好后，在启动配置中挂载 ARM64 安装 ISO。") }
+        if creationSource == .localFile {
+            row("IPSW 文件") {
+                choose(draft.ipswLocation.isEmpty ? nil : URL(filePath: draft.ipswLocation)) {
+                    if let url = openFile(extension: "ipsw") { draft.ipswLocation = url.path }
                 }
-            } else if draft.ipsw == .url {
-                row("下载地址") { TextField("https://", text: $draft.ipswLocation).tartkitField().accessibilityLabel("IPSW 下载地址") }
+            }
+        } else if creationSource == .customURL {
+            row("IPSW 下载地址") {
+                TextField("https://", text: $draft.ipswLocation).tartkitField().accessibilityLabel("IPSW 下载地址")
             }
         }
         row("磁盘大小") { number($draft.diskSize, label: "磁盘大小", unit: "GB") }
@@ -324,7 +358,7 @@ struct TransferCommandLine: View {
         HStack(spacing: Space.md) {
             CommandText(preview, replay: replay).frame(maxWidth: .infinity, alignment: .leading)
             Button { AppConnections.copy(replay) } label: { PhIcon(.copy) }
-                .buttonStyle(FlatIconButtonStyle()).help("复制命令").accessibilityLabel("复制命令")
+                .buttonStyle(FlatIconButtonStyle()).disabled(replay.isEmpty).help("复制命令").accessibilityLabel("复制命令")
         }
     }
 }

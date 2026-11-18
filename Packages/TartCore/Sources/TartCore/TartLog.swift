@@ -75,9 +75,19 @@ public enum TartLog {
         }
     }
 
+    static func info(_ category: Category, message: String, directory: URL = directory) {
+        let logger = Logger(subsystem: "com.seaony.Tartkit", category: category.rawValue)
+        logger.info("\(message, privacy: .public)")
+        append(category, message: message, directory: directory, logger: logger)
+    }
+
     public static func error(_ category: Category, message: String, directory: URL = directory) {
         let logger = Logger(subsystem: "com.seaony.Tartkit", category: category.rawValue)
         logger.error("\(message, privacy: .public)")
+        append(category, message: message, directory: directory, logger: logger)
+    }
+
+    private static func append(_ category: Category, message: String, directory: URL, logger: Logger) {
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             // 主应用和独立监督进程共用这个目录，轮换和追加必须按顺序完成。
