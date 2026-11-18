@@ -10,6 +10,8 @@ import TartCore
                               diskFormat: "raw", display: "1440x900pt", macAddress: "86:44:0f:12:49:26", state: .stopped)
         let json = #"{"cpuCountMin":2,"memorySizeMin":4294967296,"displayRefit":true}"#
         let config = try JSONDecoder().decode(VMConfig.self, from: Data(json.utf8))
+        var randomDraft = HardwareDraft(detail: detail, config: config, sshUser: "admin")
+        randomDraft.randomMAC = true
         model.details[vm.name] = detail
         for dark in [false, true] {
             let suffix = dark ? "dark" : "light"
@@ -18,6 +20,8 @@ import TartCore
                 to: directory.appending(path: "overview-\(suffix).png"), dark: dark)
             try DevelopmentPreview.saveNative(HardwareEditor(model: model, vm: vm, detail: detail, configuration: config),
                 to: directory.appending(path: "hardware-\(suffix).png"), dark: dark)
+            try DevelopmentPreview.saveNative(HardwareEditor(model: model, vm: vm, draft: randomDraft),
+                to: directory.appending(path: "hardware-random-\(suffix).png"), dark: dark)
             try DevelopmentPreview.saveNative(ResolverView(model: model, vm: vm, resolver: .constant("dhcp"),
                                                          wait: .constant(0), address: .constant(nil)),
                 to: directory.appending(path: "resolver-\(suffix).png"), dark: dark)

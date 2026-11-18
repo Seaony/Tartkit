@@ -52,7 +52,7 @@ struct PanelView: View {
                         PanelIconButton(icon: .list, title: "列表视图") { list = true }
                             .background(isList ? TartkitTheme.selection : .clear, in: .rect(cornerRadius: 6))
                     }
-                    PanelIconButton(icon: .plus, title: "新建虚拟机") { model.transfer = "create"; openWindow(id: "manager") }
+                    PanelIconButton(icon: .plus, title: "新建虚拟机") { model.openTransfer("create"); openWindow(id: "transfer") }
                 }
             }
             .padding(.horizontal, Space.lg).frame(height: 44)
@@ -125,8 +125,8 @@ struct PanelView: View {
                 PhIcon(.cube, size: 32).foregroundStyle(TartkitTheme.tertiaryText)
                 Text("没有虚拟机").foregroundStyle(TartkitTheme.secondaryText)
                 HStack {
-                    Button("新建…") { model.transfer = "create"; openWindow(id: "manager") }
-                    Button("拉取镜像…") { model.transfer = "pull"; openWindow(id: "manager") }
+                    Button("新建…") { model.openTransfer("create"); openWindow(id: "transfer") }
+                    Button("拉取镜像…") { model.openTransfer("pull"); openWindow(id: "transfer") }
                 }.buttonStyle(FlatButtonStyle())
             } else {
                 items

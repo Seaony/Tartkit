@@ -97,6 +97,22 @@
         }
       }
     },
+    "0 表示整块上传。GHCR 要求小于 4 MB，ECR 要求大于 5 MB，GCR 仅支持整块上传。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 表示整块上传。GHCR 要求小于 4 MB，ECR 要求大于 5 MB，GCR 仅支持整块上传。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use 0 for a single upload. GHCR requires chunks under 4 MB, ECR over 5 MB. GCR only supports single uploads."
+          }
+        }
+      }
+    },
     "ARP 邻居表": {
       "localizations": {
         "zh-Hans": {
@@ -109,6 +125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "ARP table"
+          }
+        }
+      }
+    },
+    "ASIF 性能更好，需要 macOS 26 或更新版本。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ASIF 性能更好，需要 macOS 26 或更新版本。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ASIF improves performance and requires macOS 26 or later."
           }
         }
       }
@@ -157,6 +189,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "IP"
+          }
+        }
+      }
+    },
+    "IPSW 下载地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSW 下载地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSW download URL"
+          }
+        }
+      }
+    },
+    "IPSW 文件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSW 文件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPSW file"
           }
         }
       }
@@ -289,6 +353,22 @@
         }
       }
     },
+    "https://": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://"
+          }
+        }
+      }
+    },
     "tart 可执行文件": {
       "localizations": {
         "zh-Hans": {
@@ -333,6 +413,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last used %@"
+          }
+        }
+      }
+    },
+    "下载地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download URL"
           }
         }
       }
@@ -417,6 +513,22 @@
         }
       }
     },
+    "主机/仓库:标签": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主机/仓库:标签"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "host/repository:tag"
+          }
+        }
+      }
+    },
     "仅与本机通信": {
       "localizations": {
         "zh-Hans": {
@@ -429,6 +541,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host only"
+          }
+        }
+      }
+    },
+    "仅适用于 macOS 镜像，底盘由副本只读共享。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅适用于 macOS 镜像，底盘由副本只读共享。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For macOS images only. Clones share a read-only base disk."
           }
         }
       }
@@ -477,6 +605,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "The longest prefix wins. Matching prefixes are blocked."
+          }
+        }
+      }
+    },
+    "使用 HTTP 连接": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 HTTP 连接"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect over HTTP"
+          }
+        }
+      }
+    },
+    "使用堆叠磁盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用堆叠磁盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use stacked disk"
           }
         }
       }
@@ -541,6 +701,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save"
+          }
+        }
+      }
+    },
+    "保存位置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存位置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to"
           }
         }
       }
@@ -673,6 +849,22 @@
         }
       }
     },
+    "克隆": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "克隆"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clone"
+          }
+        }
+      }
+    },
     "克隆…": {
       "localizations": {
         "zh-Hans": {
@@ -685,6 +877,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clone…"
+          }
+        }
+      }
+    },
+    "克隆虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "克隆虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clone Virtual Machine"
           }
         }
       }
@@ -913,6 +1121,38 @@
         }
       }
     },
+    "分块大小": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分块大小"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chunk size"
+          }
+        }
+      }
+    },
+    "分块大小须为非负整数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分块大小须为非负整数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chunk size must be zero or a positive integer"
+          }
+        }
+      }
+    },
     "分辨率": {
       "localizations": {
         "zh-Hans": {
@@ -1137,6 +1377,22 @@
         }
       }
     },
+    "同时写入本地缓存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同时写入本地缓存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache images locally"
+          }
+        }
+      }
+    },
     "同步方式": {
       "localizations": {
         "zh-Hans": {
@@ -1261,6 +1517,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Command"
+          }
+        }
+      }
+    },
+    "命令与输出": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "命令与输出"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command and output"
           }
         }
       }
@@ -1409,6 +1681,22 @@
         }
       }
     },
+    "堆叠磁盘仅支持 macOS 镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "堆叠磁盘仅支持 macOS 镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stacked disks require a macOS image"
+          }
+        }
+      }
+    },
     "声音": {
       "localizations": {
         "zh-Hans": {
@@ -1537,6 +1825,22 @@
         }
       }
     },
+    "失败": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed"
+          }
+        }
+      }
+    },
     "好": {
       "localizations": {
         "zh-Hans": {
@@ -1633,6 +1937,22 @@
         }
       }
     },
+    "安装镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore image"
+          }
+        }
+      }
+    },
     "客户端代理": {
       "localizations": {
         "zh-Hans": {
@@ -1697,6 +2017,22 @@
         }
       }
     },
+    "导入": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
     "导入…": {
       "localizations": {
         "zh-Hans": {
@@ -1713,6 +2049,38 @@
         }
       }
     },
+    "导入虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Virtual Machine"
+          }
+        }
+      }
+    },
+    "导出": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
     "导出…": {
       "localizations": {
         "zh-Hans": {
@@ -1725,6 +2093,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export…"
+          }
+        }
+      }
+    },
+    "导出虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Virtual Machine"
           }
         }
       }
@@ -1809,6 +2193,38 @@
         }
       }
     },
+    "已取消": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        }
+      }
+    },
+    "已完成": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed"
+          }
+        }
+      }
+    },
     "已挂起": {
       "localizations": {
         "zh-Hans": {
@@ -1873,6 +2289,38 @@
         }
       }
     },
+    "并发数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "并发数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concurrency"
+          }
+        }
+      }
+    },
+    "并发数须为正整数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "并发数须为正整数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concurrency must be a positive integer"
+          }
+        }
+      }
+    },
     "应用不可撤销的更改？": {
       "localizations": {
         "zh-Hans": {
@@ -1901,6 +2349,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apply changes"
+          }
+        }
+      }
+    },
+    "建好后，在启动配置中挂载 ARM64 安装 ISO。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建好后，在启动配置中挂载 ARM64 安装 ISO。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After creation, attach an ARM64 installer ISO in a launch profile."
           }
         }
       }
@@ -1965,6 +2429,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Force stop"
+          }
+        }
+      }
+    },
+    "归档文件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档文件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive"
           }
         }
       }
@@ -2049,6 +2529,22 @@
         }
       }
     },
+    "拉取": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拉取"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull"
+          }
+        }
+      }
+    },
     "拉取…": {
       "localizations": {
         "zh-Hans": {
@@ -2061,6 +2557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pull…"
+          }
+        }
+      }
+    },
+    "拉取镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拉取镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull Image"
           }
         }
       }
@@ -2145,6 +2657,38 @@
         }
       }
     },
+    "排队中": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排队中"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queued"
+          }
+        }
+      }
+    },
+    "推送": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push"
+          }
+        }
+      }
+    },
     "推送…": {
       "localizations": {
         "zh-Hans": {
@@ -2157,6 +2701,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Push…"
+          }
+        }
+      }
+    },
+    "推送目标": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送目标"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinations"
+          }
+        }
+      }
+    },
+    "推送镜像": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推送镜像"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push Image"
           }
         }
       }
@@ -2209,6 +2785,22 @@
         }
       }
     },
+    "新建": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
     "新建…": {
       "localizations": {
         "zh-Hans": {
@@ -2236,7 +2828,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New virtual machine"
+            "value": "New Virtual Machine"
           }
         }
       }
@@ -2305,6 +2897,22 @@
         }
       }
     },
+    "暂无任务": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无任务"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No jobs yet"
+          }
+        }
+      }
+    },
     "暂无启动日志": {
       "localizations": {
         "zh-Hans": {
@@ -2353,6 +2961,54 @@
         }
       }
     },
+    "最新版本": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新版本"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest version"
+          }
+        }
+      }
+    },
+    "本地名称或远程镜像名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地名称或远程镜像名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local name or remote image"
+          }
+        }
+      }
+    },
+    "本地文件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地文件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local file"
+          }
+        }
+      }
+    },
     "来源": {
       "localizations": {
         "zh-Hans": {
@@ -2365,6 +3021,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Source"
+          }
+        }
+      }
+    },
+    "来源与新名称不能相同": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源与新名称不能相同"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a different name for the clone"
           }
         }
       }
@@ -2397,6 +3069,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Look up"
+          }
+        }
+      }
+    },
+    "标签": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Labels"
+          }
+        }
+      }
+    },
+    "标签须使用 key=value 格式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签须使用 key=value 格式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter labels in key=value format"
           }
         }
       }
@@ -2449,6 +3153,22 @@
         }
       }
     },
+    "正在取消": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在取消"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelling"
+          }
+        }
+      }
+    },
     "正在启动": {
       "localizations": {
         "zh-Hans": {
@@ -2461,6 +3181,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Starting"
+          }
+        }
+      }
+    },
+    "每行一个 key=value": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每行一个 key=value"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One key=value per line"
+          }
+        }
+      }
+    },
+    "每行一个镜像名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每行一个镜像名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One image name per line"
           }
         }
       }
@@ -2593,6 +3345,22 @@
         }
       }
     },
+    "清理上限须为非负整数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理上限须为非负整数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prune limit must be zero or a positive integer"
+          }
+        }
+      }
+    },
     "用启动配置启动": {
       "localizations": {
         "zh-Hans": {
@@ -2673,6 +3441,38 @@
         }
       }
     },
+    "磁盘大小": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘大小"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk size"
+          }
+        }
+      }
+    },
+    "磁盘大小须为正整数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘大小须为正整数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk size must be a positive integer"
+          }
+        }
+      }
+    },
     "磁盘容量": {
       "localizations": {
         "zh-Hans": {
@@ -2701,6 +3501,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The disk can only grow. Its current capacity is %lld GB."
+          }
+        }
+      }
+    },
+    "磁盘格式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘格式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk format"
           }
         }
       }
@@ -2881,6 +3697,22 @@
         }
       }
     },
+    "系统": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        }
+      }
+    },
     "系统快捷键发给虚拟机": {
       "localizations": {
         "zh-Hans": {
@@ -3057,6 +3889,22 @@
         }
       }
     },
+    "自动清理上限": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动清理上限"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prune limit"
+          }
+        }
+      }
+    },
     "自动登录": {
       "localizations": {
         "zh-Hans": {
@@ -3116,7 +3964,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Virtual machines"
+            "value": "Virtual machine"
           }
         }
       }
@@ -3165,6 +4013,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop the VM to edit its configuration"
+          }
+        }
+      }
+    },
+    "虚拟机名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual machine name"
+          }
+        }
+      }
+    },
+    "虚拟机名称不能是路径或选项": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机名称不能是路径或选项"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a name without a path or leading hyphen"
           }
         }
       }
@@ -3245,6 +4125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The VM configuration is not available yet."
+          }
+        }
+      }
+    },
+    "覆盖同名虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "覆盖同名虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overwrite existing virtual machine"
           }
         }
       }
@@ -3377,6 +4273,22 @@
         }
       }
     },
+    "该名称已被使用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该名称已被使用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This name is already in use"
+          }
+        }
+      }
+    },
     "请先停止虚拟机": {
       "localizations": {
         "zh-Hans": {
@@ -3425,6 +4337,22 @@
         }
       }
     },
+    "请填写推送目标": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请填写推送目标"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a push destination"
+          }
+        }
+      }
+    },
     "请输入 SSH 用户名。": {
       "localizations": {
         "zh-Hans": {
@@ -3457,6 +4385,22 @@
         }
       }
     },
+    "请输入完整的 IPSW 下载地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入完整的 IPSW 下载地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a complete IPSW download URL"
+          }
+        }
+      }
+    },
     "请输入宽×高，例如 1440x900。": {
       "localizations": {
         "zh-Hans": {
@@ -3469,6 +4413,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter width x height, for example 1440x900."
+          }
+        }
+      }
+    },
+    "请输入虚拟机名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入虚拟机名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a virtual machine name"
+          }
+        }
+      }
+    },
+    "请输入远程镜像名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入远程镜像名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a remote image name"
+          }
+        }
+      }
+    },
+    "请选择 IPSW 文件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择 IPSW 文件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose an IPSW file"
+          }
+        }
+      }
+    },
+    "请选择克隆来源": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择克隆来源"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a clone source"
+          }
+        }
+      }
+    },
+    "请选择导入文件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择导入文件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a file to import"
+          }
+        }
+      }
+    },
+    "请选择导出位置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择导出位置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose an export destination"
+          }
+        }
+      }
+    },
+    "请选择虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a virtual machine"
           }
         }
       }
@@ -3501,6 +4557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fit resolution to window"
+          }
+        }
+      }
+    },
+    "跟随设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use settings"
           }
         }
       }
@@ -3617,6 +4689,22 @@
         }
       }
     },
+    "进行中": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进行中"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In progress"
+          }
+        }
+      }
+    },
     "远程虚拟机镜像": {
       "localizations": {
         "zh-Hans": {
@@ -3661,6 +4749,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quit"
+          }
+        }
+      }
+    },
+    "退出码 %d": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出码 %d"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit code %d"
+          }
+        }
+      }
+    },
+    "选取": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选取"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
           }
         }
       }

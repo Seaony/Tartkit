@@ -4,6 +4,15 @@ import TartCore
 
 @MainActor enum ManagementPreview {
     static func render() throws {
+        let now = Date.now
+        let locale = Locale(identifier: "zh-Hans")
+        let recent = ManagerView.lastUsed(now, now: now, locale: locale)
+        for offset in [-59.9, 0, 3_600, 86_400] {
+            assert(ManagerView.lastUsed(now.addingTimeInterval(offset), now: now, locale: locale) == recent)
+        }
+        for offset in [-60.0, -3_600, -86_400] {
+            assert(ManagerView.lastUsed(now.addingTimeInterval(offset), now: now, locale: locale).contains("前"))
+        }
         let directory = URL(filePath:"/tmp/tartkit-ui-preview/M2")
         try OverviewPreview.render(to: directory)
         let model = AppModel(profileFile: directory.appending(path:"profiles.json"))

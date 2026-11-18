@@ -29,12 +29,21 @@ final class AppModel {
         temporaryProfile = temporary
         editorRequest = UUID()
     }
+    var transferRequest = UUID()
+    var settlingTransfers = 0
+    var hasPendingTransfers: Bool { settlingTransfers > 0 || jobs.jobs.contains { $0.state.isActive } }
+    func openTransfer(_ kind: String, file: URL? = nil) {
+        transfer = kind
+        importURL = file
+        transferRequest = UUID()
+    }
     var transfer = "create"
     var importURL: URL?
     var snapshots: [VM] = []
     var hostCPU = ProcessInfo.processInfo.processorCount
     var hostMemory = Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024))
     var store: ProfileStore?
+    let jobs = JobQueue()
     let launcher = RunLauncher()
     private var searchID = UUID()
     private var lastIPProbe: [String: Date] = [:]
@@ -210,6 +219,7 @@ final class AppModel {
                 }
                 if let current = try await client?.get(vm.name), current.running { confirmed = true; await refresh(); break }
             }
+            if confirmed { FirstBootEligibility.consume(vm:vm.name,home:home) }
             if confirmed, profile.provisioning != nil, let store,
                var saved = store.vms[vm.name]?.profiles.first(where: { $0.id == profile.id && $0.provisioning != nil }) {
                 saved.provisioning = nil
@@ -231,7 +241,7 @@ final class AppModel {
             supportsNested: VZGenericPlatformConfiguration.isNestedVirtualizationSupported,
             hasRosetta: VZLinuxRosettaDirectoryShare.availability == .installed,
             hasMachineIdentifier: config.hasMachineIdentifier,
-            canProvision: UserDefaults.standard.stringArray(forKey: "unbootedModernMacs")?.contains(vm.name) == true,
+            canProvision: FirstBootEligibility.contains(vm: vm.name, home: home),
             macAddress: detail.macAddress, runningMACs: Set(machines.filter { $0.running && $0.name != vm.name }.compactMap { details[$0.name]?.macAddress }),
             resuming: vm.state == .suspended)
     }

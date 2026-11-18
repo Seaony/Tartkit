@@ -25,6 +25,7 @@ targets:
     sources:
       - App
       - Features/Management
+      - Features/Transfers
       - Features/Profiles
       - Features/Overview
       - path: docs/THIRD_PARTY_NOTICES.md
@@ -46,6 +47,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.seaony.Tartkit
+        CODE_SIGN_ENTITLEMENTS: App/Tartkit.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Tartkit

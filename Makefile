@@ -13,8 +13,8 @@ test:
 	swift test --package-path Packages/TartCore
 
 format:
-	rg --files App Packages -g '*.swift' -0 | xargs -0 xcrun swift-format format --in-place
+	rg --files App Features Packages -g '*.swift' -0 | xargs -0 xcrun swift-format format --in-place
 
 run: build
-	@pkill -x -U "$$(id -u)" Tartkit || true
+	@swift scripts/stop-development-app.swift
 	open -gj "$(APP)"

@@ -88,6 +88,8 @@ struct BasicProfileTab: View {
                         .font(.callout.monospaced()).textSelection(.enabled)
                     note("安装后按说明设置 SUID，或仅允许 softnet 免密使用 sudo 来创建网络接口。")
                     Link("查看 softnet 权限说明", destination: URL(string: "https://github.com/cirruslabs/softnet#installing")!)
+                        .foregroundStyle(TartkitTheme.accent).tint(TartkitTheme.accent)
+                        .pointerStyle(.link)
                 }
             }
             NetworkRules(title: "允许的网段", values: $profile.network.allow)
@@ -120,7 +122,7 @@ private struct NetworkRules: View {
                 }
             }
             HStack {
-                TextField(title, text: $draft, prompt: Text(verbatim: "192.168.1.0/24"))
+                TextField(title, text: $draft, prompt: Text(verbatim: "10.0.0.0/8"))
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(add)
                 RuleButton(icon: .plus, label: "添加网段", action: add)
@@ -168,8 +170,8 @@ private struct PortForwards: View {
                     .monospacedDigit()
                 }
                 GridRow {
-                    TextField("外部端口", text: $outside, prompt: Text(verbatim: "2222"))
-                    TextField("虚拟机端口", text: $inside, prompt: Text(verbatim: "22"))
+                    TextField("外部端口", text: $outside, prompt: Text("外部端口"))
+                    TextField("虚拟机端口", text: $inside, prompt: Text("虚拟机端口"))
                     RuleButton(icon: .plus, label: "添加端口转发", action: add)
                         .disabled(!valid)
                 }

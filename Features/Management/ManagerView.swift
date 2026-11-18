@@ -24,7 +24,7 @@ struct ManagerView: View {
                         sidebarRow("vm/" + vm.name, title:vm.name, icon:model.details[vm.name]?.os == "linux" ? .linux : .macOS)
                     }
                     ForEach([("cache","镜像缓存",PhIconName.download),("jobs","任务",.jobs),("storage","存储",.storage),("registry","仓库",.registry)],id:\.0) { item in
-                        sidebarRow(item.0,title:NSLocalizedString(item.1,comment:""),icon:item.2, count:item.0 == "cache" ? model.images.count : nil)
+                        sidebarRow(item.0,title:NSLocalizedString(item.1,comment:""),icon:item.2, count:item.0 == "cache" ? model.images.count : item.0 == "jobs" ? model.jobs.jobs.filter { $0.state.isActive }.count : nil)
                             .overlay(alignment: .top) {
                                 if item.0 == "cache" && !model.machines.isEmpty {
                                     Divider().offset(y: -Space.xs / 2)
@@ -55,6 +55,8 @@ struct ManagerView: View {
                     Text("已选择 \(batch.count) 台虚拟机").font(.title2)
                     Button("删除所选虚拟机…") { input = ""; action = "delete" }
                         .disabled(model.machines.contains { batch.contains("vm/" + $0.name) && $0.running })
+                } else if page == "jobs" {
+                    JobsView(model:model)
                 } else if page == "cache" {
                     List(model.images) { vm in HStack { Text(verbatim: vm.name); Spacer(); Text(verbatim: "\(vm.sizeGB) GB") } }
                 } else if page != "vms" {
@@ -87,6 +89,7 @@ struct ManagerView: View {
         }
         .frame(minWidth: 760,minHeight: 490)
         .background(WindowPresence())
+        .tartImportDrop(model:model)
         .toolbar {
             Button("导入…") { transfer("import") }
             Button("拉取…") { transfer("pull") }
@@ -163,16 +166,23 @@ struct ManagerView: View {
                     Divider()
                     Button("临时调整后启动…") { model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:true); openWindow(id:"profile") }
                 } label: {
-                    PhIcon(.chevron, size: 13)
-                        .frame(width: 28, height: 28).contentShape(Rectangle())
+                    PhIcon(.chevron, size: 13).frame(width: 28, height: 28).contentShape(Rectangle())
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden)
-                .fixedSize().accessibilityLabel("启动配置")
+                .fixedSize().frame(width: 28, height: 28)
+                .overlay {
+                    TartkitTheme.primaryText.overlay {
+                        PhIcon(.chevron, size: 13).foregroundStyle(TartkitTheme.background)
+                    }
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                }
+                .accessibilityLabel("启动配置")
                 .disabled(vm.running)
                 .opacity(vm.running ? 0.5 : 1)
             }
             .foregroundStyle(TartkitTheme.background)
-            .background(TartkitTheme.primaryText, in: .rect(cornerRadius: Radius.control))
+            .background(TartkitTheme.primaryText)
+            .clipShape(.rect(cornerRadius: Radius.control))
             .pointerStyle(.link)
             .disabled(model.busy.contains(vm.name))
             Menu {
@@ -235,7 +245,7 @@ struct ManagerView: View {
         }.padding(Space.margin).frame(width:430)
     }
 
-    func transfer(_ kind: String) { model.transfer = kind; openWindow(id:"transfer") }
+    func transfer(_ kind: String) { model.openTransfer(kind); openWindow(id:"transfer") }
 }
 
 struct CommandBar: View {

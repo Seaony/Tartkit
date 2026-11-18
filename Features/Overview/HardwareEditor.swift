@@ -15,11 +15,14 @@ struct HardwareEditor: View {
     @State private var error: String?
 
     init(model: AppModel, vm: VM, detail: VMDetail, configuration: VMConfig) {
+        let user = model.store?.vms[vm.name]?.sshUser ?? "admin"
+        self.init(model: model, vm: vm, draft: HardwareDraft(detail: detail, config: configuration, sshUser: user))
+    }
+
+    init(model: AppModel, vm: VM, draft: HardwareDraft) {
         self.model = model
         self.vm = vm
-        let user = model.store?.vms[vm.name]?.sshUser ?? "admin"
-        self.initialUser = user
-        let draft = HardwareDraft(detail: detail, config: configuration, sshUser: user)
+        self.initialUser = draft.sshUser
         self._draft = State(initialValue: draft)
         self._preset = State(initialValue: Self.presets.contains(draft.display) ? draft.display : "")
     }
@@ -31,8 +34,10 @@ struct HardwareEditor: View {
             Text("修改配置").font(.title2.bold())
             Form {
                 LabeledContent("CPU") {
-                    Stepper(value: $draft.cpu, in: draft.config.minimumCPU...max(draft.config.minimumCPU, ProcessInfo.processInfo.processorCount)) {
+                    HStack(spacing: Space.sm) {
                         Text("\(draft.cpu) 核").monospacedDigit()
+                        Stepper("CPU", value: $draft.cpu, in: draft.config.minimumCPU...max(draft.config.minimumCPU, ProcessInfo.processInfo.processorCount))
+                            .labelsHidden().accessibilityValue(Text("\(draft.cpu) 核"))
                     }
                 }
                 LabeledContent("内存") {
@@ -59,7 +64,10 @@ struct HardwareEditor: View {
                 Toggle("跟随窗口自动调整分辨率", isOn: $draft.refit)
                 LabeledContent("MAC") {
                     HStack {
-                        TextField("MAC", text: $draft.mac).labelsHidden().disabled(draft.randomMAC).frame(width: 152)
+                        TextField("MAC", text: $draft.mac)
+                            .labelsHidden().frame(width: 152)
+                            .foregroundStyle(draft.randomMAC ? TartkitTheme.disabledText : TartkitTheme.primaryText)
+                            .disabled(draft.randomMAC)
                         Toggle("随机生成", isOn: $draft.randomMAC)
                     }
                 }
