@@ -192,6 +192,7 @@ struct SnapshotsView: View {
     var previewPendingMAC: String?
     @State private var action: Action?
     @State private var note = ""
+    @FocusState private var noteFocused: Bool
 
 
     private enum Action: Identifiable {
@@ -237,40 +238,37 @@ struct SnapshotsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack {
-                Text("快照").font(.headline)
+                Text("快照").font(.system(size: 12, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
                 Spacer()
                 Button("新建快照…") {
                     let date = Date()
                     note = ""
                     action = .create(SnapshotName.make(owner: vm.name, date: date), date)
-                }
+                }.buttonStyle(FlatButtonStyle(prominent: true))
                 .disabled(vm.state != .stopped)
             }
-            if vm.state != .stopped {
-                hint("请先关闭虚拟机，再创建或恢复快照。")
-            }
-            if let address = offline ? previewPendingMAC : operations?.pendingMAC {
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    Text("磁盘已恢复，原 MAC 尚未恢复。")
-                    CommandBar(context: model.commandContext, arguments: ["set", vm.name, "--mac", address])
-                    Button("重试恢复 MAC") { run { try await $0.retryMAC() } }
-                        .disabled(vm.state != .stopped)
-                }
-                .padding(Space.md).background(TartkitTheme.warningBackground, in: .rect(cornerRadius: Radius.row))
-            }
-            let snapshots = visibleSnapshots
-            if snapshots.count > 1 {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: Space.md) {
-                        ForEach(snapshots) { snapshotCard($0) }
+            if vm.state != .stopped { hint("请先关闭虚拟机，再创建或恢复快照。") }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: Space.md) {
+                    if let address = offline ? previewPendingMAC : operations?.pendingMAC {
+                        TartkitFormSection(title: "恢复 MAC") {
+                            HStack(spacing: Space.sm) {
+                                PhIcon(.warning).foregroundStyle(TartkitTheme.warning)
+                                Text("磁盘已恢复，原 MAC 尚未恢复。")
+                                Spacer(minLength: 0)
+                                Button("重试恢复 MAC") { run { try await $0.retryMAC() } }
+                                    .disabled(vm.state != .stopped)
+                            }
+                        }
+                        CommandBar(context: model.commandContext, arguments: ["set", vm.name, "--mac", address])
+                    }
+                    if visibleSnapshots.isEmpty {
+                        TartkitFormSection { Text("没有快照").foregroundStyle(TartkitTheme.secondaryText) }
+                    } else {
+                        ForEach(visibleSnapshots) { snapshot in snapshotCard(snapshot) }
                     }
                 }
-                .scrollBounceBehavior(.basedOnSize)
-            } else if let snapshot = snapshots.first {
-                snapshotCard(snapshot)
-            } else {
-                Text("没有快照").foregroundStyle(TartkitTheme.secondaryText)
-            }
+            }.scrollBounceBehavior(.basedOnSize)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(FlatButtonStyle())
@@ -280,13 +278,21 @@ struct SnapshotsView: View {
 
     private func snapshotCard(_ snapshot: VM) -> some View {
         let record = metadata[snapshot.name]
-        return VStack(alignment: .leading, spacing: Space.sm) {
-            if let date = record?.createdAt ?? SnapshotName(snapshot.name)?.date {
-                Text(date, format: .dateTime.year().month(.abbreviated).day().hour().minute().second()).font(.headline)
+        return TartkitFormSection {
+            HStack(alignment: .top, spacing: Space.md) {
+                PhIcon(.snapshots, size: 20).foregroundStyle(TartkitTheme.locationColor("purple"))
+                    .padding(.top, 2)
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    if let date = record?.createdAt ?? SnapshotName(snapshot.name)?.date {
+                        Text(date, format: .dateTime.year().month(.abbreviated).day().hour().minute().second())
+                            .font(.headline)
+                    }
+                    Text(verbatim: snapshot.name).font(.caption.monospaced()).textSelection(.enabled)
+                        .foregroundStyle(TartkitTheme.secondaryText)
+                    if let note = record?.note, !note.isEmpty { Text(verbatim: note).textSelection(.enabled) }
+                }
             }
-            Text(verbatim: snapshot.name).font(.caption.monospaced()).textSelection(.enabled)
-            if let note = record?.note, !note.isEmpty { Text(verbatim: note).textSelection(.enabled) }
-            HStack {
+            HStack(spacing: Space.sm) {
                 Button("恢复…") { action = .restore(snapshot.name) }
                     .disabled(vm.state != .stopped || snapshot.state != .stopped)
                 Button("编辑备注…") { note = record?.note ?? ""; action = .note(snapshot.name) }
@@ -295,34 +301,38 @@ struct SnapshotsView: View {
                     .disabled(snapshot.state != .stopped)
             }
         }
-        .padding(Space.md)
-        .background(TartkitTheme.surface, in: .rect(cornerRadius: Radius.card))
     }
 
     private func sheet(_ selected: Action) -> some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            Text(selected.title).font(.title3.weight(.semibold))
-            Text(verbatim: selected.id).font(.callout.monospaced()).textSelection(.enabled)
-            switch selected {
-            case .create, .note:
-                TextField("备注（可选）", text: $note, axis: .vertical)
-                    .textFieldStyle(.roundedBorder).lineLimit(2...4)
-            case .restore:
-                hint("恢复会覆盖当前虚拟机的磁盘和配置。")
-                if metadata[selected.id]?.originalMAC == nil { hint("此快照没有原 MAC 记录，将保留虚拟机当前的 MAC。") }
-            case .delete:
-                hint("删除后无法再用此快照恢复。")
-            }
-            let commands = arguments(for: selected)
-            let context = model.commandContext
-            if !commands.isEmpty {
-                HStack(alignment: .top) {
-                    Text(verbatim: commands.map(context.preview).joined(separator: "\n")).font(.caption.monospaced()).textSelection(.enabled)
-                    Spacer()
-                    Button("复制命令") { AppConnections.copy(commands.map(context.copyCommand).joined(separator: " &&\n")) }
+        VStack(spacing: 0) {
+            WindowHeading(icon: selected.role == .destructive ? .warning : .snapshots, title: selected.title,
+                          subtitle: sheetSubtitle(selected),
+                          color: selected.role == .destructive ? TartkitTheme.error : TartkitTheme.locationColor("purple"))
+            VStack(alignment: .leading, spacing: Space.xl) {
+                TartkitFormSection(title: "快照") {
+                    Text(verbatim: selected.id).font(.callout.monospaced()).textSelection(.enabled)
+                    switch selected {
+                    case .create, .note:
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text("备注（可选）").font(.system(size: 13))
+                            TextField("", text: $note, axis: .vertical)
+                                .accessibilityLabel("备注（可选）").labelsHidden().textFieldStyle(.plain).lineLimit(2...4).focused($noteFocused)
+                                .padding(.horizontal, 10).padding(.vertical, Space.sm)
+                                .background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                                        .strokeBorder(noteFocused ? TartkitTheme.focus : TartkitTheme.border, lineWidth: noteFocused ? 2 : 0.5)
+                                }
+                        }
+                    case .restore:
+                        if metadata[selected.id]?.originalMAC == nil { hint("此快照没有原 MAC 记录，将保留虚拟机当前的 MAC。") }
+                    case .delete: EmptyView()
+                    }
                 }
-            }
-            HStack {
+                let commands = arguments(for: selected)
+                if !commands.isEmpty { StorageCommandList(context: model.commandContext, operations: commands) }
+            }.padding(Space.margin)
+            TartkitActionBar {
                 Spacer()
                 Button("取消") { action = nil }.keyboardShortcut(.cancelAction)
                 Button(role: selected.role) {
@@ -343,9 +353,17 @@ struct SnapshotsView: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(Space.margin).frame(width: 500)
+        .frame(width: 500)
+        .foregroundStyle(TartkitTheme.primaryText)
         .background(TartkitTheme.background)
-        .buttonStyle(FlatButtonStyle())
+    }
+
+    private func sheetSubtitle(_ selected: Action) -> String? {
+        switch selected {
+        case .restore: String(localized: "恢复会覆盖当前虚拟机的磁盘和配置。")
+        case .delete: String(localized: "删除后无法再用此快照恢复。")
+        case .create, .note: nil
+        }
     }
 
     private func arguments(for selected: Action) -> [[String]] {
@@ -374,6 +392,10 @@ struct SnapshotsView: View {
 
 #if DEBUG
 extension SnapshotsView {
+    func alignmentSheets(name: String, date: Date) -> [AnyView] {
+        [Action.create(name, date), .note(name), .restore(name), .delete(name)].map { AnyView(sheet($0)) }
+    }
+
     static func renderPreview(to directory: URL) throws {
         let fixture = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: fixture) }
@@ -394,7 +416,7 @@ extension SnapshotsView {
                 })
             }
             let view = SnapshotsView(model: model, vm: vm, offline: true, previewPendingMAC: state == "repair" ? mac : nil)
-                .padding(Space.margin).frame(width: 520, height: state == "saved" ? 330 : nil)
+                .padding(Space.margin).frame(width: 520, height: state == "repair" ? 440 : 330)
                 .foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
             for dark in [false, true] {
                 try DevelopmentPreview.saveNative(view, to: directory.appending(path: "snapshots-\(state)-\(dark ? "dark" : "light").png"), dark: dark)

@@ -5,6 +5,10 @@ import TartCore
 @MainActor
 enum ProfilePreview {
     static func render() throws {
+        try render(aligned: CommandLine.arguments.contains("--align-profiles"))
+    }
+
+    fileprivate static func render(aligned: Bool) throws {
         let directory = URL(filePath: "/tmp/tartkit-ui-preview/M3")
         let scratch = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: scratch) }
@@ -22,22 +26,39 @@ enum ProfilePreview {
         let profile = model.profile(for: vm.name)
         model.editProfile(vm.name, profile: profile, temporary: false)
 
+        var windows: [AnyView] = [], basic: [AnyView] = [], advanced: [AnyView] = []
         func save(_ name: String, _ view: some View) throws {
-            for dark in [false, true] {
-                try DevelopmentPreview.saveNative(view.foregroundStyle(TartkitTheme.primaryText)
-                    .background(TartkitTheme.background),
-                    to: directory.appending(path: "\(name)-\(dark ? "dark" : "light").png"), dark: dark)
+            let content = AnyView(view.foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background))
+            if aligned {
+                switch name {
+                case "display", "boot", "network": basic.append(content)
+                case "sharing", "disks", "devices", "advanced": advanced.append(content)
+                default: windows.append(content)
+                }
+            } else {
+                for dark in [false, true] {
+                    try DevelopmentPreview.saveNative(content, to: directory.appending(path: "\(name)-\(dark ? "dark" : "light").png"), dark: dark)
+                }
             }
         }
 
+        if aligned {
+            let creator = AppModel(profileFile: scratch.appending(path: "new-profiles.json"))
+            creator.machines = [vm]
+            creator.editProfile(vm.name, profile: nil, temporary: false)
+            var draft = profile
+            draft.name = "新配置"
+            try save("create", ProfileEditor(model: creator, previewProfile: draft, previewContext: context)
+                .frame(width: 640, height: 620))
+        }
         try save("editor", ProfileEditor(model: model, previewProfile: profile, previewContext: context)
-            .frame(width: 640, height: 500))
+            .frame(width: 640, height: 620))
         var conflict = profile
         conflict.display = .vnc
         conflict.extraArguments = ["--vnc-experimental"]
         try save("conflict", ProfileEditor(model: model, previewProfile: conflict, previewContext: context)
-            .frame(width: 640, height: 500))
-        try save("profiles", ProfilesView(model: model, vm: vm).padding(Space.margin).frame(width: 560))
+            .frame(width: 640, height: 620))
+        try save("profiles", ProfilesView(model: model, vm: vm).padding(Space.margin).frame(width: 560, height: 222))
         for tab in ["display", "boot", "network", "sharing", "disks", "devices", "advanced"] {
             var fixture = profile
             var host = context
@@ -84,9 +105,20 @@ enum ProfilePreview {
             } else {
                 try save(tab, AdvancedProfileTab(tab: tab, profile: .constant(fixture),
                                                  password: .constant(""), context: host)
-                    .frame(width: 600).fixedSize(horizontal: false, vertical: true))
+                    .padding(Space.margin).frame(width: 600).fixedSize(horizontal: false, vertical: true))
+            }
+        }
+        if aligned {
+            for dark in [false, true] {
+                try AlignmentPreview.sheet(windows, name: "profile-windows", dark: dark)
+                try AlignmentPreview.sheet(basic, name: "profile-basic", dark: dark)
+                try AlignmentPreview.sheet(advanced, name: "profile-advanced", dark: dark)
             }
         }
     }
+}
+
+@MainActor enum AlignProfilePreview {
+    static func render() throws { try ProfilePreview.render(aligned: true) }
 }
 #endif

@@ -6,25 +6,42 @@ struct ProfilesView: View {
     var vm: VM
     @Environment(\.openWindow) private var openWindow
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
-                HStack {
-                    Button { edit(profile) } label: { Text(profile.userFacingName).frame(maxWidth:.infinity, alignment:.leading) }.buttonStyle(.plain)
-                    if model.profile(for:vm.name).id == profile.id { Text("默认").font(.caption).foregroundStyle(.secondary) }
-                    Menu {
-                        Button("编辑…") { edit(profile) }
-                        Button("复制配置") {
-                            model.perform { _ = try model.store?.duplicate(profile.id, for:vm.name, name:profile.userFacingName + String(localized:" 副本")) }
+        ScrollView {
+            TartkitFormSection(title: "启动配置") {
+                ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
+                    HStack(spacing: Space.sm) {
+                        Button { edit(profile) } label: {
+                            HStack(spacing: Space.md) {
+                                PhIcon(.play, size: 16).foregroundStyle(TartkitTheme.locationColor("blue"))
+                                Text(verbatim: profile.userFacingName)
+                                Spacer(minLength: Space.xs)
+                            }
+                            .contentShape(Rectangle())
                         }
-                        Button("设为默认") { model.perform { try model.store?.setDefault(profile.id,for:vm.name) } }
-                        Button("删除配置",role:.destructive) { model.perform { try model.store?.deleteProfile(profile.id,for:vm.name) } }
-                            .disabled((model.store?.vms[vm.name]?.profiles.count ?? 0) <= 1)
-                    } label: { PhIcon(.more) }.menuIndicator(.hidden).fixedSize()
-                }.padding(Space.sm).background(TartkitTheme.surface,in:.rect(cornerRadius: Radius.row))
+                        .buttonStyle(.plain).pointerStyle(.link)
+                        if model.profile(for: vm.name).id == profile.id {
+                            Text("默认").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
+                        }
+                        Menu {
+                            Button("编辑…") { edit(profile) }
+                            Button("复制配置") {
+                                model.perform {
+                                    _ = try model.store?.duplicate(profile.id, for: vm.name, name: profile.userFacingName + String(localized:" 副本"))
+                                }
+                            }
+                            Button("设为默认") { model.perform { try model.store?.setDefault(profile.id, for: vm.name) } }
+                            Button("删除配置", role: .destructive) { model.perform { try model.store?.deleteProfile(profile.id, for: vm.name) } }
+                                .disabled((model.store?.vms[vm.name]?.profiles.count ?? 0) <= 1)
+                        } label: { PhIcon(.more) }
+                        .accessibilityLabel(Text("更多操作")).menuIndicator(.hidden).fixedSize()
+                    }
+                }
+                Button("新增配置…") { edit(nil) }.buttonStyle(FlatButtonStyle())
             }
-            Button("新增配置…") { edit(nil) }.buttonStyle(FlatButtonStyle())
         }
+        .scrollBounceBehavior(.basedOnSize)
     }
+
     func edit(_ profile: Profile?) {
         model.editProfile(vm.name, profile: profile, temporary:false)
         openWindow(id:"profile")
@@ -53,58 +70,68 @@ struct ProfileEditor: View {
     var issues: [ProfileIssue] { context.map { ProfileValidator.validate(profile, context:$0,password:password) } ?? [] }
     let tabs = [("display","画面"),("boot","启动方式"),("network","网络"),("sharing","共享"),("disks","磁盘"),("devices","设备"),("advanced","高级")]
 
+    private var isAdding: Bool { model.editorProfile == nil && !model.temporaryProfile }
+    private var windowTitle: LocalizedStringKey {
+        if model.temporaryProfile { return "临时调整启动配置" }
+        return isAdding ? "新建启动配置" : "编辑启动配置"
+    }
+
     var body: some View {
-        VStack(alignment:.leading,spacing:Space.md) {
+        VStack(spacing: 0) {
             if let vm {
-                Text(vm.name).font(.headline)
-                LabeledContent("配置名称") { TextField("配置名称",text:Binding(get:{ profile.userFacingName },set:{ profile.name = $0 })).labelsHidden().textFieldStyle(.roundedBorder) }
-                Picker("",selection:$tab) {
-                    ForEach(tabs,id:\.0) { t in Text(LocalizedStringKey(t.1)).tag(t.0) }
-                }.labelsHidden().pickerStyle(.segmented)
-                if let issue = issues.first {
-                    Text(LocalizedStringKey(issue.rawValue)).foregroundStyle(TartkitTheme.error)
-                        .accessibilityLabel(Text(LocalizedStringKey(issue.rawValue)))
-                }
-                if let error { Text(verbatim:error).foregroundStyle(TartkitTheme.error).textSelection(.enabled) }
+                WindowHeading(icon: .play, title: windowTitle, subtitle: vm.name)
                 ScrollView {
-                    if let context {
-                        if ["display","boot","network"].contains(tab) {
-                            BasicProfileTab(tab:tab,profile:$profile,interfaces:interfaces,hasSoftnet:hasSoftnet,resuming:context.resuming).padding(Space.margin)
-                        } else {
-                            AdvancedProfileTab(tab:tab,profile:$profile,password:$password,context:context)
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        TartkitFormSection(title: "基本信息") {
+                            ProfileFormRow("配置名称") {
+                                TextField("配置名称", text: Binding(get: { profile.userFacingName }, set: { profile.name = $0 }))
+                                    .labelsHidden().tartkitField()
+                            }
                         }
+                        Picker("", selection: $tab) {
+                            ForEach(tabs, id: \.0) { item in Text(LocalizedStringKey(item.1)).tag(item.0) }
+                        }
+                        .labelsHidden().pickerStyle(.segmented)
+                        if let context {
+                            if ["display", "boot", "network"].contains(tab) {
+                                BasicProfileTab(tab: tab, profile: $profile, interfaces: interfaces,
+                                                hasSoftnet: hasSoftnet, resuming: context.resuming)
+                            } else {
+                                AdvancedProfileTab(tab: tab, profile: $profile, password: $password, context: context)
+                            }
+                        }
+                        CommandBar(context: model.commandContext, arguments: profile.runArguments(
+                            vm: vm.name, password: password.isEmpty ? nil : "••••", resuming: vm.state == .suspended))
                     }
-                }.frame(maxWidth:.infinity,maxHeight:.infinity)
-                CommandBar(context: model.commandContext, arguments:profile.runArguments(vm:vm.name,password:password.isEmpty ? nil : "••••",resuming:vm.state == .suspended))
-                HStack {
-                    Spacer()
-                    Button(launched ? "关闭" : "取消") { dismissWindow(id:"profile") }.keyboardShortcut(.cancelAction)
-                    Button(launched ? "存为新配置" : model.temporaryProfile ? "启动" : "保存") {
-                        Task {
-                            do {
-                                guard let store = model.store else { throw CocoaError(.fileWriteUnknown) }
-                                if model.temporaryProfile && !launched {
-                                    if await model.start(vm, profile:profile, password:password) {
-                                        launched = true
-                                        profile.provisioning = nil
-                                        password = ""
-                                    } else {
-                                        error = model.failures[vm.name] ?? String(localized:"虚拟机未启动，请查看当前状态")
-                                    }
-                                } else {
-                                    if launched { profile.id = UUID() }
-                                    try store.save(profile, for:vm.name,password:profile.provisioning != nil ? password : nil)
-                                    dismissWindow(id:"profile")
-                                }
-                            } catch { self.error = error.localizedDescription }
-                        }
-                    }.keyboardShortcut(.defaultAction)
-                        .disabled(context == nil || !issues.isEmpty || profile.name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || model.busy.contains(vm.name))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Space.xxl).padding(.vertical, Space.xl)
                 }
-            } else { Text("选择虚拟机") }
+                .scrollBounceBehavior(.basedOnSize)
+                TartkitActionBar {
+                    if let error {
+                        Text(verbatim: error).font(.caption).foregroundStyle(TartkitTheme.error)
+                            .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                    } else if let issue = issues.first {
+                        Text(LocalizedStringKey(issue.rawValue)).font(.caption).foregroundStyle(TartkitTheme.error)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: Space.md)
+                    Button(launched ? "关闭" : "取消") { dismissWindow(id: "profile") }.keyboardShortcut(.cancelAction)
+                    Button(launched ? "存为新配置" : model.temporaryProfile ? "启动" : "保存") {
+                        apply(vm)
+                    }
+                    .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction)
+                    .disabled(context == nil || !issues.isEmpty || profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.busy.contains(vm.name))
+                }
+            } else {
+                Text("选择虚拟机").foregroundStyle(TartkitTheme.secondaryText)
+            }
         }
-        .padding(Space.margin).frame(minWidth:600,minHeight:480)
+        .environment(\.profileFieldsStacked, isAdding)
+        .foregroundStyle(TartkitTheme.primaryText)
+        .tint(TartkitTheme.accent)
         .background(TartkitTheme.background)
+        .frame(minWidth: 600, minHeight: 500)
         .task(id:model.editorRequest) {
             guard !isPreview, let vm else { return }
             launched = false
@@ -133,6 +160,53 @@ struct ProfileEditor: View {
                     interfaces = array.compactMap { $0.split(separator:" ").first.map(String.init) }
                 } catch { self.error = failure.output }
             } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func apply(_ vm: VM) {
+        Task {
+            do {
+                guard let store = model.store else { throw CocoaError(.fileWriteUnknown) }
+                if model.temporaryProfile && !launched {
+                    if await model.start(vm, profile:profile, password:password) {
+                        launched = true
+                        profile.provisioning = nil
+                        password = ""
+                    } else {
+                        error = model.failures[vm.name] ?? String(localized:"虚拟机未启动，请查看当前状态")
+                    }
+                } else {
+                    if launched { profile.id = UUID() }
+                    try store.save(profile, for:vm.name,password:profile.provisioning != nil ? password : nil)
+                    dismissWindow(id:"profile")
+                }
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var profileFieldsStacked = false
+}
+
+struct ProfileFormRow<Content: View>: View {
+    let title: LocalizedStringKey
+    let content: Content
+    @Environment(\.profileFieldsStacked) private var stacked
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(title).font(.caption).foregroundStyle(TartkitTheme.secondaryText)
+                content
+            }
+        } else {
+            TartkitFormRow(title) { content }
         }
     }
 }

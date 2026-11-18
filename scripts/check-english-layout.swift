@@ -16,10 +16,13 @@ func localized(_ key: String, _ values: CVarArg...) -> String {
     return withVaList(values) { NSString(format: format, locale: locale, arguments: $0) as String }
 }
 
-func measure(_ key: String, _ width: CGFloat, size: CGFloat = NSFont.systemFontSize) {
-    let value = localized(key)
-    let actual = (value as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size)]).width
-    require(actual <= width, "\(value) 需要 \(actual) pt，可用 \(width) pt")
+func widthOf(_ text: String, font: NSFont) -> CGFloat {
+    (text as NSString).size(withAttributes: [.font: font]).width
+}
+
+func fits(_ text: String, font: NSFont, width: CGFloat) {
+    let actual = widthOf(text, font: font)
+    require(actual <= width, "\(text) 需要 \(actual) pt，可用 \(width) pt")
     checks += 1
 }
 
@@ -32,38 +35,63 @@ func segments(_ keys: [String], width: CGFloat) {
     checks += 1
 }
 
-// 管理窗取最小宽度和最大侧栏宽，编辑窗扣去两侧各 20pt。
-segments(["概览", "启动配置", "快照", "共享目录", "日志"], width: 760 - 270 - 40)
-segments(["画面", "启动方式", "网络", "共享", "磁盘", "设备", "高级"], width: 600 - 40)
-segments(["缓存", "不常用虚拟机"], width: 760 - 270 - 80)
+let bodyFont = NSFont.systemFont(ofSize: 13)
+let buttonFont = NSFont.systemFont(ofSize: 13, weight: .medium)
+let managerWidth: CGFloat = 760 - 270
+segments(["概览", "启动配置", "快照", "共享目录", "日志"], width: managerWidth - 40)
+segments(["画面", "启动方式", "网络", "共享", "磁盘", "设备", "高级"], width: 600 - 2 * 24)
+let storageCard = managerWidth - 2 * 20 - 2 * 14
+let ruleTitleWidth = widthOf(localized("清理范围"), font: bodyFont)
+segments(["缓存", "不常用虚拟机"], width: storageCard - ruleTitleWidth - 2 * 12)
 segments(["通用", "存储", "仓库"], width: 560 - 40)
-for key in ["镜像缓存", "任务", "存储", "仓库"] { measure(key, 160 - 52) }
 
-// 面板卡片宽 178pt，两侧各留 12pt，状态旁显示默认配置名。
+// 侧栏选中时用 medium，带计数的行多一个间距和数字宽度。
+let sidebarContent: CGFloat = 160 - 2 * 8 - 2 * 8 - 18 - 4
+let countWidth = widthOf("1", font: .monospacedDigitSystemFont(ofSize: 13, weight: .medium))
+for (key, counted) in [("镜像缓存（侧栏）", true), ("任务", true), ("存储", false), ("仓库", false)] {
+    fits(localized(key), font: buttonFont, width: sidebarContent - (counted ? 3 * 8 + countWidth : 2 * 8))
+}
+
+// 380pt 面板三列，长 VM 名按设计居中截断，普通名称保持一行。
+let panel: CGFloat = 380
+let panelContent = panel - 2 * 16
+let tile = (panelContent - 2 * 8) / 3
+let cardText = tile - 2 * 10
+for name in ["ubuntu-dev", "sonoma-build", "fedora-linux", "macOS-test", "debian-ci"] {
+    fits(name, font: .systemFont(ofSize: 11.5, weight: .medium), width: cardText)
+}
+
+let caption = NSFont.systemFont(ofSize: 9)
+let smallestCaption = NSFont.systemFont(ofSize: 9 * 0.8)
 for key in ["已停止", "已挂起", "运行中", "正在启动", "启动失败", "处理中"] {
-    let subtitle = localized(key) + "  ·  " + localized("日常")
-    let font = NSFont.systemFont(ofSize: NSFont.preferredFont(forTextStyle: .caption1).pointSize)
-    require((subtitle as NSString).size(withAttributes: [.font: font]).width <= 154, subtitle)
-    checks += 1
+    let subtitle = localized("%@ · %@", localized(key), localized("日常"))
+    // 只有原字号确实放不下的状态才按卡片的最小缩放字号测量。
+    let font = widthOf(subtitle, font: caption) <= cardText ? caption : smallestCaption
+    fits(subtitle, font: font, width: cardText)
 }
-measure("宽x高", 90 - 12)
-measure("跟随设置", 100 - 12)
-measure("自定义", 132 - 32)
-measure("天数", 68 - 12)
-measure("已装在别处？在设置中指定", 380 - 64)
+fits(localized("宽x高"), font: bodyFont, width: 92 - 2 * 10)
+fits(localized("自定义"), font: bodyFont, width: 126 - 32)
+fits(localized("天数"), font: bodyFont, width: 64 - 2 * 10)
+fits("0", font: bodyFont, width: 64 - 2 * 10)
+fits("100", font: bodyFont, width: 100 - 2 * 10)
 
-let caption = NSFont.preferredFont(forTextStyle: .caption1)
-func widthOf(_ value: String, font: NSFont) -> CGFloat {
-    (value as NSString).size(withAttributes: [.font: font]).width
+// 安装提示的两个操作可上下排列，此时单个按钮仍须容下完整标题。
+let bannerActions = panelContent - 2 * 12 - 16 - 8
+for key in ["复制安装命令", "已装在别处？在设置中指定"] {
+    fits(localized(key), font: buttonFont, width: bannerActions - 2 * 14)
 }
+
 let allocated = localized("已分配 %lld / %lld 核 · %@ / %@ GB 内存", 12, 16, "104", "128")
-require(widthOf(allocated, font: caption) <= 380 - 32, allocated)
-let rowStatus = [localized("运行中"), localized("日常"), localized("%lld 核 %@ GB", 4, "5.5")].joined(separator: " · ")
-let available = 380 - (16 + 16 + 26 + 30 + 4 + 3 * 8)
-require(widthOf(rowStatus, font: caption) + widthOf("192.168.64.3", font: caption) <= CGFloat(available), rowStatus)
-let emptyActions = [localized("新建…"), localized("拉取镜像…")].map { widthOf($0, font: .systemFont(ofSize: NSFont.systemFontSize)) + 24 }
-require(emptyActions.reduce(8, +) <= 380 - 40, "空面板的两个按钮超出可用宽度")
-checks += 3
+let captionSize = NSFont.preferredFont(forTextStyle: .caption1).pointSize
+fits(allocated, font: .monospacedDigitSystemFont(ofSize: captionSize, weight: .regular), width: panelContent)
+let stateAndProfile = localized("%@ · %@", localized("运行中"), localized("日常"))
+let rowStatus = localized("%@ · %@", stateAndProfile, localized("%lld 核 %@ GB", 4, "5.5"))
+let rowTextWidth = panelContent - 2 * 4 - 2 * 8 - 34 - 2 * 10 - 30 - 4
+let rowIP = widthOf("192.168.64.3", font: .monospacedDigitSystemFont(ofSize: 10, weight: .regular))
+fits(rowStatus, font: .monospacedDigitSystemFont(ofSize: 9, weight: .regular), width: rowTextWidth - rowIP)
+let emptyActions = [localized("新建…"), localized("拉取镜像…")].map { widthOf($0, font: buttonFont) + 2 * 14 }
+require(emptyActions.reduce(8, +) <= panelContent, "空面板的两个按钮超出可用宽度")
+checks += 1
 
 // 同时检验数值顺序、SwiftUI 的 Int32 键及单数/复数资源。
 for (cores, expected) in [(1, "1 core"), (8, "8 cores")] {
@@ -81,7 +109,11 @@ require(localized("已选择 %lld 台虚拟机", 1) == "1 virtual machine select
 require(localized("已选择 %lld 台虚拟机", 2) == "2 virtual machines selected", "复数选择数量错误")
 require(localized("停用") == "Off" && localized("关闭") == "Close", "停用设备和关闭窗口需要不同的译文")
 require(localized("天（单数）") == "day" && localized("天") == "days", "天数单位错误")
-checks += 5
+require(localized("%lld 秒", 1) == "1 second", "单数超时单位错误")
+require(localized("%lld 秒", 30) == "30 seconds", "复数超时单位错误")
+require(localized("%@ 启动失败", "ubuntu-dev") == "ubuntu-dev failed to start", "启动失败提示丢失虚拟机名称")
+require(localized("%@ · %@", "Running", "Everyday") == "Running · Everyday", "状态与默认配置的顺序错误")
+checks += 9
 if !failures.isEmpty {
     FileHandle.standardError.write(Data((failures.joined(separator: "\n") + "\n").utf8))
     exit(1)

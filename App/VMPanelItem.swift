@@ -12,6 +12,8 @@ struct VMPanelItem: View {
     let resources: String?
     let grid: Bool
     let selected: Bool
+    var keyboardFocused = false
+    var showsDivider = false
     let primary: () -> Void
     let control: () -> Void
 
@@ -47,100 +49,118 @@ struct VMPanelItem: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
-        HStack(spacing: 0) {
-            Button(action: primary) {
-                Group {
-                    if grid { card } else { row }
+        Group {
+            if grid {
+                Button(action: primary) {
+                    VStack(spacing: Space.sm) {
+                        systemIcon
+                        VStack(spacing: 2) {
+                            title
+                            statusLine
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, minHeight: 88, maxHeight: 88)
                 }
-                .padding(grid ? Space.md : Space.sm)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(VMItemButtonStyle())
-            .pointerStyle(busy ? nil : .link)
-            .onHover { hovering = $0 }
-            .accessibilityLabel(Text(verbatim: name))
-            .accessibilityValue(Text(stateTitle))
-            .help(Text(verbatim: failure?.split(whereSeparator: \.isNewline).first.map(String.init) ?? name))
-
-            if !grid {
-                Button(action: control) {
-                    PhIcon(state == .running ? .stop : .play, size: 14)
-                        .frame(width: 30, height: 32)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(VMItemButtonStyle())
-                .pointerStyle(busy ? nil : .link)
-                .padding(.trailing, Space.xs)
-                .accessibilityLabel(Text(controlTitle))
-                .help(Text(controlTitle))
+                .buttonStyle(VMCardStyle(selected: selected, focused: keyboardFocused))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityLabel(Text(verbatim: name)).accessibilityValue(Text(stateTitle))
+                .help(Text(verbatim: hoverText))
+            } else {
+                listRow
             }
         }
-        .foregroundStyle(TartkitTheme.primaryText)
-        .background(hovering && !busy ? TartkitTheme.hover : TartkitTheme.surface, in: shape)
-        .overlay { if selected && !busy { shape.strokeBorder(TartkitTheme.focus, lineWidth: 2).allowsHitTesting(false) } }
         .disabled(busy)
     }
 
+    private var hoverText: String {
+        if let first = failure?.split(whereSeparator: \.isNewline).first { return name + "\n" + first }
+        return name
+    }
+
+    private var title: some View {
+        Text(verbatim: name)
+            .font(.system(size: 11.5, weight: .medium))
+            .foregroundStyle(TartkitTheme.primaryText)
+            .lineLimit(1).truncationMode(.middle)
+    }
+
+    private var listRow: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+        let fill = selected ? TartkitTheme.selection : hovering && !busy ? TartkitTheme.hover : TartkitTheme.surface
+        return HStack(spacing: 0) {
+            Button(action: primary) {
+                HStack(spacing: 10) {
+                    systemIcon
+                    VStack(alignment: .leading, spacing: 2) {
+                        title
+                        statusLine
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if state == .running, let ip {
+                        Text(verbatim: ip).font(.system(size: 10)).monospacedDigit()
+                            .foregroundStyle(TartkitTheme.secondaryText)
+                    }
+                }
+                .padding(Space.sm).contentShape(Rectangle())
+            }
+            .buttonStyle(VMItemButtonStyle())
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .pointerStyle(busy ? nil : .link)
+            .accessibilityLabel(Text(verbatim: name)).accessibilityValue(Text(stateTitle))
+            .help(Text(verbatim: hoverText))
+
+            Button(action: control) {
+                PhIcon(state == .running ? .stop : .play, size: 14).opacity(busy ? 0 : 1)
+            }
+                .buttonStyle(FlatIconButtonStyle())
+                .padding(.trailing, Space.xs)
+                .accessibilityLabel(Text(controlTitle)).help(Text(controlTitle))
+        }
+        .environment(\.vmCardFill, fill)
+        .background(fill, in: shape)
+        .overlay(alignment: .top) {
+            if showsDivider && !selected && !hovering {
+                Rectangle().fill(TartkitTheme.border).frame(height: 0.5)
+                    .padding(.leading, 52).padding(.trailing, Space.sm)
+            }
+        }
+        .overlay { if keyboardFocused { shape.strokeBorder(TartkitTheme.focus, lineWidth: 2).allowsHitTesting(false) } }
+        .animation(Motion.hover(reduceMotion: reduceMotion), value: hovering)
+        .onHover { hovering = $0 }
+    }
+
     private var systemIcon: some View {
-        let icon: PhIconName = switch os.lowercased() {
-        case "darwin", "macos": .macOS
-        case "linux": .linux
-        default: .cube
-        }
-        return PhIcon(icon, size: grid ? 36 : 26)
+        VMTypeIcon(os: os, size: 34)
             .overlay(alignment: .bottomTrailing) {
-                if status == .busy {
-                    VMBusyBadge()
-                } else {
-                    VMBadge(state: status)
-                        .animation(reduceMotion ? nil : VMPanelMotion.animation, value: status)
+                Group {
+                    if status == .busy {
+                        VMBusyBadge()
+                    } else {
+                        VMBadge(state: status)
+                            .animation(reduceMotion ? nil : VMPanelMotion.animation, value: status)
+                    }
                 }
+                .frame(width: 11, height: 11)
+                .background { VMBadgeRing() }
+                .offset(x: 2, y: 2)
             }
-    }
-
-    private var card: some View {
-        VStack(spacing: Space.xs) {
-            systemIcon.padding(.bottom, Space.xs)
-            Text(verbatim: name).font(.body.weight(.medium)).lineLimit(1).truncationMode(.middle)
-            statusLine
-        }
-    }
-
-    private var row: some View {
-        HStack(spacing: Space.sm) {
-            systemIcon
-            if state == .running {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(verbatim: name).font(.body.weight(.medium)).lineLimit(1).truncationMode(.middle)
-                    statusLine
-                }
-                Spacer(minLength: 0)
-                if let ip {
-                    Text(verbatim: ip).font(.caption).monospacedDigit().foregroundStyle(TartkitTheme.secondaryText)
-                }
-            } else {
-                Text(verbatim: name).font(.body.weight(.medium)).lineLimit(1).truncationMode(.middle)
-                Spacer(minLength: 0)
-                Text(stateTitle).font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-            }
-        }
     }
 
     private var statusLine: some View {
-        HStack(spacing: Space.xs) {
-            Text(stateTitle).fixedSize()
-            Text(verbatim: "·")
-            if profile == "日常" { Text("日常") } else { Text(verbatim: profile) }
+        let profileName = profile == "日常" ? Text("日常") : Text(verbatim: profile)
+        let stateAndProfile = Text("\(Text(stateTitle)) · \(profileName)")
+        return Group {
             if !grid, state == .running, let resources {
-                Text(verbatim: "·")
-                Text(verbatim: resources).monospacedDigit()
+                Text("\(stateAndProfile) · \(resources)").monospacedDigit()
+            } else {
+                stateAndProfile
             }
         }
-        .font(.caption)
+        .font(.system(size: 9))
         .foregroundStyle(TartkitTheme.secondaryText)
         .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 }
 
@@ -149,6 +169,11 @@ private struct VMItemButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.8 : 1)
     }
+}
+
+private struct VMBadgeRing: View {
+    @Environment(\.vmCardFill) private var fill
+    var body: some View { Circle().fill(fill) }
 }
 
 private struct VMBusyBadge: View {
@@ -160,8 +185,7 @@ private struct VMBusyBadge: View {
             .stroke(TartkitTheme.secondaryText, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
             .rotationEffect(.degrees(rotating ? 360 : 0))
             .frame(width: 9, height: 9)
-            .padding(1.5)
-            .background(TartkitTheme.surface, in: Circle())
+
             .animation(reduceMotion ? nil : .linear(duration: 0.8).repeatForever(autoreverses: false), value: rotating)
             .onAppear { rotating = !reduceMotion }
             .onChange(of: reduceMotion) { _, reduced in rotating = !reduced }
@@ -195,8 +219,7 @@ private struct VMBadge: View, Animatable {
             .overlay { Circle().fill(TartkitTheme.statusGreen).opacity(running) }
             .overlay { Circle().fill(TartkitTheme.statusAmber).opacity(suspended) }
             .overlay { Circle().fill(TartkitTheme.statusRed).opacity(failed) }
-            .overlay { Circle().strokeBorder(TartkitTheme.surface, lineWidth: 1.5) }
-            .frame(width: 10, height: 10)
+            .frame(width: 8, height: 8)
     }
 }
 
@@ -279,7 +302,7 @@ extension DevelopmentPreview {
     private static func badgeFrame(progress: Double) -> some View {
         var badge = VMBadge(state: .stopped)
         badge.animatableData = VMBadge(state: .running).animatableData.scaled(by: progress)
-        return PhIcon(.macOS, size: 36).overlay(alignment: .bottomTrailing) { badge }
+        return VMTypeIcon(os: "darwin", size: 34).overlay(alignment: .bottomTrailing) { badge }
     }
 }
 #endif

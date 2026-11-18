@@ -29,6 +29,7 @@ struct PanelView: View {
     @AppStorage("listLayout") var list = false
     @State private var watcher = UUID()
     @State private var selection: String?
+    @State private var keyboardNavigating = false
     @State private var visibleNames: Set<String>?
     @State private var logText: String?
     var offline = false
@@ -49,24 +50,7 @@ struct PanelView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(verbatim: "Tartkit").font(.headline)
-                if !running.isEmpty {
-                    Text("\(running.count) 台运行中").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-                }
-                Spacer()
-                if model.installation != nil {
-                    HStack(spacing: 0) {
-                        PanelIconButton(icon: .grid, title: "卡片视图") { list = false }
-                            .background(!isList ? TartkitTheme.selection : .clear, in: .rect(cornerRadius: 6))
-                        PanelIconButton(icon: .list, title: "列表视图") { list = true }
-                            .background(isList ? TartkitTheme.selection : .clear, in: .rect(cornerRadius: 6))
-                    }
-                    PanelIconButton(icon: .plus, title: "新建虚拟机") { model.openTransfer("create"); openWindow(id: "transfer") }
-                }
-            }
-            .padding(.horizontal, Space.lg).frame(height: 44)
-            Divider()
+            panelHeader
             ViewThatFits(in: .vertical) {
                 panelContents.onAppear { visibleNames = nil }
                 ScrollViewReader { reader in
@@ -88,16 +72,8 @@ struct PanelView: View {
                     .foregroundStyle(allocatedMemory * 4 > model.hostMemory * 3 ? TartkitTheme.warning : TartkitTheme.secondaryText)
                     .padding(.horizontal, Space.lg).padding(.bottom, Space.sm).frame(maxWidth: .infinity, alignment: .leading)
             }
-            Divider()
-            HStack(spacing: Space.xs) {
-                Text(verbatim: "Tartkit \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0")")
-                if let found = model.installation { Text(verbatim: "·  tart \(found.version)") }
-                Spacer()
-                PanelIconButton(icon: .gear, title: "设置", action: openSettings.callAsFunction)
-                PanelIconButton(icon: .power, title: "退出") { NSApp.terminate(nil) }
-            }
-            .font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-            .padding(.horizontal, Space.md).frame(height: 40)
+            TartkitSeparator()
+            panelFooter
         }
         .frame(width: 380)
         .frame(maxHeight: 560)
@@ -109,7 +85,15 @@ struct PanelView: View {
         .onDisappear { if !offline { model.panelVisible = false; model.unwatch(watcher) } }
         .focusable().focusEffectDisabled()
         .onMoveCommand { direction in
-            let step = direction == .left ? -1 : direction == .right ? 1 : direction == .up ? (isList ? -1 : -2) : (isList ? 1 : 2)
+            keyboardNavigating = true
+            let columns = isList ? 1 : Self.columnCount
+            let step = switch direction {
+            case .left: -1
+            case .right: 1
+            case .up: -columns
+            case .down: columns
+            @unknown default: 0
+            }
             if let current = selectedVM, let index = model.machines.firstIndex(where: { $0.name == current.name }) {
                 selection = model.machines[min(max(0, index + step), model.machines.count - 1)].name
             } else {
@@ -133,30 +117,117 @@ struct PanelView: View {
         }
     }
 
+    private static let columnCount = 3
+
+    private var panelHeader: some View {
+        HStack(spacing: Space.sm) {
+            Image("BrandLogo")
+                .resizable().interpolation(.high).frame(width: 20, height: 20)
+                .clipShape(.rect(cornerRadius: 5)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "Tartkit").font(.system(size: 14, weight: .semibold))
+                if !running.isEmpty {
+                    Text("\(running.count) 台运行中")
+                        .font(.system(size: 10)).foregroundStyle(TartkitTheme.secondaryText)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if model.installation != nil {
+                HStack(spacing: 2) {
+                    layoutButton(listLayout: false, image: "ph-squares-four-fill", title: "卡片视图")
+                    layoutButton(listLayout: true, image: "ph-rows-fill", title: "列表视图")
+                }
+                .padding(2)
+                .background(TartkitTheme.surface, in: .rect(cornerRadius: 7))
+                .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
+
+                Button { model.openTransfer("create"); openWindow(id: "transfer") } label: {
+                    Image(decorative: "ph-plus-bold").resizable().scaledToFit().frame(width: 15, height: 15)
+                        .foregroundStyle(TartkitTheme.actionText)
+                        .frame(width: 26, height: 26)
+                        .background(TartkitTheme.accent, in: .rect(cornerRadius: 7))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).pointerStyle(.link)
+                .help("新建虚拟机").accessibilityLabel("新建虚拟机")
+            }
+        }
+        .padding(.horizontal, Space.lg).padding(.top, Space.md).padding(.bottom, 10)
+    }
+
+    private func layoutButton(listLayout: Bool, image: String, title: LocalizedStringKey) -> some View {
+        let active = isList == listLayout
+        return Button { list = listLayout } label: {
+            Image(decorative: image).resizable().scaledToFit().frame(width: 13, height: 13)
+                .foregroundStyle(active ? TartkitTheme.primaryText : TartkitTheme.tertiaryText)
+                .frame(width: 26, height: 22)
+                .background(active ? TartkitTheme.segmentSelected : .clear, in: .rect(cornerRadius: 5))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).pointerStyle(.link)
+        .help(Text(title)).accessibilityLabel(Text(title))
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private var panelFooter: some View {
+        HStack(spacing: 2) {
+            HStack(spacing: Space.xs) {
+                Text(verbatim: "Tartkit \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0")")
+                if let found = model.installation { Text(verbatim: "·  tart \(found.version)") }
+            }
+            .font(.system(size: 11)).monospacedDigit().foregroundStyle(TartkitTheme.tertiaryText)
+            .padding(.leading, Space.xs)
+            Spacer(minLength: Space.xs)
+            Button(action: openSettings.callAsFunction) { PhIcon(.gear, size: 16) }
+                .help("设置").accessibilityLabel("设置")
+            Button { NSApp.terminate(nil) } label: { PhIcon(.power, size: 16) }
+                .help("退出").accessibilityLabel("退出")
+        }
+        .buttonStyle(FlatIconButtonStyle())
+        .padding(.horizontal, Space.md).padding(.top, 6).padding(.bottom, Space.sm)
+    }
+
     private var panelContents: some View {
-        VStack(spacing: Space.md) {
+        VStack(spacing: Space.sm) {
             if model.locating {
-                ProgressView().controlSize(.small)
+                ProgressView().controlSize(.small).padding(Space.lg)
             } else if model.installation == nil {
-                PhIcon(.terminal, size: 28).foregroundStyle(TartkitTheme.secondaryText)
-                Text("没找到 tart").font(.headline)
-                HStack(spacing: Space.xs) {
-                    Text(verbatim: Self.installCommand).font(.caption.monospaced()).textSelection(.enabled)
-                    PanelIconButton(icon: .copy, title: "复制安装命令") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(Self.installCommand, forType: .string)
+                TartkitPanelBanner(title: "没找到 tart", message: Self.installCommand, warning: true) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: Space.sm) { installationActions }
+                        VStack(alignment: .leading, spacing: Space.sm) { installationActions }
+                    }
+                    .padding(.top, Space.xs)
+                }
+            } else if model.machines.isEmpty {
+                VStack(spacing: Space.sm) {
+                    PhIcon(.cube, size: 30)
+                        .foregroundStyle(TartkitTheme.locationColor("blue"))
+                        .frame(width: 54, height: 54)
+                        .background(TartkitTheme.surface, in: .rect(cornerRadius: Radius.card))
+                    Text("没有虚拟机").font(.system(size: 15, weight: .semibold))
+                    Text("在终端创建的本地虚拟机也会显示在这里。")
+                        .font(.system(size: 11.5)).foregroundStyle(TartkitTheme.secondaryText)
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: Space.sm) {
+                        Button("新建…") { model.openTransfer("create"); openWindow(id: "transfer") }
+                            .buttonStyle(FlatButtonStyle(prominent: true))
+                        Button("拉取镜像…") { model.openTransfer("pull"); openWindow(id: "transfer") }
+                            .buttonStyle(FlatButtonStyle())
+                    }
+                    .padding(.top, Space.xs)
+                }
+                .padding(.vertical, Space.xxl)
+            } else {
+                ForEach(model.machines.filter { model.failures[$0.name] != nil }) { vm in
+                    if let failure = model.failures[vm.name] {
+                        TartkitPanelBanner(title: "\(vm.name) 启动失败",
+                                           message: String(failure.prefix { !$0.isNewline })) {
+                            Button("查看日志") { logText = failure }
+                                .buttonStyle(FlatButtonStyle()).padding(.top, Space.xs)
+                        }
                     }
                 }
-                Button("已装在别处？在设置中指定", action: openSettings.callAsFunction)
-                    .buttonStyle(FlatButtonStyle())
-            } else if model.machines.isEmpty {
-                PhIcon(.cube, size: 32).foregroundStyle(TartkitTheme.tertiaryText)
-                Text("没有虚拟机").foregroundStyle(TartkitTheme.secondaryText)
-                HStack {
-                    Button("新建…") { model.openTransfer("create"); openWindow(id: "transfer") }
-                    Button("拉取镜像…") { model.openTransfer("pull"); openWindow(id: "transfer") }
-                }.buttonStyle(FlatButtonStyle())
-            } else {
                 items
             }
             if let error = model.errorMessage {
@@ -166,14 +237,26 @@ struct PanelView: View {
                 Text("建议将 tart 升级到 2.41 或更新版本").font(.caption)
             }
         }
-        .padding(model.machines.isEmpty ? Space.xl : Space.sm).frame(maxWidth: .infinity)
+        .padding(.horizontal, Space.lg).padding(.bottom, Space.md).frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private var installationActions: some View {
+        Button("复制安装命令") { AppConnections.copy(Self.installCommand) }
+            .buttonStyle(FlatButtonStyle(prominent: true))
+        Button("已装在别处？在设置中指定", action: openSettings.callAsFunction)
+            .buttonStyle(FlatButtonStyle())
     }
 
     @ViewBuilder var items: some View {
         if isList {
-            VStack(spacing: Space.xs) { rows }.scrollTargetLayout()
+            VStack(spacing: 0) { rows }
+                .scrollTargetLayout()
+                .padding(Space.xs)
+                .background(TartkitTheme.surface, in: .rect(cornerRadius: Radius.card))
+                .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
         } else {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Space.sm) { rows }.scrollTargetLayout()
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.sm), count: Self.columnCount),
+                      spacing: Space.sm) { rows }.scrollTargetLayout()
         }
     }
 
@@ -183,8 +266,10 @@ struct PanelView: View {
             VMPanelItem(name: vm.name, os: detail?.os ?? "", state: vm.state, busy: model.busy.contains(vm.name),
                         failure: model.failures[vm.name], profile: model.profile(for: vm.name).name,
                         ip: model.ips[vm.name], resources: detail.map { String(localized: "\($0.cpu) 核 \(gigabytes($0.memoryMB)) GB") },
-                        grid: !isList, selected: selection == vm.name, primary: { selection = vm.name; primary(vm) },
-                        control: { selection = vm.name; Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } } })
+                        grid: !isList, selected: selection == vm.name, keyboardFocused: keyboardNavigating && selection == vm.name,
+                        showsDivider: vm.name != model.machines.first?.name,
+                        primary: { keyboardNavigating = false; selection = vm.name; primary(vm) },
+                        control: { keyboardNavigating = false; selection = vm.name; Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } } })
                 .contextMenu {
                     Menu("用启动配置启动") {
                         ForEach(model.store?.vms[vm.name]?.profiles ?? [model.profile(for: vm.name)]) { p in
@@ -233,3 +318,55 @@ struct SettingsContent: View {
         .background(TartkitTheme.background)
     }
 }
+
+#if DEBUG
+private extension PanelView {
+    init(model: AppModel, list: Bool, selected: String?, keyboard: Bool) {
+        self.init(model: model, offline: true, layoutOverride: list)
+        _selection = State(initialValue: selected)
+        _keyboardNavigating = State(initialValue: keyboard)
+    }
+}
+
+@MainActor
+enum AlignPanelPreview {
+    static func render() throws {
+        let scratch = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        func fixture(_ state: String, list: Bool) -> AnyView {
+            let model = AppModel(profileFile: scratch.appending(path: state + ".json"))
+            model.locating = false
+            if state != "missing" {
+                model.installation = TartInstallation(executable: URL(filePath: "/usr/bin/true"), version: "2.41.1")
+            }
+            model.hostCPU = 16
+            model.hostMemory = 128 * 1024
+            if state == "grid" || state == "list" || state == "failed" {
+                let examples: [(String, String, VMState)] = [
+                    ("codeedge-sequoia", "darwin", .running), ("ubuntu-dev", "linux", .stopped),
+                    ("sonoma-build", "darwin", .suspended), ("fedora-linux", "linux", .stopped),
+                    ("macOS-test", "darwin", .stopped), ("debian-ci", "linux", .stopped),
+                ]
+                for (name, os, status) in examples.prefix(state == "grid" ? 6 : state == "list" ? 4 : 1) {
+                    let actual: VMState = state == "failed" ? .stopped : status
+                    model.machines.append(.init(name: name, state: actual))
+                    model.details[name] = VMDetail(os: os, cpu: 4, memoryMB: 8192, diskGB: 50, sizeGB: 29,
+                        diskFormat: "raw", display: "1440x900pt", macAddress: "", state: actual)
+                    if actual == .running { model.ips[name] = "192.168.64.3" }
+                }
+                if state == "list" { model.busy.insert("fedora-linux") }
+                if state == "failed" { model.failures["codeedge-sequoia"] = "Error: image is in use" }
+            }
+            let selected = state == "grid" ? "ubuntu-dev" : state == "list" ? "sonoma-build" : nil
+            return AnyView(PanelView(model: model, list: list, selected: selected, keyboard: list))
+        }
+        let grid = fixture("grid", list: false)
+        let states = [fixture("list", list: true), fixture("failed", list: false),
+                      fixture("empty", list: false), fixture("missing", list: false)]
+        for dark in [false, true] {
+            try AlignmentPreview.save(grid, name: "panel-grid", dark: dark)
+            try AlignmentPreview.sheet(states, name: "panel-states", dark: dark)
+        }
+    }
+}
+#endif

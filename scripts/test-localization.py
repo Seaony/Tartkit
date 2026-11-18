@@ -77,7 +77,12 @@ def main():
     for resource in generated.glob("*.stringsdata"):
         data = json.loads(resource.read_text())
         source = Path(data.get("source", ""))
-        if not source.is_file() or resource.stat().st_mtime < source.stat().st_mtime:
+        if not source.is_file():
+            continue
+        # Xcode 重编源码后，内容相同的 stringsdata 保留原时间。
+        obj = resource.with_suffix(".o")
+        compiled_at = max(resource.stat().st_mtime, obj.stat().st_mtime if obj.is_file() else 0)
+        if compiled_at < source.stat().st_mtime:
             continue
         skipped = debug_lines(source)
         for row in data.get("tables", {}).get("Localizable", []):

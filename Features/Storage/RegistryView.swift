@@ -30,51 +30,55 @@ struct RegistryView: View {
     @State private var removing: String?
     @State private var error: String?
     private let fixture: Bool
+    private let embeddedInSettings: Bool
 
-    init(model: AppModel, accounts: [RegistryAccount]? = nil) {
+    init(model: AppModel, accounts: [RegistryAccount]? = nil, embeddedInSettings: Bool = false) {
+        self.embeddedInSettings = embeddedInSettings
         self.model = model
         fixture = accounts != nil
         _accounts = State(initialValue: accounts ?? [])
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            HStack {
-                Text("仓库").font(.title2.bold())
-                Spacer()
-                Button("添加仓库…") { adding = true }.buttonStyle(FlatButtonStyle())
-                    .disabled(model.client == nil)
-            }
-            if let error { Text(verbatim: error).textSelection(.enabled) }
-            if accounts.isEmpty {
-                Text("还没有登录镜像仓库。").foregroundStyle(.secondary)
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Space.md) {
+        VStack(spacing: 0) {
+            if !embeddedInSettings { WindowHeading(icon: .registry, title: "仓库", color: TartkitTheme.locationColor("blue")) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    HStack {
+                        Text("已登录仓库").font(.system(size: 12, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
+                        Spacer()
+                        Button("添加仓库…") { adding = true }.buttonStyle(FlatButtonStyle(prominent: true))
+                            .disabled(model.client == nil)
+                    }
+                    TartkitFormSection {
+                        if accounts.isEmpty {
+                            Text("还没有登录镜像仓库。").foregroundStyle(TartkitTheme.secondaryText)
+                        }
                         ForEach(accounts) { account in
                             HStack(spacing: Space.md) {
-                                PhIcon(.registry, size: 24)
+                                PhIcon(.registry, size: 22).foregroundStyle(TartkitTheme.locationColor("blue"))
                                 VStack(alignment: .leading, spacing: Space.xs) {
                                     Text(verbatim: account.host).font(.headline).textSelection(.enabled)
-                                    Text(verbatim: account.username).foregroundStyle(.secondary)
+                                    Text(verbatim: account.username).font(.callout).foregroundStyle(TartkitTheme.secondaryText)
                                     Text(verbatim: model.commandContext.preview(["logout", account.host]))
                                         .font(.caption.monospaced()).textSelection(.enabled)
                                 }
-                                Spacer()
+                                Spacer(minLength: 0)
                                 PanelIconButton(icon: .copy, title: "复制命令") {
                                     AppConnections.copy(model.commandContext.copyCommand(["logout", account.host]))
                                 }
                                 Button("退出登录") { logout(account) }
                                     .disabled(removing != nil || model.client == nil)
                             }
-                            Divider()
                         }
                     }
-                }
+                    if let error { Text(verbatim: error).foregroundStyle(TartkitTheme.error).textSelection(.enabled) }
+                }.padding(Space.margin)
             }
-            Spacer(minLength: 0)
         }
-        .padding(Space.margin).background(TartkitTheme.background)
+        .buttonStyle(FlatButtonStyle())
+        .foregroundStyle(TartkitTheme.primaryText)
+        .background(TartkitTheme.background)
         .onAppear { if !fixture { refresh() } }
         .sheet(isPresented: $adding) { RegistryLogin(model: model) { refresh() } }
     }
@@ -113,24 +117,38 @@ struct RegistryLogin: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            Text("添加仓库").font(.title2.bold())
-            Form {
-                TextField("仓库主机", text: $host, prompt: Text(verbatim: "ghcr.io"))
-                TextField("用户名", text: $username)
-                SecureField("密码", text: $password)
-                Toggle("使用 HTTP 连接", isOn: $insecure)
-                Toggle("跳过凭据校验", isOn: $noValidate)
-            }
-            OverviewCommandLine(context: model.commandContext, arguments: args)
-            if let error { Text(verbatim: error).textSelection(.enabled) }
-            HStack {
+        VStack(spacing: 0) {
+            WindowHeading(icon: .registry, title: "添加仓库", color: TartkitTheme.locationColor("blue"))
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    TartkitFormSection(title: "仓库凭据") {
+                        field("仓库主机") { TextField("仓库主机", text: $host, prompt: Text("例如 ghcr.io")) }
+                        field("用户名") { TextField("", text: $username).accessibilityLabel("用户名") }
+                        field("密码") { SecureField("", text: $password).accessibilityLabel("密码") }
+                    }
+                    TartkitFormSection(title: "连接选项") {
+                        Toggle("使用 HTTP 连接", isOn: $insecure)
+                        Toggle("跳过凭据校验", isOn: $noValidate)
+                    }.toggleStyle(TartkitFormSwitchStyle())
+                    OverviewCommandLine(context: model.commandContext, arguments: args)
+                }.padding(Space.margin)
+            }.frame(maxHeight: 500).fixedSize(horizontal: false, vertical: true)
+            TartkitActionBar {
+                if let error { Text(verbatim: error).font(.caption).foregroundStyle(TartkitTheme.error).textSelection(.enabled) }
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("登录") { login() }.keyboardShortcut(.defaultAction)
+                    .buttonStyle(FlatButtonStyle(prominent: true))
                     .disabled(host.isEmpty || username.isEmpty || password.isEmpty || submitting || model.client == nil)
             }
-        }.padding(Space.margin).frame(width: 460).background(TartkitTheme.background)
+        }.frame(width: 500).foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
+    }
+
+    private func field(_ title: LocalizedStringKey, @ViewBuilder input: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(title).font(.system(size: 13))
+            input().labelsHidden().tartkitField()
+        }
     }
 
     private func login() {

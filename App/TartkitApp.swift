@@ -12,11 +12,17 @@ struct TartkitApp: App {
         _model = State(initialValue: appModel)
         #if DEBUG
         let commands = ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4",
-                        "--render-m5", "--render-m6", "--render-menu-status", "--check-window", "--check-final", "--check-m1"]
+                        "--render-m5", "--render-m6", "--render-align", "--render-menu-status", "--check-window", "--check-final", "--check-m1"]
         if let command = CommandLine.arguments.first(where: commands.contains) {
             Task { @MainActor in
                 do {
                     switch command {
+                    case "--render-align":
+                        try AlignPanelPreview.render()
+                        try AlignManagementPreview.render()
+                        try AlignProfilePreview.render()
+                        try AlignTransferPreview.render()
+                        try AlignStoragePreview.render()
                     case "--render-menu-status": try MenuBarStatusPreview.write()
                     case "--check-window":
                         let fixture = URL(filePath: "/tmp/tartkit-ui-preview/M7/fixture-profiles.json")

@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct StorageView: View {
     let model: AppModel
     private let fixture: Bool
+    private let embeddedInSettings: Bool
     @AppStorage("tartHome") private var location = ""
     @AppStorage("disablePrune") private var disablePrune = false
     @AppStorage("pruneLimit") private var pruneLimit = 100
@@ -18,7 +19,8 @@ struct StorageView: View {
     @State private var notice: String?
     @State private var proposal: PruneProposal?
 
-    init(model: AppModel, usage: StorageUsage? = nil) {
+    init(model: AppModel, usage: StorageUsage? = nil, embeddedInSettings: Bool = false) {
+        self.embeddedInSettings = embeddedInSettings
         self.model = model
         self.fixture = usage != nil
         _usage = State(initialValue: usage)
@@ -37,72 +39,75 @@ struct StorageView: View {
     private var arguments: [String] { ["prune", "--entries", entries, rule.flag, String(value)] }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.xl) {
-                Text("存储").font(.title2.bold())
-                HStack(spacing: Space.section) {
-                    meter("虚拟机", bytes: usage?.vmBytes)
-                    meter("镜像与 IPSW 缓存", bytes: usage?.cacheBytes)
-                }
-                Divider()
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    Text("存储位置").font(.headline)
-                    HStack {
-                        Text(verbatim: (model.home.path as NSString).abbreviatingWithTildeInPath).textSelection(.enabled)
-                            .lineLimit(2).truncationMode(.middle)
-                        Spacer()
-                        if !location.isEmpty { Button("恢复默认") { location = "" } }
-                        Button("选择文件夹…") { choosingFolder = true }
+        VStack(spacing: 0) {
+            if !embeddedInSettings { WindowHeading(icon: .storage, title: "存储", color: TartkitTheme.locationColor("teal")) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    TartkitFormSection(title: "磁盘占用") {
+                        meter("虚拟机", bytes: usage?.vmBytes)
+                        meter("镜像与 IPSW 缓存", bytes: usage?.cacheBytes)
                     }
-                    Text("切换后显示新位置的内容，现有文件保留在原位置。")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    Toggle("拉取和克隆时自动清理旧缓存", isOn: Binding(get: { !disablePrune }, set: { disablePrune = !$0 }))
-                    if !disablePrune {
-                        HStack {
-                            Text("克隆自动清理上限")
-                            TextField("上限", value: $pruneLimit, format: .number.grouping(.never))
-                                .labelsHidden().frame(width: 68)
-                            Text(verbatim: "GB")
+                    TartkitFormSection(title: "存储位置") {
+                        HStack(spacing: Space.sm) {
+                            Text(verbatim: (model.home.path as NSString).abbreviatingWithTildeInPath)
+                                .textSelection(.enabled).lineLimit(2).truncationMode(.middle)
+                            Spacer(minLength: 0)
+                            if !location.isEmpty { Button("恢复默认") { location = "" } }
+                            Button("选择文件夹…") { choosingFolder = true }
                         }
-                        .onChange(of: pruneLimit) { _, value in if value < 0 { pruneLimit = 0 } }
+                    } footer: { Text("切换后显示新位置的内容，现有文件保留在原位置。") }
+                    TartkitFormSection(title: "自动清理") {
+                        Toggle("拉取和克隆时自动清理旧缓存", isOn: Binding(get: { !disablePrune }, set: { disablePrune = !$0 }))
+                            .toggleStyle(TartkitFormSwitchStyle())
+                        if !disablePrune {
+                            TartkitSideRow("克隆自动清理上限") {
+                                HStack(spacing: Space.sm) {
+                                    TextField("上限", value: $pruneLimit, format: .number.grouping(.never))
+                                        .labelsHidden().tartkitField().frame(width: 68)
+                                    Text(verbatim: "GB")
+                                }
+                            }
+                            .onChange(of: pruneLimit) { _, value in if value < 0 { pruneLimit = 0 } }
+                        }
                     }
-                }
-                Divider()
-                VStack(alignment: .leading, spacing: Space.md) {
-                    Text("手动清理").font(.headline)
-                    Picker("清理范围", selection: $entries) {
-                        Text("缓存").tag("caches")
-                        Text("不常用虚拟机").tag("vms")
-                    }.pickerStyle(.segmented)
-                    HStack {
-                        Picker("依据", selection: $rule) {
-                            Text("未使用天数").tag(PruneRule.age)
-                            Text("空间上限").tag(PruneRule.budget)
-                        }.labelsHidden().fixedSize()
-                        if rule == .age {
-                            TextField("天数", value: $days, format: .number.grouping(.never)).frame(width: 68)
-                            Text(days == 1 ? "天（单数）" : "天")
-                        } else {
-                            TextField("空间上限", value: $budget, format: .number.grouping(.never)).frame(width: 68)
-                            Text(verbatim: "GB")
+                    TartkitFormSection(title: "手动清理") {
+                        TartkitSideRow("清理范围") {
+                            Picker("清理范围", selection: $entries) {
+                                Text("缓存").tag("caches")
+                                Text("不常用虚拟机").tag("vms")
+                            }.pickerStyle(.segmented).labelsHidden().fixedSize()
                         }
-                        Spacer()
+                        TartkitSideRow("依据") {
+                            HStack(spacing: Space.sm) {
+                                Picker("依据", selection: $rule) {
+                                    Text("未使用天数").tag(PruneRule.age)
+                                    Text("空间上限").tag(PruneRule.budget)
+                                }.labelsHidden().fixedSize()
+                                if rule == .age {
+                                    TextField("天数", value: $days, format: .number.grouping(.never)).tartkitField().frame(width: 64)
+                                    Text(days == 1 ? "天（单数）" : "天")
+                                } else {
+                                    TextField("空间上限", value: $budget, format: .number.grouping(.never), prompt: Text(verbatim: "0"))
+                                        .accessibilityLabel("空间上限").tartkitField().frame(width: 64)
+                                    Text(verbatim: "GB")
+                                }
+                            }
+                        }
                     }
                     if entries == "caches" { OverviewCommandLine(context: model.commandContext, arguments: arguments) }
-                    if let notice { Text(verbatim: notice).font(.callout).textSelection(.enabled) }
-                    Button(role: entries == "caches" ? .destructive : nil) {
-                        runPrune()
-                    } label: {
-                        Text(entries == "caches" ? LocalizedStringKey("清理缓存") : LocalizedStringKey("查看清理名单…"))
-                    }.buttonStyle(FlatButtonStyle(prominent: entries == "caches"))
-                    .disabled(busy || value < 0 || value > Int.max / (1024 * 1024 * 1024) || model.client == nil)
-                }
+                }.padding(Space.margin)
             }
-            .padding(Space.margin)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            TartkitActionBar {
+                if let notice { Text(verbatim: notice).font(.callout).textSelection(.enabled) }
+                Spacer()
+                Button(role: entries == "caches" ? .destructive : nil) { runPrune() } label: {
+                    Text(entries == "caches" ? LocalizedStringKey("清理缓存") : LocalizedStringKey("查看清理名单…"))
+                }.buttonStyle(FlatButtonStyle(prominent: true))
+                .disabled(busy || value < 0 || value > Int.max / (1024 * 1024 * 1024) || model.client == nil)
+            }
         }
+        .buttonStyle(FlatButtonStyle())
+        .foregroundStyle(TartkitTheme.primaryText)
         .background(TartkitTheme.background)
         .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
             do { location = try result.get().path }
@@ -127,15 +132,14 @@ struct StorageView: View {
     }
 
     private func meter(_ title: LocalizedStringKey, bytes: Int64?) -> some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text(title).font(.subheadline).foregroundStyle(.secondary)
+        TartkitSideRow(title) {
             Text(verbatim: bytes.map { bytes in
                 if bytes > 0 && bytes < 5_000_000 {
                     return "< " + Self.gigabytes.string(fromByteCount: 10_000_000)
                 }
                 return Self.gigabytes.string(fromByteCount: bytes)
             } ?? "—")
-                .font(.title3.weight(.medium)).monospacedDigit()
+                .font(.body.weight(.medium)).monospacedDigit()
         }
     }
 
@@ -219,26 +223,39 @@ struct StorageConfirmation: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            Text("清理虚拟机").font(.title2.bold())
-            Text("将永久删除以下虚拟机及其磁盘。")
+        VStack(spacing: 0) {
+            WindowHeading(icon: .trash, title: "清理虚拟机", subtitle: String(localized: "将永久删除以下虚拟机及其磁盘。"), color: TartkitTheme.error)
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    ForEach(names, id: \.self) { Text(verbatim: $0) }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }.frame(maxHeight: 130)
-            HStack {
-                Text(verbatim: operations.map(context.preview).joined(separator: "\n")).font(.caption.monospaced()).textSelection(.enabled)
-                Spacer()
-                PanelIconButton(icon: .copy, title: "复制命令") { AppConnections.copy(operations.map(context.copyCommand).joined(separator: " &&\n")) }
-            }
-            .padding(Space.md).background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
-            HStack {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    TartkitFormSection(title: "虚拟机") {
+                        ForEach(names, id: \.self) { Text(verbatim: $0).textSelection(.enabled) }
+                    }
+                    StorageCommandList(context: context, operations: operations)
+                }.padding(Space.margin)
+            }.frame(maxHeight: 340).fixedSize(horizontal: false, vertical: true)
+            TartkitActionBar {
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("清理虚拟机", role: .destructive, action: approve)
                     .buttonStyle(FlatButtonStyle(prominent: true))
             }
-        }.padding(Space.margin).frame(width: 470).background(TartkitTheme.background)
+        }.frame(width: 500).foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
+    }
+}
+
+struct StorageCommandList: View {
+    let context: TartCommandContext
+    let operations: [[String]]
+    var body: some View {
+        TartkitFormSection(title: "命令预览") {
+            HStack(alignment: .center, spacing: Space.sm) {
+                Text(verbatim: operations.map(context.preview).joined(separator: "\n"))
+                    .font(.caption.monospaced()).textSelection(.enabled)
+                Spacer(minLength: 0)
+                PanelIconButton(icon: .copy, title: "复制命令") {
+                    AppConnections.copy(operations.map(context.copyCommand).joined(separator: " &&\n"))
+                }
+            }
+        }
     }
 }

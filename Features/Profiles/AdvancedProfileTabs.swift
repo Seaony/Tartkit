@@ -19,51 +19,43 @@ struct AdvancedProfileTab: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.margin)
-        .toggleStyle(.checkbox)
-        .textFieldStyle(.roundedBorder)
+        .toggleStyle(TartkitFormSwitchStyle())
         .foregroundStyle(TartkitTheme.primaryText)
     }
 
     private var sharing: some View {
         Group {
-            editorSection("共享目录") {
+            TartkitFormSection(title: "共享目录") {
                 ForEach($profile.dirs) { $directory in
-                    VStack(alignment: .leading, spacing: Space.sm) {
+                    ProfileFormRow("宿主机目录") {
                         HStack {
                             pathInput("宿主机目录", path: $directory.path, folder: true)
                             removeButton("移除目录") { profile.dirs.removeAll { $0.id == directory.id } }
                         }
-                        HStack(alignment: .bottom, spacing: Space.sm) {
-                            VStack(alignment: .leading, spacing: Space.xs) {
-                                Text("名称").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-                                TextField("名称", text: $directory.name).labelsHidden()
-                            }
-                            VStack(alignment: .leading, spacing: Space.xs) {
-                                Text("挂载标签").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-                                TextField("挂载标签", text: $directory.tag).labelsHidden()
-                            }
-                            Toggle("只读", isOn: $directory.readOnly).frame(minHeight: 24)
-                        }
                     }
-                    Divider()
+                    ProfileFormRow("名称") { TextField("名称", text: $directory.name).labelsHidden().tartkitField() }
+                    ProfileFormRow("挂载标签") { TextField("挂载标签", text: $directory.tag).labelsHidden().tartkitField() }
+                    Toggle("只读", isOn: $directory.readOnly)
                 }
                 Button("添加目录") { profile.dirs.append(Profile.Directory()) }
                     .buttonStyle(FlatButtonStyle())
-                hint("使用相同挂载标签的目录需要不同的名称。名称、路径和标签不能含冒号或英文逗号。")
-                if context.os == "darwin" {
-                    hint("使用默认标签时，目录会出现在虚拟机的 /Volumes/My Shared Files。")
+            } footer: {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    hint("使用相同挂载标签的目录需要不同的名称。名称、路径和标签不能含冒号或英文逗号。")
+                    if context.os == "darwin" {
+                        hint("使用默认标签时，目录会出现在虚拟机的 /Volumes/My Shared Files。")
+                    }
                 }
             }
             if context.os == "linux" {
-                editorSection("Rosetta") {
+                TartkitFormSection(title: "Rosetta") {
                     Toggle("共享 Rosetta", isOn: Binding(
                         get: { profile.rosettaTag != nil },
                         set: { profile.rosettaTag = $0 ? "rosetta" : nil }
                     ))
                     .disabled(!context.hasRosetta && profile.rosettaTag == nil)
                     if let tag = Binding($profile.rosettaTag) {
-                        LabeledContent("挂载标签") { TextField("挂载标签", text: tag).labelsHidden() }
+                        ProfileFormRow("挂载标签") { TextField("挂载标签", text: tag).labelsHidden().tartkitField() }
                     }
                     if !context.hasRosetta {
                         hint("在宿主机的终端安装 Rosetta 后即可共享。")
@@ -76,24 +68,31 @@ struct AdvancedProfileTab: View {
 
     private var disks: some View {
         Group {
-            editorSection("系统盘") {
-                Picker("同步方式", selection: $profile.rootDisk.sync) {
-                    Text("默认").tag(nil as String?)
-                    Text("关闭同步").tag("none" as String?)
-                    Text(verbatim: "fsync").tag("fsync" as String?)
-                    Text(verbatim: "full").tag("full" as String?)
+            TartkitFormSection(title: "系统盘") {
+                ProfileFormRow("同步方式") {
+                    Picker("同步方式", selection: $profile.rootDisk.sync) {
+                        Text("默认").tag(nil as String?)
+                        Text("关闭同步").tag("none" as String?)
+                        Text(verbatim: "fsync").tag("fsync" as String?)
+                        Text(verbatim: "full").tag("full" as String?)
+                    }
+                    .labelsHidden().fixedSize()
                 }
-                Picker("磁盘缓存", selection: $profile.rootDisk.caching) {
-                    Text("默认").tag(nil as String?)
-                    Text("自动").tag("automatic" as String?)
-                    Text("开启").tag("cached" as String?)
-                    Text("停用").tag("uncached" as String?)
+                ProfileFormRow("磁盘缓存") {
+                    Picker("磁盘缓存", selection: $profile.rootDisk.caching) {
+                        Text("默认").tag(nil as String?)
+                        Text("自动").tag("automatic" as String?)
+                        Text("开启").tag("cached" as String?)
+                        Text("停用").tag("uncached" as String?)
+                    }
+                    .labelsHidden().fixedSize()
                 }
+            } footer: {
                 if profile.rootDisk.sync == "none" { hint("关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。") }
             }
-            editorSection("附加磁盘") {
+            TartkitFormSection(title: "附加磁盘") {
                 ForEach($profile.disks) { $disk in
-                    VStack(alignment: .leading, spacing: Space.sm) {
+                    ProfileFormRow("来源") {
                         HStack {
                             Picker("来源", selection: $disk.kind) {
                                 Text("镜像文件").tag(Profile.Disk.Kind.image)
@@ -101,27 +100,33 @@ struct AdvancedProfileTab: View {
                                 Text("远程虚拟机镜像").tag(Profile.Disk.Kind.remote)
                                 Text("NBD 地址").tag(Profile.Disk.Kind.nbd)
                             }
+                            .labelsHidden().fixedSize()
                             removeButton("移除磁盘") { profile.disks.removeAll { $0.id == disk.id } }
                         }
-                        switch disk.kind {
-                        case .image:
-                            pathInput("镜像文件路径", path: $disk.path, folder: false)
-                        case .device:
-                            TextField("块设备路径", text: $disk.path, prompt: Text(verbatim: "/dev/diskX"))
+                    }
+                    switch disk.kind {
+                    case .image:
+                        ProfileFormRow("镜像文件路径") { pathInput("镜像文件路径", path: $disk.path, folder: false) }
+                    case .device:
+                        ProfileFormRow("块设备路径") {
+                            TextField("块设备路径", text: $disk.path, prompt: Text(verbatim: "/dev/diskX")).labelsHidden().tartkitField()
+                        }
+                        VStack(alignment: .leading, spacing: Space.xs) {
                             hint("先核对设备编号，再在终端调整权限。更改后，当前账户下的所有程序都能访问该设备。")
                             command("sudo chown \"$USER\" /dev/diskX")
-                        case .remote:
-                            TextField("远程镜像", text: $disk.path, prompt: Text(verbatim: "ghcr.io/owner/image:tag"))
-                        case .nbd:
-                            TextField("NBD 地址", text: $disk.path, prompt: Text(verbatim: "nbd://host:10809/disk"))
                         }
-                        HStack(spacing: Space.xl) {
-                            Toggle("只读", isOn: $disk.readOnly)
-                            Toggle("关闭同步", isOn: $disk.noSync)
+                    case .remote:
+                        ProfileFormRow("远程镜像") {
+                            TextField("远程镜像", text: $disk.path, prompt: Text(verbatim: "ghcr.io/owner/image:tag")).labelsHidden().tartkitField()
                         }
-                        if disk.noSync { hint("关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。") }
+                    case .nbd:
+                        ProfileFormRow("NBD 地址") {
+                            TextField("NBD 地址", text: $disk.path, prompt: Text(verbatim: "nbd://host:10809/disk")).labelsHidden().tartkitField()
+                        }
                     }
-                    Divider()
+                    Toggle("只读", isOn: $disk.readOnly)
+                    Toggle("关闭同步", isOn: $disk.noSync)
+                    if disk.noSync { hint("关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。") }
                 }
                 Button("添加磁盘") { profile.disks.append(Profile.Disk()) }.buttonStyle(FlatButtonStyle())
             }
@@ -130,20 +135,22 @@ struct AdvancedProfileTab: View {
 
     private var devices: some View {
         Group {
-            editorSection("外设") {
+            TartkitFormSection(title: "外设") {
                 Toggle("声音", isOn: $profile.devices.audio)
                 Toggle("共享剪贴板", isOn: $profile.devices.clipboard)
+                Toggle("USB 配件", isOn: $profile.devices.usbAccessories)
+            } footer: {
                 if context.os == "darwin" {
                     hint("共享剪贴板需要在虚拟机内安装 tart-guest-agent。")
                 } else {
                     hint("共享剪贴板需要在虚拟机内安装 spice-vdagent。")
                 }
-                Toggle("USB 配件", isOn: $profile.devices.usbAccessories)
             }
-            editorSection("输入设备") {
+            TartkitFormSection(title: "输入设备") {
                 if context.os == "darwin" { Toggle("触控板", isOn: $profile.devices.trackpad) }
                 Toggle("鼠标", isOn: $profile.devices.pointer)
                 Toggle("键盘", isOn: $profile.devices.keyboard)
+            } footer: {
                 if profile.suspendable || context.resuming { hint("允许挂起时需要保留所有输入设备。") }
             }
         }
@@ -151,27 +158,33 @@ struct AdvancedProfileTab: View {
 
     private var advanced: some View {
         Group {
-            editorSection("虚拟化") {
+            TartkitFormSection(title: "虚拟化") {
                 Toggle("嵌套虚拟化", isOn: $profile.nested)
                     .disabled(!profile.nested && (!context.supportsNested || context.hostMajor < 15))
+            } footer: {
                 if !context.supportsNested || context.hostMajor < 15 {
                     hint("需要 macOS 15 或更新版本，以及 M3 或更新的芯片。")
                 }
             }
-            editorSection("串口") {
-                Picker("串口连接", selection: $profile.serial.mode) {
-                    Text("停用").tag(Profile.Serial.Mode.off)
-                    Text("自动创建").tag(Profile.Serial.Mode.automatic)
-                    Text("使用已有串口").tag(Profile.Serial.Mode.path)
+            TartkitFormSection(title: "串口") {
+                ProfileFormRow("串口连接") {
+                    Picker("串口连接", selection: $profile.serial.mode) {
+                        Text("停用").tag(Profile.Serial.Mode.off)
+                        Text("自动创建").tag(Profile.Serial.Mode.automatic)
+                        Text("使用已有串口").tag(Profile.Serial.Mode.path)
+                    }
+                    .labelsHidden().fixedSize()
                 }
                 if profile.serial.mode == .path {
-                    TextField("串口路径", text: $profile.serial.path, prompt: Text(verbatim: "/dev/ttysXXX"))
-                } else if profile.serial.mode == .automatic {
+                    ProfileFormRow("串口路径") { TextField("串口路径", text: $profile.serial.path, prompt: Text(verbatim: "/dev/ttysXXX")).labelsHidden().tartkitField() }
+                }
+            } footer: {
+                if profile.serial.mode == .automatic {
                     hint("启动后可在运行日志中查看串口路径。")
                 }
             }
             if context.os == "darwin" && context.hostMajor >= 27 && context.canProvision {
-                editorSection("首次启动设置") {
+                TartkitFormSection(title: "首次启动设置") {
                     Toggle("设置用户账户", isOn: Binding(
                         get: { profile.provisioning != nil },
                         set: { enabled in
@@ -180,27 +193,17 @@ struct AdvancedProfileTab: View {
                         }
                     ))
                     if let setup = Binding($profile.provisioning) {
-                        Grid(alignment: .leading, horizontalSpacing: Space.md, verticalSpacing: Space.sm) {
-                            GridRow {
-                                Text("全名")
-                                TextField("全名", text: setup.fullName).labelsHidden()
-                            }
-                            GridRow {
-                                Text("用户名")
-                                TextField("用户名", text: setup.username).labelsHidden()
-                            }
-                            GridRow {
-                                Text("密码")
-                                SecureField("密码", text: $password).labelsHidden()
-                            }
-                        }
-                        hint("保存配置时，密码会存入钥匙串。")
+                        ProfileFormRow("全名") { TextField("全名", text: setup.fullName).labelsHidden().tartkitField() }
+                        ProfileFormRow("用户名") { TextField("用户名", text: setup.username).labelsHidden().tartkitField() }
+                        ProfileFormRow("密码") { SecureField("密码", text: $password).labelsHidden().tartkitField() }
                         Toggle("自动登录", isOn: setup.logsInAutomatically)
                         Toggle("开启远程登录（SSH）", isOn: setup.enablesRemoteLogin)
                     }
+                } footer: {
+                    if profile.provisioning != nil { hint("保存配置时，密码会存入钥匙串。") }
                 }
             } else if profile.provisioning != nil {
-                editorSection("首次启动设置") {
+                TartkitFormSection(title: "首次启动设置") {
                     Button("移除首次启动设置") {
                         profile.provisioning = nil
                         password = ""
@@ -208,20 +211,11 @@ struct AdvancedProfileTab: View {
                     .buttonStyle(FlatButtonStyle())
                 }
             }
-            editorSection("额外参数") {
+            TartkitFormSection(title: "额外参数") {
                 ArgumentLines(arguments: $profile.extraArguments)
+            } footer: {
                 hint("每行传入一个参数，空格会保留。--net-fd 和 --net-softnet-control-fd 需要父进程传入文件描述符，Tartkit 无法提供。")
             }
-        }
-    }
-
-    private func editorSection(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            Text(title).font(.headline)
-            VStack(alignment: .leading, spacing: Space.md, content: content)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Space.md)
-                .background(TartkitTheme.surface, in: .rect(cornerRadius: Radius.card))
         }
     }
 
@@ -238,12 +232,12 @@ struct AdvancedProfileTab: View {
         Button(action: action) {
             PhIcon(.trash).frame(width: 28, height: 28).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).pointerStyle(.link).help(Text(label)).accessibilityLabel(Text(label))
+        .buttonStyle(FlatIconButtonStyle()).help(Text(label)).accessibilityLabel(Text(label))
     }
 
     private func pathInput(_ label: LocalizedStringKey, path: Binding<String>, folder: Bool) -> some View {
         HStack(spacing: Space.sm) {
-            TextField(label, text: path)
+            TextField(label, text: path).labelsHidden().tartkitField()
             Button("选择…") {
                 let panel = NSOpenPanel()
                 panel.canChooseDirectories = folder
@@ -267,6 +261,7 @@ private struct ArgumentLines: View {
             .scrollContentBackground(.hidden)
             .padding(Space.xs)
             .background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
+            .overlay { RoundedRectangle(cornerRadius: Radius.control).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
             .onAppear { text = arguments.joined(separator: "\n") }
             .onChange(of: text) { _, value in
                 arguments = value.split(separator: "\n").map(String.init)

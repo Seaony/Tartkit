@@ -17,6 +17,38 @@
         }
       }
     },
+    "%@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ 启动失败": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ failed to start"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 启动失败"
+          }
+        }
+      }
+    },
     "%@（当前不可用）": {
       "localizations": {
         "zh-Hans": {
@@ -127,6 +159,34 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld 秒": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld second"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld seconds"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
           }
         }
       }
@@ -463,6 +523,22 @@
         }
       }
     },
+    "tart": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tart"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tart"
+          }
+        }
+      }
+    },
     "tart 可执行文件": {
       "localizations": {
         "zh-Hans": {
@@ -655,6 +731,22 @@
         }
       }
     },
+    "临时调整启动配置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust This Launch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "临时调整启动配置"
+          }
+        }
+      }
+    },
     "主机/仓库:标签": {
       "localizations": {
         "zh-Hans": {
@@ -735,6 +827,22 @@
         }
       }
     },
+    "仓库凭据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registry credentials"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库凭据"
+          }
+        }
+      }
+    },
     "任务": {
       "localizations": {
         "zh-Hans": {
@@ -747,6 +855,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jobs"
+          }
+        }
+      }
+    },
+    "任务记录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job history"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务记录"
           }
         }
       }
@@ -843,6 +967,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "With the default tag, folders appear under /Volumes/My Shared Files in the guest."
+          }
+        }
+      }
+    },
+    "例如 ghcr.io": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如 ghcr.io"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. ghcr.io"
           }
         }
       }
@@ -955,6 +1095,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
+          }
+        }
+      }
+    },
+    "停止超时": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shutdown timeout"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止超时"
           }
         }
       }
@@ -1711,6 +1867,22 @@
         }
       }
     },
+    "同名虚拟机的磁盘和配置会被替换。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The existing virtual machine’s disk and configuration will be replaced."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同名虚拟机的磁盘和配置会被替换。"
+          }
+        }
+      }
+    },
     "同时写入本地缓存": {
       "localizations": {
         "zh-Hans": {
@@ -1903,6 +2075,22 @@
         }
       }
     },
+    "命令预览": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "命令预览"
+          }
+        }
+      }
+    },
     "在 Finder 中显示": {
       "localizations": {
         "zh-Hans": {
@@ -1983,6 +2171,22 @@
         }
       }
     },
+    "在终端创建的本地虚拟机也会显示在这里。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local VMs you create in Terminal also appear here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在终端创建的本地虚拟机也会显示在这里。"
+          }
+        }
+      }
+    },
     "在虚拟机中执行": {
       "localizations": {
         "zh-Hans": {
@@ -2043,6 +2247,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Device path"
+          }
+        }
+      }
+    },
+    "基本信息": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本信息"
           }
         }
       }
@@ -2347,6 +2567,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The storage location changed. Review the list again."
+          }
+        }
+      }
+    },
+    "安装与磁盘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation and disk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装与磁盘"
           }
         }
       }
@@ -2735,6 +2971,22 @@
         }
       }
     },
+    "已展开": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展开"
+          }
+        }
+      }
+    },
     "已挂起": {
       "localizations": {
         "zh-Hans": {
@@ -2747,6 +2999,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suspended"
+          }
+        }
+      }
+    },
+    "已收起": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收起"
           }
         }
       }
@@ -2767,6 +3035,22 @@
         }
       }
     },
+    "已登录仓库": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed-in registries"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登录仓库"
+          }
+        }
+      }
+    },
     "已装在别处？在设置中指定": {
       "localizations": {
         "zh-Hans": {
@@ -2778,7 +3062,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installed elsewhere? Set the path in Settings"
+            "value": "Installed elsewhere? Open Settings"
           }
         }
       }
@@ -3047,6 +3331,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resume"
+          }
+        }
+      }
+    },
+    "恢复 MAC": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore MAC address"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复 MAC"
           }
         }
       }
@@ -3563,6 +3863,22 @@
         }
       }
     },
+    "新建启动配置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Launch Profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建启动配置"
+          }
+        }
+      }
+    },
     "新建快照": {
       "localizations": {
         "zh-Hans": {
@@ -3691,6 +4007,22 @@
         }
       }
     },
+    "显示与网络": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display and network"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示与网络"
+          }
+        }
+      }
+    },
     "显示方式": {
       "localizations": {
         "zh-Hans": {
@@ -3735,6 +4067,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No run log yet"
+          }
+        }
+      }
+    },
+    "更多操作": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More Actions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多操作"
           }
         }
       }
@@ -3835,6 +4183,22 @@
         }
       }
     },
+    "本机镜像": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local images"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机镜像"
+          }
+        }
+      }
+    },
     "来源": {
       "localizations": {
         "zh-Hans": {
@@ -3883,6 +4247,22 @@
         }
       }
     },
+    "查看日志": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Log"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看日志"
+          }
+        }
+      }
+    },
     "查看清理名单…": {
       "localizations": {
         "zh-Hans": {
@@ -3911,6 +4291,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Look up"
+          }
+        }
+      }
+    },
+    "查询设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lookup settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查询设置"
           }
         }
       }
@@ -4139,6 +4535,22 @@
         }
       }
     },
+    "没有共享目录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No shared folders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有共享目录"
+          }
+        }
+      }
+    },
     "没有快照": {
       "localizations": {
         "zh-Hans": {
@@ -4363,6 +4775,22 @@
         }
       }
     },
+    "版本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本"
+          }
+        }
+      }
+    },
     "用启动配置启动": {
       "localizations": {
         "zh-Hans": {
@@ -4487,6 +4915,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disk"
+          }
+        }
+      }
+    },
+    "磁盘占用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk usage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘占用"
           }
         }
       }
@@ -4795,6 +5239,38 @@
         }
       }
     },
+    "管理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Management"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理"
+          }
+        }
+      }
+    },
+    "管理启动、存储位置和镜像仓库。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage startup, storage locations and image registries."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理启动、存储位置和镜像仓库。"
+          }
+        }
+      }
+    },
     "系统": {
       "localizations": {
         "zh-Hans": {
@@ -5063,6 +5539,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Find automatically"
+          }
+        }
+      }
+    },
+    "自动清理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic cleanup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动清理"
           }
         }
       }
@@ -5403,6 +5895,22 @@
         }
       }
     },
+    "计算与存储": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compute and storage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计算与存储"
+          }
+        }
+      }
+    },
     "设为默认": {
       "localizations": {
         "zh-Hans": {
@@ -5431,6 +5939,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Devices"
+          }
+        }
+      }
+    },
+    "设备标识": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device identity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备标识"
           }
         }
       }
@@ -6043,6 +6567,22 @@
         }
       }
     },
+    "输出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出"
+          }
+        }
+      }
+    },
     "运行中": {
       "localizations": {
         "zh-Hans": {
@@ -6071,6 +6611,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Available when running"
+          }
+        }
+      }
+    },
+    "运行日志": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run log"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行日志"
           }
         }
       }
@@ -6183,6 +6739,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remote image"
+          }
+        }
+      }
+    },
+    "连接选项": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection options"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接选项"
           }
         }
       }
@@ -6475,6 +7047,22 @@
         }
       }
     },
+    "镜像将保存在本机缓存中。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image will be stored in the local cache."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜像将保存在本机缓存中。"
+          }
+        }
+      }
+    },
     "镜像文件": {
       "localizations": {
         "zh-Hans": {
@@ -6519,6 +7107,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cached images"
+          }
+        }
+      }
+    },
+    "镜像缓存（侧栏）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜像缓存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images"
           }
         }
       }

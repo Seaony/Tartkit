@@ -13,23 +13,22 @@ struct ManagerView: View {
     @State private var batch = Set<String>()
     @State private var guest: VM?
     var offline = false
+    var previewConfig: VMConfig?
     var active: VM? { model.machines.first { $0.name == model.selected } }
     var body: some View {
         NavigationSplitView {
             ScrollView {
                 VStack(alignment:.leading,spacing:Space.xs) {
-                    Text("虚拟机  \(model.machines.count)").font(.caption.bold()).foregroundStyle(TartkitTheme.secondaryText)
+                    Text("虚拟机  \(model.machines.count)").font(.system(size: 11, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
                         .padding(.horizontal,Space.sm)
                     ForEach(model.machines) { vm in
-                        sidebarRow("vm/" + vm.name, title:vm.name, icon:model.details[vm.name]?.os == "linux" ? .linux : .macOS)
+                        sidebarRow("vm/" + vm.name, title:vm.name, icon: .cube, os: model.details[vm.name]?.os ?? "darwin")
                     }
-                    ForEach([("cache","镜像缓存",PhIconName.download),("jobs","任务",.jobs),("storage","存储",.storage),("registry","仓库",.registry)],id:\.0) { item in
+                    Text("管理").font(.system(size: 11, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
+                        .padding(.horizontal, Space.sm).padding(.top, Space.md)
+                    ForEach([("cache","镜像缓存（侧栏）",PhIconName.download),("jobs","任务",.jobs),("storage","存储",.storage),("registry","仓库",.registry)],id:\.0) { item in
                         sidebarRow(item.0,title:NSLocalizedString(item.1,comment:""),icon:item.2, count:item.0 == "cache" ? model.images.count : item.0 == "jobs" ? model.jobs.jobs.filter { $0.state.isActive }.count : nil)
-                            .overlay(alignment: .top) {
-                                if item.0 == "cache" && !model.machines.isEmpty {
-                                    Divider().offset(y: -Space.xs / 2)
-                                }
-                            }
+
                     }
                 }.padding(Space.sm)
             }
@@ -52,9 +51,16 @@ struct ManagerView: View {
         } detail: {
             VStack(alignment: .leading, spacing: 0) {
                 if batch.count > 1 && batch.allSatisfy({ $0.hasPrefix("vm/") }) {
-                    Text("已选择 \(batch.count) 台虚拟机").font(.title2)
-                    Button("删除所选虚拟机…") { input = ""; action = "delete" }
-                        .disabled(model.machines.contains { batch.contains("vm/" + $0.name) && $0.running })
+                    TartkitFormSection {
+                        HStack(spacing: Space.md) {
+                            PhIcon(.cube, size: 22).foregroundStyle(TartkitTheme.accent)
+                            Text("已选择 \(batch.count) 台虚拟机").font(.headline)
+                            Spacer()
+                            Button("删除所选虚拟机…") { input = ""; action = "delete" }
+                                .buttonStyle(FlatButtonStyle())
+                                .disabled(model.machines.contains { batch.contains("vm/" + $0.name) && $0.running })
+                        }
+                    }
                 } else if page == "jobs" {
                     JobsView(model:model)
                 } else if page == "cache" {
@@ -65,6 +71,7 @@ struct ManagerView: View {
                     RegistryView(model:model)
                 } else if let vm = active {
                     header(vm)
+                    TartkitSeparator().padding(.top, Space.md)
                     Picker("", selection: $tab) {
                         ForEach([("overview","概览"),("profiles","启动配置"),("snapshots","快照"),("shares","共享目录"),("logs","日志")],id: \.0) { item in
                             Text(LocalizedStringKey(item.1)).tag(item.0)
@@ -73,25 +80,30 @@ struct ManagerView: View {
                     Group {
                         switch tab {
                         case "logs": LogView(url: TartLog.runFile(name: vm.name, directory: model.runLogDirectory))
-                        case "overview": OverviewView(model: model, vm: vm)
+                        case "overview":
+                            ScrollView {
+                                OverviewView(model: model, vm: vm, configuration: previewConfig)
+                            }
                         case "shares":
-                            List(model.profile(for: vm.name).dirs) { dir in Text(verbatim: dir.path) }
+                            SharedDirectoryList(directories: model.profile(for: vm.name).dirs)
                         case "profiles":
                             ProfilesView(model:model,vm:vm)
                         default: SnapshotsView(model:model,vm:vm)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     CommandBar(context: model.commandContext, arguments: model.profile(for: vm.name).runArguments(vm: vm.name, resuming: vm.state == .suspended))
+                        .padding(.top, Space.md)
                 } else {
                     Text("选择虚拟机").foregroundStyle(.secondary)
                 }
             }
-            .padding(Space.margin).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(page == "vms" ? Space.margin : 0).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(TartkitTheme.background)
         }
         .frame(minWidth: 760,minHeight: 490)
         .focusedSceneValue(\.targetVM, page == "vms" && batch.count == 1 ? active?.name : nil)
         .background(WindowPresence())
+        .tint(TartkitTheme.accent)
         .tartImportDrop(model:model)
         .toolbar {
             Button("导入…") { transfer("import") }
@@ -124,19 +136,20 @@ struct ManagerView: View {
         } message: { Text(verbatim: model.errorMessage ?? "") }
     }
 
-    func sidebarRow(_ id:String, title:String, icon:PhIconName, count:Int? = nil) -> some View {
+    func sidebarRow(_ id:String, title:String, icon:PhIconName, os: String? = nil, count:Int? = nil) -> some View {
         Button {
             if id.hasPrefix("vm/"), NSEvent.modifierFlags.contains(.command), batch.allSatisfy({ $0.hasPrefix("vm/") }) {
                 if batch.contains(id) { batch.remove(id) } else { batch.insert(id) }
             } else { batch = [id] }
         } label: {
             HStack(spacing: Space.sm) {
-                PhIcon(icon, size: 16)
-                Text(verbatim: title).lineLimit(1)
+                if let os { VMTypeIcon(os: os, size: 18) }
+                else { PhIcon(icon, size: 18).foregroundStyle(TartkitTheme.secondaryText) }
+                Text(verbatim: title).lineLimit(1).truncationMode(.middle).help(title)
                 Spacer(minLength: Space.xs)
                 if let count { Text(verbatim: String(count)).monospacedDigit().foregroundStyle(TartkitTheme.secondaryText) }
             }
-            .font(.body)
+            .font(.system(size: 13, weight: batch.contains(id) ? .medium : .regular))
             .padding(.horizontal, Space.sm)
             .frame(height: Space.section)
             .foregroundStyle(TartkitTheme.primaryText)
@@ -148,9 +161,13 @@ struct ManagerView: View {
 
     @ViewBuilder func header(_ vm: VM) -> some View {
         HStack {
-            PhIcon(model.details[vm.name]?.os == "linux" ? .linux : .macOS, size: 30)
+            let os = model.details[vm.name]?.os ?? "darwin"
+            VMTypeIcon(os: os, size: 26)
+                .frame(width: 44, height: 44)
+                .background(TartkitTheme.locationColor(os == "linux" ? "orange" : "blue").opacity(0.14), in: .rect(cornerRadius: Radius.card))
             VStack(alignment: .leading) {
-                Text(verbatim: vm.name).font(.title2.bold())
+                Text(verbatim: vm.name).font(.system(size: 19, weight: .semibold))
+                    .lineLimit(1).truncationMode(.middle).help(vm.name)
                 HStack(spacing: Space.xs) {
                     Circle().fill(vm.running ? TartkitTheme.statusGreen : vm.state == .suspended ? TartkitTheme.statusAmber : TartkitTheme.statusGrey).frame(width: 7,height: 7)
                     Text(vm.running ? "运行中" : vm.state == .suspended ? "已挂起" : "已停止")
@@ -169,7 +186,7 @@ struct ManagerView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Rectangle().fill(TartkitTheme.background.opacity(0.4)).frame(width: 1, height: 18)
+                Rectangle().fill(TartkitTheme.actionText.opacity(0.4)).frame(width: 1, height: 18)
                 Menu {
                     ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
                         Button(profile.userFacingName) { Task { await model.start(vm,profile:profile) } }
@@ -182,8 +199,8 @@ struct ManagerView: View {
                 .menuStyle(.borderlessButton).menuIndicator(.hidden)
                 .fixedSize().frame(width: 28, height: 28)
                 .overlay {
-                    TartkitTheme.primaryText.overlay {
-                        PhIcon(.chevron, size: 13).foregroundStyle(TartkitTheme.background)
+                    TartkitTheme.accent.overlay {
+                        PhIcon(.chevron, size: 13).foregroundStyle(TartkitTheme.actionText)
                     }
                     .allowsHitTesting(false).accessibilityHidden(true)
                 }
@@ -191,8 +208,8 @@ struct ManagerView: View {
                 .disabled(vm.running)
                 .opacity(vm.running ? 0.5 : 1)
             }
-            .foregroundStyle(TartkitTheme.background)
-            .background(TartkitTheme.primaryText)
+            .foregroundStyle(TartkitTheme.actionText)
+            .background(TartkitTheme.accent)
             .clipShape(.rect(cornerRadius: Radius.control))
             .pointerStyle(.link)
             .disabled(model.busy.contains(vm.name))
@@ -257,26 +274,38 @@ struct VMNameConfirmation: View {
     let approve: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            Text(renaming ? "重命名虚拟机" : "删除虚拟机").font(.headline)
-            if !renaming {
-                Text("输入下列名称确认删除，每行一个。")
-                Text(verbatim: targets.joined(separator: "\n")).textSelection(.enabled)
-            }
-            TextField(renaming ? "新名称" : "确认名称", text: $input, axis: .vertical).textFieldStyle(.roundedBorder)
-            if let name = targets.first {
-                CommandBar(context: context, arguments: renaming ? ["rename", name, input] : ["delete"] + targets)
-            }
-            HStack {
+        VStack(spacing: 0) {
+            WindowHeading(icon: renaming ? .edit : .trash, title: renaming ? "重命名虚拟机" : "删除虚拟机",
+                          subtitle: renaming ? targets.first : nil, color: renaming ? TartkitTheme.accent : TartkitTheme.error)
+            VStack(alignment: .leading, spacing: Space.xl) {
+                TartkitFormSection {
+                    if !renaming {
+                        VStack(alignment: .leading, spacing: Space.sm) {
+                            Text("输入下列名称确认删除，每行一个。").font(.callout).foregroundStyle(TartkitTheme.secondaryText)
+                            ScrollView { Text(verbatim: targets.joined(separator: "\n")).textSelection(.enabled)
+                                    .frame(maxWidth: .infinity, alignment: .leading) }
+                                .frame(height: min(CGFloat(targets.count) * 19, 90))
+                        }
+                    }
+                    TartkitFormRow(renaming ? "新名称" : "确认名称") {
+                        TextField(renaming ? "新名称" : "确认名称", text: $input, axis: .vertical)
+                            .textFieldStyle(.plain).lineLimit(1...5).padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
+                            .overlay { RoundedRectangle(cornerRadius: Radius.control).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
+                    }
+                }
+                if let name = targets.first {
+                    CommandBar(context: context, arguments: renaming ? ["rename", name, input] : ["delete"] + targets)
+                }
+            }.padding(Space.xl)
+            TartkitActionBar {
                 Spacer()
                 Button("取消", action: cancel).keyboardShortcut(.cancelAction)
                 Button(renaming ? "重命名" : "删除", role: renaming ? nil : .destructive, action: approve)
                     .buttonStyle(FlatButtonStyle(prominent: true))
                     .disabled(renaming ? input.isEmpty || input == targets.first : input.components(separatedBy: "\n").sorted() != targets)
             }
-        }
-        .padding(Space.margin).frame(width: 430)
-        .background(TartkitTheme.background)
+        }.frame(width: 490).background(TartkitTheme.background)
     }
 }
 
@@ -284,22 +313,50 @@ struct CommandBar: View {
     let context: TartCommandContext
     var arguments: [String]
     var body: some View {
-        HStack {
-            Text(verbatim: context.preview(arguments)).font(.caption.monospaced()).textSelection(.enabled)
-            Spacer()
-            PanelIconButton(icon:.copy,title:"复制命令") { AppConnections.copy(context.copyCommand(arguments)) }
-        }.padding(.horizontal,Space.sm).padding(.vertical,Space.xs)
-        .background(TartkitTheme.surface,in:.rect(cornerRadius:Radius.control))
+        OverviewCommandLine(context: context, arguments: arguments)
+    }
+}
+
+struct SharedDirectoryList: View {
+    let directories: [Profile.Directory]
+    var body: some View {
+        ScrollView {
+            TartkitFormSection(title: "共享目录") {
+                if directories.isEmpty { Text("没有共享目录").foregroundStyle(TartkitTheme.secondaryText) }
+                ForEach(directories) { dir in
+                    HStack(spacing: Space.md) {
+                        PhIcon(.folder).foregroundStyle(TartkitTheme.locationColor("blue"))
+                        Text(verbatim: dir.path).textSelection(.enabled)
+                    }
+                }
+            }
+        }
     }
 }
 
 struct LogView: View {
     let url: URL
-    @State private var text = ""
+    @State private var text: String
+
+    init(url: URL, initialText: String = "") {
+        self.url = url
+        _text = State(initialValue: initialText)
+    }
+
     var body: some View {
-        VStack(alignment:.leading) {
-            Button("在 Finder 中显示") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-            ScrollView { Text(verbatim:text).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading) }
+        VStack(alignment: .leading, spacing: Space.md) {
+            TartkitFormSection(title: "运行日志") {
+                HStack {
+                    Text(verbatim: url.lastPathComponent).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("在 Finder 中显示") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                        .buttonStyle(FlatButtonStyle())
+                }
+                ScrollView {
+                    Text(verbatim: text).font(.system(.callout, design: .monospaced))
+                        .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                }.frame(maxHeight: .infinity)
+            }
         }.task(id:url) {
             while !Task.isCancelled {
                 do { text = try String(contentsOf:url,encoding:.utf8) }

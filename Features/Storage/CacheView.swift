@@ -6,32 +6,32 @@ struct CacheView: View {
     @Environment(\.locale) private var locale
     var fixture = false
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            Text("镜像缓存").font(.title2.bold())
-            if model.images.isEmpty {
-                Text("还没有缓存的镜像。").foregroundStyle(.secondary)
-                Spacer()
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Space.md) {
+        VStack(spacing: 0) {
+            WindowHeading(icon: .download, title: "镜像缓存", color: TartkitTheme.locationColor("blue"))
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    TartkitFormSection(title: "本机镜像") {
+                        if model.images.isEmpty {
+                            Text("还没有缓存的镜像。").foregroundStyle(TartkitTheme.secondaryText)
+                        }
                         ForEach(model.images) { image in
                             HStack(spacing: Space.md) {
-                                PhIcon(.cube, size: 24)
+                                PhIcon(.cube, size: 24).foregroundStyle(TartkitTheme.locationColor("blue"))
                                 VStack(alignment: .leading, spacing: Space.xs) {
                                     Text(verbatim: image.name).font(.headline).textSelection(.enabled)
-                                    Text("上次使用 \(ManagerView.lastUsed(image.accessed,locale:locale))").foregroundStyle(.secondary)
+                                    Text("上次使用 \(ManagerView.lastUsed(image.accessed,locale:locale))")
+                                        .font(.caption).foregroundStyle(TartkitTheme.secondaryText)
                                 }
-                                Spacer()
+                                Spacer(minLength: 0)
                                 Text(verbatim: "\(image.sizeGB) GB").monospacedDigit()
                             }
-                            Divider()
                         }
                     }
-                }
+                    OverviewCommandLine(context: model.commandContext, arguments: ["list", "--format", "json", "--source", "oci"])
+                }.padding(Space.margin)
             }
-            OverviewCommandLine(context: model.commandContext, arguments: ["list", "--format", "json", "--source", "oci"])
         }
-        .padding(Space.margin).background(TartkitTheme.background)
+        .foregroundStyle(TartkitTheme.primaryText).background(TartkitTheme.background)
         .task {
             guard !fixture, let client = model.client else { return }
             let home = model.home

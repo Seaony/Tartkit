@@ -30,95 +30,102 @@ struct HardwareEditor: View {
     private var args: [String] { draft.arguments(name: vm.name) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            Text("修改配置").font(.title2.bold())
-            Form {
-                LabeledContent("CPU") {
-                    HStack(spacing: Space.sm) {
-                        Text("\(draft.cpu) 核").monospacedDigit()
-                        Stepper("CPU", value: $draft.cpu, in: draft.config.minimumCPU...max(draft.config.minimumCPU, ProcessInfo.processInfo.processorCount))
-                            .labelsHidden().accessibilityValue(Text("\(draft.cpu) 核"))
-                    }
-                }
-                LabeledContent("内存") {
-                    HStack {
-                        TextField("内存", text: $draft.memoryGB).labelsHidden().frame(width: 80)
-                        Text(verbatim: "GB")
-                    }
-                }
-                LabeledContent("分辨率") {
-                    HStack {
-                        Picker("常用分辨率", selection: $preset) {
-                            ForEach(Self.presets, id: \.self) { Text(verbatim: $0.replacingOccurrences(of: "x", with: "×")).tag($0) }
-                            Text("自定义").tag("")
-                        }.labelsHidden().frame(width: 132)
-                        if preset.isEmpty {
-                            TextField("宽x高", text: $draft.display).frame(width: 90)
+        VStack(spacing: 0) {
+            WindowHeading(icon: .gear, title: "修改配置", subtitle: vm.name)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    TartkitFormSection(title: "计算与存储") {
+                        TartkitFormRow("CPU") {
+                            HStack(spacing: Space.sm) {
+                                Text("\(draft.cpu) 核").monospacedDigit()
+                                Stepper("CPU", value: $draft.cpu, in: draft.config.minimumCPU...max(draft.config.minimumCPU, ProcessInfo.processInfo.processorCount))
+                                    .labelsHidden().accessibilityValue(Text("\(draft.cpu) 核"))
+                            }.frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        Picker("单位", selection: $draft.unit) {
-                            Text(verbatim: "pt").tag("pt")
-                            Text(verbatim: "px").tag("px")
-                        }.labelsHidden().frame(width: 64)
-                    }
-                }
-                Toggle("跟随窗口自动调整分辨率", isOn: $draft.refit)
-                LabeledContent("MAC") {
-                    HStack {
-                        TextField("MAC", text: $draft.mac)
-                            .labelsHidden().frame(width: 152)
-                            .foregroundStyle(draft.randomMAC ? TartkitTheme.disabledText : TartkitTheme.primaryText)
-                            .disabled(draft.randomMAC)
-                        Toggle("随机生成", isOn: $draft.randomMAC)
-                    }
-                }
-                LabeledContent("SSH 用户名") {
-                    TextField("SSH 用户名", text: $draft.sshUser).labelsHidden().frame(width: 152)
-                }
-                if draft.detail.diskGB != nil {
-                    LabeledContent("磁盘容量") {
-                        HStack {
-                            TextField("磁盘容量", text: $draft.diskGB).labelsHidden().frame(width: 80)
-                            Text(verbatim: "GB")
+                        TartkitFormRow("内存") {
+                            HStack {
+                                TextField("内存", text: $draft.memoryGB).tartkitField().frame(width: 88)
+                                Text(verbatim: "GB").foregroundStyle(TartkitTheme.secondaryText)
+                                Spacer()
+                            }
+                        }
+                        if draft.detail.diskGB != nil {
+                            TartkitFormRow("磁盘容量") {
+                                HStack {
+                                    TextField("磁盘容量", text: $draft.diskGB).tartkitField().frame(width: 88)
+                                    Text(verbatim: "GB").foregroundStyle(TartkitTheme.secondaryText)
+                                    Spacer()
+                                }
+                            }
+                        }
+                        TartkitFormRow("磁盘镜像") {
+                            HStack {
+                                if let replacement = draft.replacement {
+                                    Text(verbatim: replacement.lastPathComponent).lineLimit(1).truncationMode(.middle)
+                                    Button("移除") { draft.replacement = nil }
+                                }
+                                Button("替换磁盘…") { choosingDisk = true }
+                            }
+                        }
+                    } footer: {
+                        if draft.detail.diskGB != nil && Int(draft.diskGB) != draft.detail.diskGB {
+                            Text("扩容后，还需要在虚拟机内扩大分区。")
                         }
                     }
-                    if Int(draft.diskGB) != draft.detail.diskGB {
-                        Text("扩容后，还需要在虚拟机内扩大分区。").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
-                    }
-                }
-                LabeledContent("磁盘镜像") {
-                    HStack {
-                        if let replacement = draft.replacement {
-                            Text(verbatim: replacement.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                            Button("移除") { draft.replacement = nil }
+                    TartkitFormSection(title: "显示与网络") {
+                        TartkitFormRow("分辨率") {
+                            HStack {
+                                Picker("常用分辨率", selection: $preset) {
+                                    ForEach(Self.presets, id: \.self) { Text(verbatim: $0.replacingOccurrences(of: "x", with: "×")).tag($0) }
+                                    Text("自定义").tag("")
+                                }.labelsHidden().frame(width: 126)
+                                if preset.isEmpty {
+                                    TextField("宽x高", text: $draft.display).tartkitField().frame(width: 92)
+                                }
+                                Picker("单位", selection: $draft.unit) {
+                                    Text(verbatim: "pt").tag("pt")
+                                    Text(verbatim: "px").tag("px")
+                                }.labelsHidden().frame(width: 60)
+                            }
                         }
-                        Button("替换磁盘…") { choosingDisk = true }
+                        Toggle("跟随窗口自动调整分辨率", isOn: $draft.refit).toggleStyle(TartkitFormSwitchStyle())
+                        TartkitFormRow("MAC") {
+                            HStack(spacing: Space.md) {
+                                TextField("MAC", text: $draft.mac)
+                                    .tartkitField().foregroundStyle(draft.randomMAC ? TartkitTheme.disabledText : TartkitTheme.primaryText)
+                                    .disabled(draft.randomMAC)
+                                Toggle("随机生成", isOn: $draft.randomMAC).fixedSize()
+                            }
+                        }
+                        TartkitFormRow("SSH 用户名") {
+                            TextField("SSH 用户名", text: $draft.sshUser).tartkitField()
+                        }
                     }
-                }
-                if draft.detail.os.lowercased() != "linux" {
-                    Toggle("重新生成序列号", isOn: $draft.randomSerial)
-                }
+                    if draft.detail.os.lowercased() != "linux" {
+                        TartkitFormSection(title: "设备标识") {
+                            Toggle("重新生成序列号", isOn: $draft.randomSerial).toggleStyle(TartkitFormSwitchStyle())
+                        }
+                    }
+                    OverviewCommandLine(context: model.commandContext, arguments: args)
+                }.padding(Space.xl)
             }
-            .formStyle(.columns)
-            .onChange(of: preset) { if !preset.isEmpty { draft.display = preset } }
-
-            OverviewCommandLine(context: model.commandContext, arguments: args)
-            if let text = draft.validation ?? error {
-                Text(verbatim: text).foregroundStyle(TartkitTheme.error).textSelection(.enabled)
-            }
-
-            HStack {
-                Spacer()
+            TartkitActionBar {
+                if let text = draft.validation ?? error {
+                    Text(verbatim: text).font(.caption).foregroundStyle(TartkitTheme.error).textSelection(.enabled)
+                }
+                Spacer(minLength: Space.sm)
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("保存") {
                     if draft.randomSerial || draft.replacement != nil { confirming = true }
                     else { Task { await save() } }
-                }.keyboardShortcut(.defaultAction)
+                }.keyboardShortcut(.defaultAction).buttonStyle(FlatButtonStyle(prominent: true))
                     .disabled(draft.validation != nil || (args.count == 2 && draft.sshUser == initialUser))
             }
         }
-        .padding(Space.xl).frame(width: 530)
+        .frame(width: 576, height: 640)
         .background(TartkitTheme.background)
         .buttonStyle(FlatButtonStyle())
+        .onChange(of: preset) { if !preset.isEmpty { draft.display = preset } }
         .disabled(saving)
         .interactiveDismissDisabled(saving)
         .fileImporter(isPresented: $choosingDisk, allowedContentTypes: [.data]) { result in
@@ -183,19 +190,18 @@ struct HardwareChangeConfirmation: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            Text("应用不可撤销的更改？").font(.title3.bold())
-            if replacesDisk { Text("原磁盘内容会被覆盖，无法恢复。") }
-            if resetsSerial { Text("更改序列号后，Apple ID 和 iCloud 可能需要重新登录。") }
-            HStack {
+        VStack(spacing: 0) {
+            WindowHeading(icon: .warning, title: "应用不可撤销的更改？", color: TartkitTheme.error)
+            TartkitFormSection {
+                if replacesDisk { Text("原磁盘内容会被覆盖，无法恢复。") }
+                if resetsSerial { Text("更改序列号后，Apple ID 和 iCloud 可能需要重新登录。") }
+            }.padding(Space.xl)
+            TartkitActionBar {
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("应用更改", role: .destructive, action: approve)
-                    .buttonStyle(FlatButtonStyle(prominent: true))
+                Button("应用更改", role: .destructive, action: approve).buttonStyle(FlatButtonStyle(prominent: true))
             }
-        }
-        .padding(Space.margin).frame(width: 430)
-        .background(TartkitTheme.background)
+        }.frame(width: 460).background(TartkitTheme.background)
     }
 }
 
@@ -204,17 +210,14 @@ struct OverviewCommandLine: View {
     let arguments: [String]
     var body: some View {
         let command = context.preview(arguments)
-        HStack(alignment: .center, spacing: Space.md) {
-            Text(verbatim: command).font(.system(.callout, design: .monospaced))
-                .textSelection(.enabled)
-                .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                AppConnections.copy(context.copyCommand(arguments))
-            } label: { PhIcon(.copy) }
-            .fixedSize().buttonStyle(.plain).pointerStyle(.link).help("复制命令").accessibilityLabel("复制命令")
+        TartkitFormSection(title: "命令预览") {
+            HStack(spacing: Space.md) {
+                Text(verbatim: command).font(.system(.callout, design: .monospaced))
+                    .textSelection(.enabled).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { AppConnections.copy(context.copyCommand(arguments)) } label: { PhIcon(.copy) }
+                    .buttonStyle(FlatIconButtonStyle()).help("复制命令").accessibilityLabel("复制命令")
+            }
         }
-        .padding(Space.md)
-        .background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
     }
 }

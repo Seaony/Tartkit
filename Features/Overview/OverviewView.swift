@@ -25,45 +25,40 @@ struct OverviewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
             if let detail {
-                Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.md) {
-                    GridRow {
-                        field("CPU")
-                        Text("\(detail.cpu) 核")
-                        field("内存")
+                TartkitFormSection(title: "计算与存储") {
+                    TartkitSideRow("CPU") { Text("\(detail.cpu) 核") }
+                    TartkitSideRow("内存") {
                         Text(verbatim: "\((Double(detail.memoryMB) / 1024).formatted()) GB")
                     }
-                    GridRow {
-                        field("磁盘")
+                    TartkitSideRow("磁盘") {
                         if let disk = detail.diskGB {
                             Text("\(disk) GB（已用 \(detail.sizeGB.formatted(.number.precision(.fractionLength(0...1)))) GB，\(detail.diskFormat) 格式）")
-                                .gridCellColumns(3)
-                        } else {
-                            Text(verbatim: "\(detail.sizeGB.formatted()) GB · \(detail.diskFormat)").gridCellColumns(3)
-                        }
+                        } else { Text(verbatim: "\(detail.sizeGB.formatted()) GB · \(detail.diskFormat)") }
                     }
-                    GridRow {
-                        field("分辨率")
+                }
+                .monospacedDigit().textSelection(.enabled)
+                TartkitFormSection(title: "显示与网络") {
+                    TartkitSideRow("分辨率") {
                         HStack(spacing: Space.sm) {
                             Text(verbatim: detail.display.replacingOccurrences(of: "x", with: "×"))
-                            if configuration?.displayRefit == true { Text("跟随窗口缩放").foregroundStyle(TartkitTheme.secondaryText) }
-                        }.gridCellColumns(3)
+                            if configuration?.displayRefit == true {
+                                Text("跟随窗口缩放").font(.callout).foregroundStyle(TartkitTheme.secondaryText)
+                            }
+                        }
                     }
-                    GridRow {
-                        field("MAC")
-                        Text(verbatim: detail.macAddress).gridCellColumns(3)
-                    }
-                    GridRow {
-                        field("IP")
+                    TartkitSideRow("MAC") { Text(verbatim: detail.macAddress) }
+                    TartkitSideRow("IP") {
                         if vm.running {
-                            HStack {
+                            HStack(spacing: Space.xs) {
                                 if let address = resolvedIP ?? model.ips[vm.name] { Text(verbatim: address) }
                                 else { Text("等待地址").foregroundStyle(TartkitTheme.secondaryText) }
                                 Button { resolving = true } label: { PhIcon(.chevron, size: 13) }
-                                    .buttonStyle(.plain).accessibilityLabel("选择解析方式").help("选择解析方式").pointerStyle(.link)
-                            }.gridCellColumns(3)
-                        } else { Text("运行后显示").foregroundStyle(TartkitTheme.secondaryText).gridCellColumns(3) }
+                                    .buttonStyle(FlatIconButtonStyle()).accessibilityLabel("选择解析方式").help("选择解析方式")
+                            }
+                        } else { Text("运行后显示").foregroundStyle(TartkitTheme.secondaryText) }
                     }
-                }.monospacedDigit().textSelection(.enabled)
+                }
+                .monospacedDigit().textSelection(.enabled)
 
                 HStack {
                     Spacer()
@@ -90,10 +85,6 @@ struct OverviewView: View {
         .sheet(isPresented: $resolving) {
             ResolverView(model: model, vm: vm, resolver: $resolver, wait: $wait, address: $resolvedIP)
         }
-    }
-
-    private func field(_ key: LocalizedStringKey) -> some View {
-        Text(key).foregroundStyle(TartkitTheme.secondaryText).gridColumnAlignment(.leading)
     }
 
     private func refreshSelection() async {
