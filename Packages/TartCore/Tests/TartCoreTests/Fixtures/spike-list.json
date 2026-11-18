@@ -1,0 +1,29 @@
+[
+  {
+    "Source" : "local",
+    "Size" : 0,
+    "Disk" : 1,
+    "State" : "stopped",
+    "Running" : false,
+    "Name" : "tartkit-test-spike-empty",
+    "Accessed" : "2026-11-18T15:04:58Z"
+  },
+  {
+    "Source" : "local",
+    "Size" : 0,
+    "Disk" : 1,
+    "State" : "stopped",
+    "Running" : false,
+    "Name" : "tartkit-test-spike-empty.snap-20261118-070000",
+    "Accessed" : "2026-11-18T15:03:34Z"
+  },
+  {
+    "Source" : "local",
+    "Size" : 0,
+    "Disk" : 1,
+    "State" : "stopped",
+    "Running" : false,
+    "Name" : "tartkit-test-spike-import",
+    "Accessed" : "2026-11-18T15:03:03Z"
+  }
+]

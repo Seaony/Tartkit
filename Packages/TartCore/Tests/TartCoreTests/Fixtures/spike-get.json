@@ -1,0 +1,12 @@
+{
+  "Memory" : 4096,
+  "State" : "stopped",
+  "CPU" : 4,
+  "Size" : "0.000",
+  "Disk" : 1,
+  "DiskFormat" : "raw",
+  "MACAddress" : "3a:c1:ff:b5:d7:e1",
+  "Display" : "1024x768",
+  "OS" : "linux",
+  "Running" : false
+}

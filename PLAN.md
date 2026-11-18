@@ -231,7 +231,7 @@ Tartkit 的差异点：完整的启动参数配置和冲突校验、命令预览
 | 共享 | `--dir [名称:]路径[:ro][,tag=标签]` | 共享目录表：名称、宿主机路径（选文件夹）、只读、挂载标签 | 默认标签在 macOS 虚拟机里自动挂到 `/Volumes/My Shared Files`；多个目录同标签时必须有名称；路径和名称里不能有 `:` 和 `,` |
 | 共享 | `--rosetta <标签>` | 开关 + 标签 | 只对 Linux 虚拟机显示；检测宿主机是否装了 Rosetta |
 | 磁盘 | `--disk 路径[:ro][,sync=none]` | 附加磁盘表：类型（镜像文件 / 块设备 / 远程虚拟机镜像 / NBD 地址）、只读、关闭同步 | 块设备需要先改权限，界面给出命令和安全说明；`-amd64.iso` 提前拦住 |
-| 磁盘 | `--root-disk-opts` | 系统盘：只读开关；同步方式（默认 / 关闭 / fsync / full）；缓存（自动 / 开 / 关） | 「关闭同步」说明「更快，但断电或崩溃可能丢数据」 |
+| 磁盘 | `--root-disk-opts` | 系统盘同步方式（默认 / 关闭 / fsync / full）和缓存（自动 / 开 / 关） | 「关闭同步」说明「更快，但断电或崩溃可能丢数据」 |
 | 设备 | `--no-audio`、`--no-clipboard`、`--no-usb-accessories` | 三个开关：声音、共享剪贴板、USB 配件 | 共享剪贴板需要客户端代理（macOS 用 tart-guest-agent，Linux 用 spice-vdagent） |
 | 设备 | `--no-trackpad`、`--no-pointer`、`--no-keyboard` | 三个开关：触控板、鼠标、键盘 | 触控板只对 macOS 显示；与「允许挂起」互斥 |
 | 高级 | `--nested` | 开关「嵌套虚拟化」 | 不满足 macOS 15+ 和 M3+ 时置灰并说明 |
@@ -300,7 +300,7 @@ Tartkit 的差异点：完整的启动参数配置和冲突校验、命令预览
           "network": { "mode": "nat" },
           "dirs": [],
           "disks": [],
-          "rootDisk": { "readOnly": false, "sync": null, "caching": null },
+          "rootDisk": { "sync": null, "caching": null },
           "devices": { "audio": true, "clipboard": true, "usbAccessories": true, "trackpad": true, "pointer": true, "keyboard": true },
           "nested": false,
           "serial": { "mode": "off" },
@@ -372,3 +372,5 @@ Tartkit 的差异点：完整的启动参数配置和冲突校验、命令预览
 
 - 2026-11-18：初版。
 - 2026-11-18：M0 已构建。手动指定的 tart 路径优先，失效时就地显示安装和设置入口。逐段实测记录见 docs/ACCEPTANCE.md。
+- 2026-11-18：移除系统盘只读配置。Tart 2.41.1 的系统盘传入 ro 后客机仍可写，附加盘的只读标志和拒绝写入行为已实测。
+- 2026-11-18：M1 接通真实库存、启停和运行日志。独立的命令行监视器在应用退出后继续记录结果。

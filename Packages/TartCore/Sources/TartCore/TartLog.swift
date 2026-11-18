@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import OSLog
 
@@ -8,8 +9,6 @@ public enum TartLog {
 
     public static let directory = FileManager.default.homeDirectoryForCurrentUser
         .appending(path: "Library/Logs/Tartkit", directoryHint: .isDirectory)
-
-    private static let lock = NSLock()
 
     public static func runFile(name: String, directory: URL = directory) -> URL {
         let fileName = name.replacingOccurrences(of: "%", with: "%25")
@@ -80,36 +79,39 @@ public enum TartLog {
         let logger = Logger(subsystem: "com.seaony.Tartkit", category: category.rawValue)
         logger.error("\(message, privacy: .public)")
         do {
-            try lock.withLock {
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                let file = directory.appending(path: "tartkit.log")
-                let now = Date()
-                let stamp = now.ISO8601Format()
-                let line = "[\(stamp)] [\(category.rawValue)] \(message)\n"
-                let manager = FileManager.default
-                if manager.fileExists(atPath: file.path) {
-                    // 日期变更时一次清掉过期记录，续行随上一条一起删除。
-                    let modified = try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-                    if modified?.ISO8601Format().prefix(10) != stamp.prefix(10) {
-                        let old = try String(contentsOf: file, encoding: .utf8)
-                        let cutoff = now.addingTimeInterval(-7 * 86_400).ISO8601Format()
-                        var keep = false
-                        let retained = old.split(separator: "\n", omittingEmptySubsequences: false).filter { part in
-                            if part.first == "[", let end = part.firstIndex(of: "]"), part.distance(from: part.startIndex, to: end) == 21 {
-                                keep = part[part.index(after: part.startIndex)..<end] >= cutoff[...]
-                            }
-                            return keep
-                        }.joined(separator: "\n")
-                        try Data((retained + line).utf8).write(to: file, options: .atomic)
-                        return
-                    }
-                    let handle = try FileHandle(forWritingTo: file)
-                    defer { try? handle.close() }
-                    try handle.seekToEnd()
-                    try handle.write(contentsOf: Data(line.utf8))
-                } else {
-                    try Data(line.utf8).write(to: file, options: .atomic)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            // 主应用和独立监督进程共用这个目录，轮换和追加必须按顺序完成。
+            let fd = open(directory.path, O_RDONLY | O_DIRECTORY)
+            guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            defer { Darwin.close(fd) }
+            guard flock(fd, LOCK_EX) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            let file = directory.appending(path: "tartkit.log")
+            let now = Date()
+            let stamp = now.ISO8601Format()
+            let line = "[\(stamp)] [\(category.rawValue)] \(message)\n"
+            let manager = FileManager.default
+            if manager.fileExists(atPath: file.path) {
+                // 日期变更时一次清掉过期记录，续行随上一条一起删除。
+                let modified = try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+                if modified?.ISO8601Format().prefix(10) != stamp.prefix(10) {
+                    let old = try String(contentsOf: file, encoding: .utf8)
+                    let cutoff = now.addingTimeInterval(-7 * 86_400).ISO8601Format()
+                    var keep = false
+                    let retained = old.split(separator: "\n", omittingEmptySubsequences: false).filter { part in
+                        if part.first == "[", let end = part.firstIndex(of: "]"), part.distance(from: part.startIndex, to: end) == 21 {
+                            keep = part[part.index(after: part.startIndex)..<end] >= cutoff[...]
+                        }
+                        return keep
+                    }.joined(separator: "\n")
+                    try Data((retained + line).utf8).write(to: file, options: .atomic)
+                    return
                 }
+                let handle = try FileHandle(forWritingTo: file)
+                defer { try? handle.close() }
+                try handle.seekToEnd()
+                try handle.write(contentsOf: Data(line.utf8))
+            } else {
+                try Data(line.utf8).write(to: file, options: .atomic)
             }
         } catch {
             logger.error("\(error.localizedDescription, privacy: .public)")

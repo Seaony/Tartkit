@@ -4,6 +4,13 @@ import PackageDescription
 let package = Package(
     name: "TartCore",
     platforms: [.macOS(.v26)],
-    products: [.library(name: "TartCore", targets: ["TartCore"])],
-    targets: [.target(name: "TartCore"), .testTarget(name: "TartCoreTests", dependencies: ["TartCore"])]
+    products: [
+        .library(name: "TartCore", targets: ["TartCore"]),
+        .executable(name: "TartkitRunMonitor", targets: ["TartkitRunMonitor"]),
+    ],
+    targets: [
+        .target(name: "TartCore"),
+        .executableTarget(name: "TartkitRunMonitor", dependencies: ["TartCore"]),
+        .testTarget(name: "TartCoreTests", dependencies: ["TartCore", "TartkitRunMonitor"], exclude: ["Fixtures"]),
+    ]
 )

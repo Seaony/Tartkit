@@ -29,7 +29,6 @@ public struct Profile: Identifiable, Codable, Equatable, Sendable {
         public init() {}
     }
     public struct RootDisk: Codable, Equatable, Sendable {
-        public var readOnly = false
         public var sync: String?
         public var caching: String?
         public init() {}

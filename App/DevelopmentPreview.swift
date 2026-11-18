@@ -34,6 +34,34 @@ enum DevelopmentPreview {
         try save(Image(nsImage: bitmap), to: url, dark: dark)
     }
 
+    static func renderM1() throws {
+        let directory = URL(filePath: "/tmp/tartkit-ui-preview/M1")
+        for state in ["empty", "stopped", "mixed", "starting", "failed", "pressure"] {
+            let model = AppModel(profileFile: directory.appending(path: "fixture-profiles.json"))
+            model.installation = TartInstallation(executable: URL(filePath: "/usr/bin/true"), version: "2.41.1")
+            model.locating = false
+            model.hostCPU = 16
+            model.hostMemory = 128 * 1024
+            if state != "empty" {
+                let names = ["codeedge-sequoia", "codeedge-test", "ubuntu-dev"]
+                let states: [VMState] = state == "mixed" ? [.running, .suspended, .stopped] : state == "pressure" ? [.running,.running,.running] : [.stopped]
+                for (index, status) in states.enumerated() {
+                    let name = names[index]
+                    model.machines.append(VM(name: name, state: status))
+                    model.details[name] = VMDetail(os: index == 2 ? "linux" : "darwin", cpu: 4, memoryMB: (state == "pressure" ? [40,32,32][index] : 8) * 1024, diskGB: 50, sizeGB: 29, diskFormat: "raw", display: "1440x900pt", macAddress: "", state: status)
+                    if status == .running { model.ips[name] = "192.168.64.\(index+3)" }
+                }
+                if state == "starting" { model.busy.insert(names[0]) }
+                if state == "failed" { model.failures[names[0]] = "Error: image is in use" }
+            }
+            for dark in [false,true] {
+                try save(PanelView(model: model, offline: true, layoutOverride: state == "mixed" || state == "pressure"),
+                         to: directory.appending(path: "\(state)-\(dark ? "dark" : "light").png"), dark: dark)
+            }
+        }
+        try renderM1Motion(to: directory)
+    }
+
     static func renderM0() async throws {
         let directory = URL(filePath: "/tmp/tartkit-ui-preview/M0")
         let model = AppModel()

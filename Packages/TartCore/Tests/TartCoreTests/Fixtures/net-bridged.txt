@@ -1,0 +1,3 @@
+Error: no bridge interfaces matched "["list"]", available interfaces: ["en0 (or \"Wi-Fi\")"]
+Usage: tart <subcommand>
+  See 'tart --help' for more information.

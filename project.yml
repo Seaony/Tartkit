@@ -28,6 +28,18 @@ targets:
         buildPhase: resources
     dependencies:
       - package: TartCore
+        product: TartCore
+      - target: RunMonitor
+        link: false
+        embed: false
+    postBuildScripts:
+      - name: 内嵌虚拟机日志工具
+        inputFiles: ["$(BUILT_PRODUCTS_DIR)/TartkitRunMonitor"]
+        outputFiles: ["$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/TartkitRunMonitor"]
+        script: |
+          set -eu
+          mkdir -p "$(dirname "$SCRIPT_OUTPUT_FILE_0")"
+          install -m 755 "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.seaony.Tartkit
@@ -35,3 +47,16 @@ targets:
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Tartkit
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  RunMonitor:
+    type: tool
+    platform: macOS
+    sources:
+      - Packages/TartCore/Sources/TartkitRunMonitor
+    dependencies:
+      - package: TartCore
+        product: TartCore
+    settings:
+      base:
+        PRODUCT_NAME: TartkitRunMonitor
+        PRODUCT_BUNDLE_IDENTIFIER: com.seaony.Tartkit.RunMonitor
+        SKIP_INSTALL: YES
