@@ -1,0 +1,5 @@
+# Tartkit 应用图标
+
+正式图标来自第 2 批 B14（B14-clay-status-light.png）。第 1 批 L01–L20 和第 2 批 B01–B20 均已看过，最终由用户选定 B14。
+
+两批原图及对应提示词保存在各批目录。正式资源/AppIcon-1024.png 为不透明 sRGB 母图，保留方形画布。应用的各尺寸图标位于 App/Assets.xcassets/AppIcon.appiconset，面板顶栏使用同一母图缩放得到的 BrandLogo。
