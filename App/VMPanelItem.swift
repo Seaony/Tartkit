@@ -13,6 +13,7 @@ struct VMPanelItem: View {
     let grid: Bool
     let selected: Bool
     var keyboardFocused = false
+    var rowFocus: FocusState<String?>.Binding?
     var showsDivider = false
     let primary: () -> Void
     let control: () -> Void
@@ -62,6 +63,7 @@ struct VMPanelItem: View {
                     .frame(maxWidth: .infinity, minHeight: 88, maxHeight: .infinity)
                 }
                 .buttonStyle(VMCardStyle(selected: selected, focused: keyboardFocused))
+                .modifier(VMPrimaryFocus(name: name, focus: rowFocus))
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .accessibilityLabel(Text(verbatim: name)).accessibilityValue(Text(stateTitle))
                 .help(Text(verbatim: hoverText))
@@ -106,6 +108,7 @@ struct VMPanelItem: View {
                 .padding(Space.sm).contentShape(Rectangle())
             }
             .buttonStyle(VMItemButtonStyle())
+            .modifier(VMPrimaryFocus(name: name, focus: rowFocus))
             .accessibilityAddTraits(selected ? .isSelected : [])
             .pointerStyle(busy ? nil : .link)
             .accessibilityLabel(Text(verbatim: name)).accessibilityValue(Text(stateTitle))
@@ -162,6 +165,20 @@ struct VMPanelItem: View {
         .foregroundStyle(TartkitTheme.secondaryText)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+    }
+}
+
+// 焦点只绑在卡片或列表行的主按钮，行尾操作独立参与系统的 Tab 顺序。
+private struct VMPrimaryFocus: ViewModifier {
+    let name: String
+    let focus: FocusState<String?>.Binding?
+
+    func body(content: Content) -> some View {
+        if let focus {
+            content.focusable().focusEffectDisabled().focused(focus, equals: name)
+        } else {
+            content
+        }
     }
 }
 

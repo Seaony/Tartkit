@@ -43,7 +43,29 @@ segments(["画面", "启动方式", "网络", "共享", "磁盘", "设备", "高
 let storageCard = managerWidth - 2 * 20 - 2 * 14
 let ruleTitleWidth = widthOf(localized("清理范围"), font: bodyFont)
 segments(["缓存", "不常用虚拟机"], width: storageCard - ruleTitleWidth - 2 * 12)
-segments(["通用", "存储", "仓库"], width: 560 - 40)
+// 系统设置标签位于窗口工具栏。离屏布局后检查三个标签均未收入溢出菜单。
+let settingsWidth: CGFloat = 560
+let settingsTabs = NSTabViewController()
+settingsTabs.tabStyle = .toolbar
+for (key, symbol) in [("通用", "gearshape"), ("存储", "internaldrive"), ("关于", "info.circle")] {
+    let page = NSViewController()
+    page.view = NSView()
+    let tab = NSTabViewItem(viewController: page)
+    tab.label = localized(key)
+    tab.image = NSImage(systemSymbolName: symbol, accessibilityDescription: tab.label)
+    settingsTabs.addTabViewItem(tab)
+}
+let settingsWindow = NSWindow(contentViewController: settingsTabs)
+settingsWindow.setContentSize(NSSize(width: settingsWidth, height: 240))
+settingsTabs.view.layoutSubtreeIfNeeded()
+let visibleTabs = settingsWindow.toolbar?.visibleItems ?? []
+require(visibleTabs.map(\.label) == ["General", "Storage", "About"], "设置窗口工具栏有缺失、折叠或未翻译的标签")
+require(visibleTabs.allSatisfy { $0.image != nil }, "设置窗口工具栏标签缺少图标")
+require(localized("版本 %@ · 构建 %@", "0.1.0", "1") == "Version 0.1.0 · Build 1", "关于页版本和构建号格式错误")
+checks += 3
+let settingsRow = settingsWidth - 2 * 20 - 2 * 14
+fits(localized("打开登录项设置"), font: buttonFont, width: settingsRow - 2 * 14)
+fits(localized("tart 可执行文件"), font: bodyFont, width: settingsRow - 340 - 2 * 12)
 
 // 侧栏选中时用 medium，带计数的行多一个间距和数字宽度。
 let sidebarContent: CGFloat = 160 - 2 * 8 - 2 * 8 - 18 - 4

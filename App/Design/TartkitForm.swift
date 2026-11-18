@@ -107,17 +107,19 @@ struct TartkitFormRowStyle: LabeledContentStyle {
   }
 }
 
-// 勾选框保留系统的键盘与读屏行为，禁用项的文字和勾选标记一起变淡。
+// 标题靠左，右侧原生开关负责键盘操作和读屏名称。
 struct TartkitFormSwitchStyle: ToggleStyle {
   @Environment(\.isEnabled) private var isEnabled
 
   func makeBody(configuration: Configuration) -> some View {
-    Toggle(isOn: configuration.$isOn) {
+    HStack(spacing: Space.lg) {
       configuration.label
         .font(.system(size: 13))
         .foregroundStyle(isEnabled ? TartkitTheme.primaryText : TartkitTheme.disabledText)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(true)
+      Toggle(isOn: configuration.$isOn) { configuration.label }
+        .toggleStyle(.switch).labelsHidden().controlSize(.small)
     }
-    .toggleStyle(.checkbox)
-    .controlSize(.regular)
   }
 }

@@ -30,6 +30,7 @@ struct PanelView: View {
     @State private var watcher = UUID()
     @State private var selection: String?
     @State private var keyboardNavigating = false
+    @FocusState private var focusedVM: String?
     @State private var visibleNames: Set<String>?
     @State private var logText: String?
     var offline = false
@@ -81,40 +82,77 @@ struct PanelView: View {
         .foregroundStyle(TartkitTheme.primaryText)
         .background(TartkitTheme.background)
         .animation(reduceMotion ? nil : VMPanelMotion.animation, value: model.machines)
-        .onAppear { if !offline { model.panelVisible = true; model.watch(watcher) } }
-        .onDisappear { if !offline { model.panelVisible = false; model.unwatch(watcher) } }
-        .focusable().focusEffectDisabled()
-        .onMoveCommand { direction in
-            keyboardNavigating = true
-            let columns = isList ? 1 : Self.columnCount
-            let step = switch direction {
-            case .left: -1
-            case .right: 1
-            case .up: -columns
-            case .down: columns
-            @unknown default: 0
-            }
-            if let current = selectedVM, let index = model.machines.firstIndex(where: { $0.name == current.name }) {
-                selection = model.machines[min(max(0, index + step), model.machines.count - 1)].name
-            } else {
-                selection = model.machines.first { visibleNames?.contains($0.name) != false }?.name
+        .background(PanelKeyboardAnchor(handle: initialKey))
+        .onAppear {
+            if !offline {
+                selection = nil
+                keyboardNavigating = false
+                model.panelVisible = true
+                model.watch(watcher)
             }
         }
+        .onDisappear {
+            focusedVM = nil
+            if !offline { model.panelVisible = false; model.unwatch(watcher) }
+        }
+        .onChange(of: focusedVM) { _, name in
+            if let name {
+                selection = name
+                if NSApp.currentEvent?.type == .keyDown { keyboardNavigating = true }
+            } else {
+                keyboardNavigating = false
+            }
+        }
+        .onKeyPress(.upArrow) { navigate(by: -(isList ? 1 : Self.columnCount)) }
+        .onKeyPress(.downArrow) { navigate(by: isList ? 1 : Self.columnCount) }
+        .onKeyPress(.leftArrow) { isList ? .ignored : navigate(by: -1) }
+        .onKeyPress(.rightArrow) { isList ? .ignored : navigate(by: 1) }
         .focusedSceneValue(\.targetVM, selectedVM?.name)
         .onChange(of: model.machines.map(\.name)) { _, names in
             if let selection, !names.contains(selection) { self.selection = nil }
         }
         .onChange(of:selection) { _, name in if let name { model.selected = name } }
         .onKeyPress(.return) {
-            guard let vm = selectedVM else { return .ignored }
+            guard let vm = selectedVM, focusedVM == vm.name else { return .ignored }
             primary(vm)
             return .handled
         }
-        .onExitCommand { dismiss() }
+        .onKeyPress(.escape) { dismiss(); return .handled }
         .popover(isPresented: Binding(get: { logText != nil }, set: { if !$0 { logText = nil } })) {
             ScrollView { Text(verbatim: logText ?? "").font(.caption.monospaced()).textSelection(.enabled).padding() }
                 .frame(width: 360, height: 220)
         }
+    }
+
+    private func navigate(by offset: Int) -> KeyPress.Result {
+        let names = model.machines.map(\.name)
+        let next: String?
+        if let current = selectedVM, let index = names.firstIndex(of: current.name) {
+            next = names[min(max(0, index + offset), names.count - 1)]
+        } else {
+            next = names.first { visibleNames?.contains($0) != false }
+        }
+        guard let next else { return .ignored }
+        selection = next
+        keyboardNavigating = true
+        focusedVM = next
+        return .handled
+    }
+
+    // 初次打开先让没有焦点环的接收器处理按键，移动后交给具体的一台虚拟机。
+    private func initialKey(_ code: UInt16) -> Bool {
+        switch code {
+        case 126: return navigate(by: -(isList ? 1 : Self.columnCount)) == .handled
+        case 125: return navigate(by: isList ? 1 : Self.columnCount) == .handled
+        case 123: return !isList && navigate(by: -1) == .handled
+        case 124: return !isList && navigate(by: 1) == .handled
+        case 36, 76:
+            guard let vm = selectedVM else { return false }
+            primary(vm)
+        case 53: dismiss()
+        default: return false
+        }
+        return true
     }
 
     private static let columnCount = 3
@@ -265,8 +303,8 @@ struct PanelView: View {
             VMPanelItem(name: vm.name, os: detail?.os ?? "", state: vm.state, busy: model.busy.contains(vm.name),
                         failure: model.failures[vm.name], profile: model.profile(for: vm.name).name,
                         ip: model.ips[vm.name], resources: detail.map { String(localized: "\($0.cpu) 核 \(gigabytes($0.memoryMB)) GB") },
-                        grid: !isList, selected: selection == vm.name, keyboardFocused: keyboardNavigating && selection == vm.name,
-                        showsDivider: vm.name != model.machines.first?.name,
+                        grid: !isList, selected: selection == vm.name, keyboardFocused: keyboardNavigating && focusedVM == vm.name,
+                        rowFocus: $focusedVM, showsDivider: vm.name != model.machines.first?.name,
                         primary: { keyboardNavigating = false; selection = vm.name; primary(vm) },
                         control: { keyboardNavigating = false; selection = vm.name; Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } } })
                 .contextMenu {
@@ -304,6 +342,39 @@ struct PanelView: View {
     }
 
     static let installCommand = "brew install cirruslabs/cli/tart"
+}
+
+struct PanelKeyboardAnchor: NSViewRepresentable {
+    let handle: (UInt16) -> Bool
+
+    func makeNSView(context: Context) -> KeyView { KeyView() }
+    func updateNSView(_ view: KeyView, context: Context) { view.handle = handle }
+
+    final class KeyView: NSView {
+        var handle: ((UInt16) -> Bool)?
+        override var acceptsFirstResponder: Bool { true }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            DispatchQueue.main.async { [weak self, weak window] in
+                guard let self, let window, self.window === window else { return }
+                window.makeFirstResponder(self)
+            }
+        }
+
+        override func keyDown(with event: NSEvent) {
+            if event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
+                if handle?(event.keyCode) == true { return }
+                if event.keyCode == 48 {
+                    if event.modifierFlags.contains(.shift) { window?.selectPreviousKeyView(self) }
+                    else { window?.selectNextKeyView(self) }
+                    return
+                }
+            }
+            super.keyDown(with: event)
+        }
+    }
 }
 
 // 先按实际列宽测量卡片，再将同一行排到最高卡片的高度。

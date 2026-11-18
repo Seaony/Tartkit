@@ -5,12 +5,8 @@ import UniformTypeIdentifiers
 struct StorageView: View {
     let model: AppModel
     private let fixture: Bool
-    private let embeddedInSettings: Bool
     @AppStorage("tartHome") private var location = ""
-    @AppStorage("disablePrune") private var disablePrune = false
-    @AppStorage("pruneLimit") private var pruneLimit = 100
     @State private var usage: StorageUsage?
-    @State private var choosingFolder = false
     @State private var entries = "caches"
     @State private var rule = PruneRule.age
     @State private var days = 30
@@ -19,8 +15,7 @@ struct StorageView: View {
     @State private var notice: String?
     @State private var proposal: PruneProposal?
 
-    init(model: AppModel, usage: StorageUsage? = nil, embeddedInSettings: Bool = false) {
-        self.embeddedInSettings = embeddedInSettings
+    init(model: AppModel, usage: StorageUsage? = nil) {
         self.model = model
         self.fixture = usage != nil
         _usage = State(initialValue: usage)
@@ -40,36 +35,14 @@ struct StorageView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !embeddedInSettings { WindowHeading(icon: .storage, title: "存储", color: TartkitTheme.locationColor("teal")) }
+            WindowHeading(icon: .storage, title: "存储", color: TartkitTheme.locationColor("teal"))
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     TartkitFormSection(title: "磁盘占用") {
                         meter("虚拟机", bytes: usage?.vmBytes)
                         meter("镜像与 IPSW 缓存", bytes: usage?.cacheBytes)
                     }
-                    TartkitFormSection(title: "存储位置") {
-                        HStack(spacing: Space.sm) {
-                            Text(verbatim: (model.home.path as NSString).abbreviatingWithTildeInPath)
-                                .textSelection(.enabled).lineLimit(2).truncationMode(.middle)
-                            Spacer(minLength: 0)
-                            if !location.isEmpty { Button("恢复默认") { location = "" } }
-                            Button("选择文件夹…") { choosingFolder = true }
-                        }
-                    } footer: { Text("切换后显示新位置的内容，现有文件保留在原位置。") }
-                    TartkitFormSection(title: "自动清理") {
-                        Toggle("拉取和克隆时自动清理旧缓存", isOn: Binding(get: { !disablePrune }, set: { disablePrune = !$0 }))
-                            .toggleStyle(TartkitFormSwitchStyle())
-                        if !disablePrune {
-                            TartkitSideRow("克隆自动清理上限") {
-                                HStack(spacing: Space.sm) {
-                                    TextField("上限", value: $pruneLimit, format: .number.grouping(.never))
-                                        .labelsHidden().tartkitField().frame(width: 68)
-                                    Text(verbatim: "GB")
-                                }
-                            }
-                            .onChange(of: pruneLimit) { _, value in if value < 0 { pruneLimit = 0 } }
-                        }
-                    }
+                    StorageSettingsSections(model: model)
                     TartkitFormSection(title: "手动清理") {
                         TartkitSideRow("清理范围") {
                             Picker("清理范围", selection: $entries) {
@@ -109,11 +82,6 @@ struct StorageView: View {
         .buttonStyle(FlatButtonStyle())
         .foregroundStyle(TartkitTheme.primaryText)
         .background(TartkitTheme.background)
-        .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
-            do { location = try result.get().path }
-            catch let error as CocoaError where error.code == .userCancelled {}
-            catch { notice = error.localizedDescription }
-        }
         .onChange(of: entries) { notice = nil }
         .onChange(of: rule) { notice = nil }
         .task(id: location) {
@@ -202,6 +170,52 @@ struct StorageView: View {
             } catch { notice = error.localizedDescription }
             await readUsage()
             await model.refresh()
+        }
+    }
+}
+
+
+struct StorageSettingsSections: View {
+    let model: AppModel
+    @AppStorage("tartHome") private var location = ""
+    @AppStorage("disablePrune") private var disablePrune = false
+    @AppStorage("pruneLimit") private var pruneLimit = 100
+    @State private var choosingFolder = false
+    @State private var folderError: String?
+
+    var body: some View {
+        TartkitFormSection(title: "存储位置") {
+            HStack(spacing: Space.sm) {
+                Text(verbatim: (model.home.path as NSString).abbreviatingWithTildeInPath)
+                    .textSelection(.enabled).lineLimit(2).truncationMode(.middle)
+                Spacer(minLength: 0)
+                if !location.isEmpty { Button("恢复默认") { location = "" } }
+                Button("选择文件夹…") { choosingFolder = true }
+            }
+        } footer: {
+            Text("切换后显示新位置的内容，现有文件保留在原位置。")
+            if let folderError { Text(verbatim: folderError).foregroundStyle(TartkitTheme.error) }
+        }
+        .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
+            do {
+                location = try result.get().path
+                folderError = nil
+            } catch let error as CocoaError where error.code == .userCancelled {}
+            catch { folderError = error.localizedDescription }
+        }
+        TartkitFormSection(title: "自动清理") {
+            Toggle("拉取和克隆时自动清理旧缓存", isOn: Binding(get: { !disablePrune }, set: { disablePrune = !$0 }))
+                .toggleStyle(TartkitFormSwitchStyle())
+            if !disablePrune {
+                TartkitSideRow("克隆自动清理上限") {
+                    HStack(spacing: Space.sm) {
+                        TextField("上限", value: $pruneLimit, format: .number.grouping(.never))
+                            .labelsHidden().tartkitField().frame(width: 68)
+                        Text(verbatim: "GB")
+                    }
+                }
+                .onChange(of: pruneLimit) { _, value in if value < 0 { pruneLimit = 0 } }
+            }
         }
     }
 }

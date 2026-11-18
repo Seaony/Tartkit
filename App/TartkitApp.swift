@@ -12,7 +12,7 @@ struct TartkitApp: App {
         _model = State(initialValue: appModel)
         #if DEBUG
         let commands = ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4",
-                        "--render-m5", "--render-m6", "--render-align", "--render-menu-status", "--check-window", "--check-final", "--check-m1"]
+                        "--render-m5", "--render-m6", "--render-align", "--render-menu-status", "--check-window", "--check-focus-settings", "--check-final", "--check-m1"]
         if let command = CommandLine.arguments.first(where: commands.contains) {
             Task { @MainActor in
                 do {
@@ -24,6 +24,7 @@ struct TartkitApp: App {
                         try AlignTransferPreview.render()
                         try AlignStoragePreview.render()
                     case "--render-menu-status": try MenuBarStatusPreview.write()
+                    case "--check-focus-settings": try await FocusSettingsCheck.run()
                     case "--check-window":
                         let fixture = URL(filePath: "/tmp/tartkit-ui-preview/M7/fixture-profiles.json")
                         try await WindowCheck.run(model: AppModel(profileFile: fixture))
@@ -76,7 +77,15 @@ struct TartkitApp: App {
         }.defaultLaunchBehavior(.suppressed)
         .windowResizability(.contentSize)
         Settings {
-            AppSettings(model:model,path:$tartPath)
+            #if DEBUG
+            if CommandLine.arguments.contains("--check-focus-settings") {
+                AppSettings(model: FocusSettingsCheck.model, path: .constant(""), offline: true)
+                    .defaultAppStorage(FocusSettingsCheck.defaults)
+                    .environment(\.locale, Locale(identifier: "zh-Hans"))
+            } else { AppSettings(model: model, path: $tartPath) }
+            #else
+            AppSettings(model: model, path: $tartPath)
+            #endif
         }
     }
 }

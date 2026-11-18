@@ -30,10 +30,8 @@ struct RegistryView: View {
     @State private var removing: String?
     @State private var error: String?
     private let fixture: Bool
-    private let embeddedInSettings: Bool
 
-    init(model: AppModel, accounts: [RegistryAccount]? = nil, embeddedInSettings: Bool = false) {
-        self.embeddedInSettings = embeddedInSettings
+    init(model: AppModel, accounts: [RegistryAccount]? = nil) {
         self.model = model
         fixture = accounts != nil
         _accounts = State(initialValue: accounts ?? [])
@@ -41,7 +39,7 @@ struct RegistryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !embeddedInSettings { WindowHeading(icon: .registry, title: "仓库", color: TartkitTheme.locationColor("blue")) }
+            WindowHeading(icon: .registry, title: "仓库", color: TartkitTheme.locationColor("blue"))
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     HStack {
