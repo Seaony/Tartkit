@@ -1,0 +1,37 @@
+name: Tartkit
+options:
+  deploymentTarget:
+    macOS: "26.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en, Base]
+packages:
+  TartCore:
+    path: Packages/TartCore
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ARCHS: arm64
+    ENABLE_APP_SANDBOX: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_IDENTITY: "-"
+    OTHER_CODE_SIGN_FLAGS: "--options runtime"
+targets:
+  Tartkit:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - path: docs/THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    dependencies:
+      - package: TartCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.seaony.Tartkit
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Tartkit
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
