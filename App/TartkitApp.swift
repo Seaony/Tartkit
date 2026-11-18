@@ -8,10 +8,11 @@ struct TartkitApp: App {
 
     init() {
         #if DEBUG
-        if CommandLine.arguments.contains(where: { ["--render-m0", "--render-m1", "--check-m1"].contains($0) }) {
+        if CommandLine.arguments.contains(where: { ["--render-m0", "--render-m1", "--render-m2", "--check-m1"].contains($0) }) {
             Task { @MainActor in
                 do {
                     if CommandLine.arguments.contains("--check-m1") { try await RunAcceptance.run() }
+                    else if CommandLine.arguments.contains("--render-m2") { try ManagementPreview.render() }
                     else if CommandLine.arguments.contains("--render-m1") { try DevelopmentPreview.renderM1() }
                     else { try await DevelopmentPreview.renderM0() }
                     exit(0)
@@ -31,11 +32,7 @@ struct TartkitApp: App {
         }
         .menuBarExtraStyle(.window)
         Window("虚拟机管理", id: "manager") {
-            VStack(alignment: .leading, spacing: Space.md) {
-                Text("虚拟机").font(.headline)
-                if model.machines.isEmpty { Text("没有虚拟机") }
-                ForEach(model.machines) { vm in Text(verbatim: vm.name) }
-            }.padding(Space.margin).frame(minWidth: 380, minHeight: 180)
+            ManagerView(model: model)
         }
         .defaultLaunchBehavior(.suppressed)
         .keyboardShortcut("o")

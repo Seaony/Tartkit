@@ -19,6 +19,7 @@ final class AppModel {
     var failures: [String: String] = [:]
     var processes: [String: TartRunProcess] = [:]
     var selected: String?
+    var temporaryProfile = false
     var transfer = "create"
     var importURL: URL?
     var snapshots: [VM] = []
@@ -27,6 +28,7 @@ final class AppModel {
     var store: ProfileStore?
     let launcher = RunLauncher()
     private var searchID = UUID()
+    private var lastIPProbe: [String: Date] = [:]
     private var ipTasks: [String: Task<Void, Never>] = [:]
     private var refreshing = false
     private var watching: Set<UUID> = []
@@ -109,6 +111,7 @@ final class AppModel {
                     resolveIP(vm, client: client)
                 } else {
                     processes[vm.name] = nil
+                    lastIPProbe[vm.name] = nil
                     ips[vm.name] = nil
                     agentVMs.remove(vm.name)
                     ipTasks[vm.name]?.cancel()
@@ -123,7 +126,9 @@ final class AppModel {
     }
 
     private func resolveIP(_ vm: VM, client: any TartClient) {
-        guard ips[vm.name] == nil, ipTasks[vm.name] == nil else { return }
+        guard ipTasks[vm.name] == nil else { return }
+        if let last = lastIPProbe[vm.name], ips[vm.name] != nil, Date().timeIntervalSince(last) < 15 { return }
+        lastIPProbe[vm.name] = Date()
         let args = processes[vm.name]?.arguments ?? []
         ipTasks[vm.name] = Task {
             defer { ipTasks[vm.name] = nil }
@@ -132,6 +137,7 @@ final class AppModel {
                 ips[vm.name] = ip
                 return
             }
+            if !Task.isCancelled { agentVMs.remove(vm.name) }
             guard !Task.isCancelled, !args.contains(where: { $0.hasPrefix("--net-softnet") }) else { return }
             let resolver = args.contains(where: { $0.hasPrefix("--net-bridged") }) ? "arp" : "dhcp"
             if let ip = try? await client.ip(vm.name, resolver: resolver), !Task.isCancelled { ips[vm.name] = ip }

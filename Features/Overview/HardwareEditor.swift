@@ -1,0 +1,189 @@
+import SwiftUI
+import TartCore
+
+struct HardwareEditor: View {
+    let model: AppModel
+    let vm: VM
+    private let initialUser: String
+    private static let presets = ["1024x768", "1280x800", "1440x900", "1920x1080", "2560x1440"]
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: HardwareDraft
+    @State private var preset: String
+    @State private var choosingDisk = false
+    @State private var confirming = false
+    @State private var saving = false
+    @State private var error: String?
+
+    init(model: AppModel, vm: VM, detail: VMDetail, configuration: VMConfig) {
+        self.model = model
+        self.vm = vm
+        let user = model.store?.vms[vm.name]?.sshUser ?? "admin"
+        self.initialUser = user
+        let draft = HardwareDraft(detail: detail, config: configuration, sshUser: user)
+        self._draft = State(initialValue: draft)
+        self._preset = State(initialValue: Self.presets.contains(draft.display) ? draft.display : "")
+    }
+
+    private var args: [String] { draft.arguments(name: vm.name) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.lg) {
+            Text("修改配置").font(.title2.bold())
+            Form {
+                LabeledContent("CPU") {
+                    Stepper(value: $draft.cpu, in: draft.config.minimumCPU...max(draft.config.minimumCPU, ProcessInfo.processInfo.processorCount)) {
+                        Text("\(draft.cpu) 核").monospacedDigit()
+                    }
+                }
+                LabeledContent("内存") {
+                    HStack {
+                        TextField("内存", text: $draft.memoryGB).labelsHidden().frame(width: 80)
+                        Text(verbatim: "GB")
+                    }
+                }
+                LabeledContent("分辨率") {
+                    HStack {
+                        Picker("常用分辨率", selection: $preset) {
+                            ForEach(Self.presets, id: \.self) { Text(verbatim: $0.replacingOccurrences(of: "x", with: "×")).tag($0) }
+                            Text("自定义").tag("")
+                        }.labelsHidden().frame(width: 132)
+                        if preset.isEmpty {
+                            TextField("宽x高", text: $draft.display).frame(width: 90)
+                        }
+                        Picker("单位", selection: $draft.unit) {
+                            Text(verbatim: "pt").tag("pt")
+                            Text(verbatim: "px").tag("px")
+                        }.labelsHidden().frame(width: 64)
+                    }
+                }
+                Toggle("跟随窗口自动调整分辨率", isOn: $draft.refit)
+                LabeledContent("MAC") {
+                    HStack {
+                        TextField("MAC", text: $draft.mac).labelsHidden().disabled(draft.randomMAC).frame(width: 152)
+                        Toggle("随机生成", isOn: $draft.randomMAC)
+                    }
+                }
+                LabeledContent("SSH 用户名") {
+                    TextField("SSH 用户名", text: $draft.sshUser).labelsHidden().frame(width: 152)
+                }
+                if draft.detail.diskGB != nil {
+                    LabeledContent("磁盘容量") {
+                        HStack {
+                            TextField("磁盘容量", text: $draft.diskGB).labelsHidden().frame(width: 80)
+                            Text(verbatim: "GB")
+                        }
+                    }
+                    if Int(draft.diskGB) != draft.detail.diskGB {
+                        Text("扩容后，还需要在虚拟机内扩大分区。").font(.caption).foregroundStyle(TartkitTheme.secondaryText)
+                    }
+                }
+                LabeledContent("磁盘镜像") {
+                    HStack {
+                        if let replacement = draft.replacement {
+                            Text(verbatim: replacement.lastPathComponent).lineLimit(1).truncationMode(.middle)
+                            Button("移除") { draft.replacement = nil }
+                        }
+                        Button("替换磁盘…") { choosingDisk = true }
+                    }
+                }
+                if draft.detail.os.lowercased() != "linux" {
+                    Toggle("重新生成序列号", isOn: $draft.randomSerial)
+                }
+            }
+            .formStyle(.columns)
+            .onChange(of: preset) { if !preset.isEmpty { draft.display = preset } }
+
+            OverviewCommandLine(arguments: args)
+            if let text = draft.validation ?? error {
+                Text(verbatim: text).foregroundStyle(TartkitTheme.error).textSelection(.enabled)
+            }
+
+            HStack {
+                Spacer()
+                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("保存") {
+                    if draft.randomSerial || draft.replacement != nil { confirming = true }
+                    else { Task { await save() } }
+                }.keyboardShortcut(.defaultAction)
+                    .disabled(draft.validation != nil || (args.count == 2 && draft.sshUser == initialUser))
+            }
+        }
+        .padding(Space.xl).frame(width: 530)
+        .background(TartkitTheme.background)
+        .buttonStyle(FlatButtonStyle())
+        .disabled(saving)
+        .interactiveDismissDisabled(saving)
+        .fileImporter(isPresented: $choosingDisk, allowedContentTypes: [.data]) { result in
+            do { draft.replacement = try result.get() }
+            catch let failure as CocoaError where failure.code == .userCancelled { }
+            catch { self.error = error.localizedDescription }
+        }
+        .alert("应用不可撤销的更改？", isPresented: $confirming) {
+            Button("取消", role: .cancel) {}
+            Button("应用更改", role: .destructive) { Task { await save() } }
+        } message: {
+            if draft.randomSerial { Text("更改序列号后，Apple ID 和 iCloud 可能需要重新登录。") }
+            if draft.replacement != nil { Text("原磁盘内容会被覆盖，无法恢复。") }
+        }
+    }
+
+    private func save() async {
+        guard let client = model.client, let store = model.store else {
+            error = String(localized: "虚拟机配置尚未就绪。")
+            return
+        }
+        saving = true
+        defer { saving = false }
+        var attemptedHardwareChange = false
+        do {
+            if args.count > 2 {
+                let current = try await client.get(vm.name)
+                guard current.state == .stopped else {
+                    error = String(localized: "请先停止虚拟机，再修改配置。")
+                    return
+                }
+                if let currentDisk = current.diskGB, let requested = Int(draft.diskGB), requested < currentDisk {
+                    error = String(localized: "磁盘容量只能增大，当前为 \(currentDisk) GB。")
+                    return
+                }
+                attemptedHardwareChange = true
+                _ = try await client.execute(args)
+                model.details[vm.name] = try await client.get(vm.name)
+            }
+            if draft.sshUser != initialUser { try store.setSSHUser(draft.sshUser, for: vm.name) }
+            await model.refresh()
+            dismiss()
+        } catch {
+            let message = error.localizedDescription
+            if attemptedHardwareChange {
+                // tart 可能已经修改了部分字段，丢弃旧表单，防止重试时再次替换磁盘。
+                await model.refresh()
+                do { model.details[vm.name] = try await client.get(vm.name) }
+                catch { model.details[vm.name] = nil }
+                dismiss()
+                model.errorMessage = message
+            } else {
+                self.error = message
+            }
+        }
+    }
+}
+
+struct OverviewCommandLine: View {
+    let arguments: [String]
+    var body: some View {
+        let command = CommandPreview.render(arguments)
+        HStack(alignment: .center, spacing: Space.md) {
+            Text(verbatim: command).font(.system(.callout, design: .monospaced))
+                .textSelection(.enabled)
+                .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                AppConnections.copy(command)
+            } label: { PhIcon(.copy) }
+            .fixedSize().buttonStyle(.plain).pointerStyle(.link).help("复制命令").accessibilityLabel("复制命令")
+        }
+        .padding(Space.md)
+        .background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))
+    }
+}
