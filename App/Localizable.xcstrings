@@ -387,6 +387,50 @@
         }
       }
     },
+    "Tartkit，%lld 台虚拟机运行中": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tartkit，%lld 台虚拟机运行中"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tartkit, %lld virtual machine running"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tartkit, %lld virtual machines running"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tartkit，没有虚拟机运行": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tartkit，没有虚拟机运行"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tartkit, no virtual machines running"
+          }
+        }
+      }
+    },
     "USB 配件": {
       "localizations": {
         "zh-Hans": {

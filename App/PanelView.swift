@@ -105,8 +105,8 @@ struct PanelView: View {
         .foregroundStyle(TartkitTheme.primaryText)
         .background(TartkitTheme.background)
         .animation(reduceMotion ? nil : VMPanelMotion.animation, value: model.machines)
-        .onAppear { if !offline { model.watch(watcher) } }
-        .onDisappear { if !offline { model.unwatch(watcher) } }
+        .onAppear { if !offline { model.panelVisible = true; model.watch(watcher) } }
+        .onDisappear { if !offline { model.panelVisible = false; model.unwatch(watcher) } }
         .focusable().focusEffectDisabled()
         .onMoveCommand { direction in
             let step = direction == .left ? -1 : direction == .right ? 1 : direction == .up ? (isList ? -1 : -2) : (isList ? 1 : 2)

@@ -14,31 +14,58 @@ public struct TartRunProcess: Sendable {
         let expectedPath = executable.resolvingSymlinksInPath().path
         let candidates: [pid_t]
         if let vmDirectory {
-            // 不同存储目录可以有同名机器。Tart 在 config.json 上的写锁由运行进程持有。
-            let fd = open(vmDirectory.appending(component: "config.json").path, O_RDONLY)
-            guard fd >= 0 else { return nil }
-            defer { close(fd) }
-            var lock = flock(l_start: 0, l_len: 0, l_pid: 0, l_type: Int16(F_RDLCK), l_whence: Int16(SEEK_SET))
-            guard fcntl(fd, F_GETLK, &lock) == 0, lock.l_type != F_UNLCK, lock.l_pid > 0 else { return nil }
-            candidates = [lock.l_pid]
+            guard let pid = configOwner(in: vmDirectory) else { return nil }
+            candidates = [pid]
         } else {
-            let count = proc_listallpids(nil, 0)
-            guard count > 0 else { return nil }
-            var pids = [pid_t](repeating: 0, count: Int(count) + 64)
-            let used = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
-            candidates = Array(pids.prefix(Int(max(0, used))))
+            candidates = allPIDs()
         }
-        for pid in candidates where pid > 0 {
-            var path = [UInt8](repeating: 0, count: Int(4 * MAXPATHLEN))
-            let bytes = proc_pidpath(pid, &path, UInt32(path.count))
-            guard bytes > 0, String(decoding: path.prefix(Int(bytes)), as: UTF8.self) == expectedPath,
-                let argv = argv(pid: pid), argv.dropFirst().first == "run"
-            else { continue }
-            let arguments = Array(argv.dropFirst())
-            guard vmName(arguments) == name else { continue }
-            return Self(pid: pid, arguments: TartLog.redactedArguments(arguments))
+        var path = [UInt8](repeating: 0, count: Int(4 * MAXPATHLEN))
+        for pid in candidates {
+            if let args = runArguments(pid: pid, executable: expectedPath, buffer: &path), vmName(args) == name {
+                return Self(pid: pid, arguments: TartLog.redactedArguments(args))
+            }
         }
         return nil
+    }
+
+    public static func runningCount(executable: URL, home: URL) -> Int {
+        let expectedPath = executable.resolvingSymlinksInPath().path
+        let vms = home.appending(component: "vms")
+        var path = [UInt8](repeating: 0, count: Int(4 * MAXPATHLEN))
+        var count = 0
+        for pid in allPIDs() {
+            guard let args = runArguments(pid: pid, executable: expectedPath, buffer: &path),
+                  let name = vmName(args), configOwner(in: vms.appending(component: name)) == pid
+            else { continue }
+            count += 1
+        }
+        return count
+    }
+
+    private static func allPIDs() -> [pid_t] {
+        let count = proc_listallpids(nil, 0)
+        guard count > 0 else { return [] }
+        var pids = [pid_t](repeating: 0, count: Int(count) + 64)
+        let used = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
+        return Array(pids.prefix(Int(max(0, used))))
+    }
+
+    private static func runArguments(pid: pid_t, executable: String, buffer: inout [UInt8]) -> [String]? {
+        guard pid > 0 else { return nil }
+        let bytes = proc_pidpath(pid, &buffer, UInt32(buffer.count))
+        guard bytes > 0, String(decoding: buffer.prefix(Int(bytes)), as: UTF8.self) == executable,
+              let args = argv(pid: pid), args.dropFirst().first == "run" else { return nil }
+        return Array(args.dropFirst())
+    }
+
+    private static func configOwner(in directory: URL) -> pid_t? {
+        // 同名的机器可能来自别的存储目录；只有持有本目录配置写锁的进程算运行中。
+        let fd = open(directory.appending(component: "config.json").path, O_RDONLY)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        var lock = flock(l_start: 0, l_len: 0, l_pid: 0, l_type: Int16(F_RDLCK), l_whence: Int16(SEEK_SET))
+        guard fcntl(fd, F_GETLK, &lock) == 0, lock.l_type != F_UNLCK, lock.l_pid > 0 else { return nil }
+        return lock.l_pid
     }
 
     static func vmName(_ arguments: [String]) -> String? {

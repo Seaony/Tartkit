@@ -19,6 +19,15 @@ public enum TartLocator {
         home: URL = FileManager.default.homeDirectoryForCurrentUser,
         version: @Sendable (URL) async throws -> String = { try await ProcessTartClient(executable: $0).version() }
     ) async throws -> TartInstallation? {
+        guard let executable = executable(customPath: customPath, environment: environment, home: home) else { return nil }
+        return try await TartInstallation(executable: executable, version: version(executable))
+    }
+
+    public static func executable(
+        customPath: String,
+        environment: [String: String] = ProcessInfo.processInfo.environment,
+        home: URL = FileManager.default.homeDirectoryForCurrentUser
+    ) -> URL? {
         let paths: [String]
         if !customPath.isEmpty {
             paths = [(customPath as NSString).expandingTildeInPath]
@@ -30,7 +39,6 @@ public enum TartLocator {
         guard let path = paths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
             return nil
         }
-        let url = URL(filePath: path)
-        return try await TartInstallation(executable: url, version: version(url))
+        return URL(filePath: path)
     }
 }

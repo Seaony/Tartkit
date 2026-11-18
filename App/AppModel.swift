@@ -9,6 +9,11 @@ final class AppModel {
     var installation: TartInstallation?
     var locating = true
     var errorMessage: String?
+    var menuRunningCount = 0
+    @ObservationIgnored var menuScanTicket: UInt = 0
+    var panelVisible = false {
+        didSet { if panelVisible != oldValue { menuScanTicket &+= 1 } }
+    }
     var machines: [VM] = []
     var images: [VM] = []
     var details: [String: VMDetail] = [:]
@@ -75,6 +80,8 @@ final class AppModel {
             for task in ipTasks.values { task.cancel() }
             ipTasks.removeAll()
             lastIPProbe.removeAll()
+            menuScanTicket &+= 1
+            menuRunningCount = 0
             machines = []; images = []; snapshots = []
             details = [:]; ips = [:]; processes = [:]
             failures = [:]; busy = []; expectedStops = []; agentVMs = []
@@ -144,9 +151,11 @@ final class AppModel {
             let found = try await TartLocator.locate(customPath: customPath)
             guard searchID == id else { return }
             installation = found
+            if found == nil { menuRunningCount = 0 }
         } catch {
             guard searchID == id else { return }
             installation = nil
+            menuRunningCount = 0
             errorMessage = error.localizedDescription
         }
     }
@@ -187,6 +196,7 @@ final class AppModel {
             let local = grouped.machines
             snapshots = grouped.snapshots
             machines = local
+            if panelVisible { menuRunningCount = MenuBarStatus(machines: all).runningCount }
             let names = Set(local.map(\.name))
             details = details.filter { names.contains($0.key) }
             for vm in local {
@@ -295,6 +305,7 @@ final class AppModel {
                         self.failures[event.name] = event.output.isEmpty ? "tart (\(event.status))" : event.output
                     }
                     if !self.watching.isEmpty { await self.refresh() }
+                    if !self.panelVisible { await self.scanMenuStatus() }
                 }
             }
             // 恢复取得运行锁后还在读取内存。新控制套接字在恢复完成后才创建。
@@ -327,6 +338,7 @@ final class AppModel {
             failures[vm.name] = error.localizedDescription
             errorMessage = error.localizedDescription
         }
+        if !panelVisible { await scanMenuStatus() }
         return confirmed && isCurrentHome(generation)
     }
 
@@ -366,6 +378,7 @@ final class AppModel {
             if (try? await client.get(vm.name))?.running != false, isCurrentHome(generation) { errorMessage = error.localizedDescription }
         }
         await refresh()
+        if !panelVisible { await scanMenuStatus() }
     }
 
     func activate(_ vm: VM) {
