@@ -1,6 +1,9 @@
 import SwiftUI
 
 enum PhIconName: String {
+    case macVM = "ph-desktop-duotone"
+    case linuxVM = "ph-linux-logo-duotone"
+    case warning = "ph-warning-fill"
     case cube = "ph-cube"
     case grid = "ph-squares-four"
     case list = "ph-list"

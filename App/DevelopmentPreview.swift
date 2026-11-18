@@ -19,6 +19,9 @@ enum DevelopmentPreview {
 
     // 原生文本框由 AppKit 绘制，先在离屏视图中排版，再交给 ImageRenderer 输出。
     static func saveNative(_ content: some View, to url: URL, dark: Bool) throws {
+        try save(Image(nsImage: nativeBitmap(content, dark: dark)), to: url, dark: dark)
+    }
+    static func nativeBitmap(_ content: some View, dark: Bool) throws -> NSImage {
         let view = NSHostingView(rootView: content.environment(\.locale, Locale(identifier: "zh-Hans"))
             .environment(\.colorScheme, dark ? .dark : .light))
         let window = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -31,7 +34,7 @@ enum DevelopmentPreview {
         view.cacheDisplay(in: view.bounds, to: rep)
         let bitmap = NSImage(size: view.bounds.size)
         bitmap.addRepresentation(rep)
-        try save(Image(nsImage: bitmap), to: url, dark: dark)
+        return bitmap
     }
 
     static func renderM1() throws {

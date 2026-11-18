@@ -1,0 +1,72 @@
+import SwiftUI
+
+struct VMTypeIcon: View {
+    let os: String
+    let size: CGFloat
+
+    var body: some View {
+        let linux = os == "linux"
+        PhIcon(linux ? .linuxVM : .macVM, size: size)
+            .foregroundStyle(TartkitTheme.locationColor(linux ? "orange" : "blue"))
+    }
+}
+
+struct WindowHeading: View {
+    let icon: PhIconName
+    let title: LocalizedStringKey
+    var subtitle: String? = nil
+    var color: Color = TartkitTheme.accent
+
+    var body: some View {
+        HStack(spacing: Space.md) {
+            PhIcon(icon, size: 25)
+                .foregroundStyle(color)
+                .frame(width: 44, height: 44)
+                .background(color.opacity(0.14), in: .rect(cornerRadius: Radius.card))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(TartkitTheme.primaryText)
+                if let subtitle {
+                    Text(verbatim: subtitle).font(.system(size: 12)).foregroundStyle(TartkitTheme.secondaryText)
+                }
+            }
+            Spacer(minLength: Space.sm)
+        }
+        .padding(.horizontal, 24).padding(.vertical, Space.lg)
+        TartkitSeparator()
+    }
+}
+
+struct TartkitActionBar<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TartkitSeparator()
+            HStack(spacing: Space.sm) { content }.padding(Space.lg)
+        }
+        .buttonStyle(FlatButtonStyle())
+    }
+}
+
+struct TartkitPanelBanner<Content: View>: View {
+    let title: LocalizedStringKey
+    let message: String
+    var warning = false
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.sm) {
+            PhIcon(.warning, size: Space.lg)
+                .foregroundStyle(warning ? TartkitTheme.warning : TartkitTheme.error)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(verbatim: message).font(.caption).textSelection(.enabled)
+                content
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(Space.md)
+        .background(warning ? TartkitTheme.warningBackground : TartkitTheme.errorBackground,
+                    in: .rect(cornerRadius: Radius.row))
+    }
+}
