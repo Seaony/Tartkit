@@ -2,10 +2,18 @@
 
 ## 来源与表单
 
-- 实测的 VirtualMac2,1 清单含 61 条记录。测试覆盖按大版本取最新、完整系统版本比较、请求失败、Application Support 缓存复用和读写日志。缓存刷新失败时「官方安装镜像」只留最新版本，预装与自定义入口仍可用。
+- 实测的 VirtualMac2,1 清单含 61 条记录。测试覆盖按大版本取最新、宿主与来宾的大版本比较、请求失败、Application Support 缓存复用和读写日志。缓存刷新失败时「官方安装镜像」只留最新版本，预装与自定义入口仍可用。
 - 所有来源均核对了任务参数。名称遇到本地虚拟机、快照或排队中的同名任务时自动加序号。清空名称后预览仅显示 `<名称>`，无法新建或复制执行命令。自定义镜像与普通克隆均拒绝以连字符开头的来源，防止把帮助输出误认为创建成功。
 - 预装 macOS 的种类说明按 Cirrus Labs 模板核对；四套 Xcode 镜像均有 latest 标签。本次按要求只实际下载预装 Ubuntu。官方 IPSW 与空盘保留创建后改名流程。[macOS 镜像模板](https://github.com/cirruslabs/macos-image-templates) · [Linux 镜像模板](https://github.com/cirruslabs/linux-image-templates)
 - 中文浅色和深色各 6 张真实窗口图。目录为 `/tmp/tartkit-ui-preview/create-redesign/`，文件名分别是 picker、all-versions、macos、official、custom-url、empty-name。四列卡片高 92 pt，展开后按大版本分组。定向键盘测试在模拟宿主 macOS 26 时跳过禁用版本，回车选到 26.6.2（25G83），离线时回车选到最新版本。
+
+## 看图后调整
+
+两步的内容宽均为 576 pt，标题和操作栏固定。首屏与展开版本的内容高均为 680 pt，预装 macOS 表单按内容高 419 pt，官方 IPSW 545 pt，自定义地址 608 pt。已覆盖首屏、展开、预装 macOS 的中文浅深色共 6 张窗口截图。Retina 截图含系统标题栏，所以分别为 1152×1424 和 1152×902 像素。在独立 SwiftUI 窗口对初开页面发回车，WindowServer 采到 25 个单调递减的窗框高度，从 712 pt 到 450 pt。返回也经过中间高度，回到首屏允许范围。
+
+宿主 27.2 已实际安装并启动来宾 27.2.1，因此所有官方版本卡和预装卡统一按大版本判断，小版本更新仍能选择。示例数据中 26 系列宿主可选 26.6.2，27 系列卡片全部置灰。[安装实测](IPSW-CHECKS.md)
+
+Ubuntu 24.04 与 22.04 标为长期支持版，Debian、Fedora 标为最新版。组标题注明这四种预装镜像的用户名和密码都是 admin。上游工作流为各镜像选择相应 cloud-init；两份配置都如此设置。下面的 Ubuntu 实测通过客机代理读取系统版本，未进行口令登录。[构建配置](https://github.com/cirruslabs/linux-image-templates/blob/main/.github/workflows/images.yml) · [Ubuntu 账户配置](https://github.com/cirruslabs/linux-image-templates/blob/main/cloud-init/user-data.distro-with-admin-group) · [Debian 和 Fedora 账户配置](https://github.com/cirruslabs/linux-image-templates/blob/main/cloud-init/user-data.distro-without-admin-group)
 
 ## Ubuntu 24.04 预装系统
 

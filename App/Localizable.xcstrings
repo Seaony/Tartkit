@@ -4563,6 +4563,22 @@
         }
       }
     },
+    "最新版": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新版"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest release"
+          }
+        }
+      }
+    },
     "最新版本": {
       "localizations": {
         "zh-Hans": {
@@ -7763,6 +7779,22 @@
         }
       }
     },
+    "长期支持版": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长期支持版"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-term support"
+          }
+        }
+      }
+    },
     "附加磁盘": {
       "localizations": {
         "zh-Hans": {
@@ -7887,6 +7919,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preinstalled"
+          }
+        }
+      }
+    },
+    "预装镜像的用户名和密码都是 admin。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预装镜像的用户名和密码都是 admin。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preinstalled images use admin for both the username and password."
           }
         }
       }

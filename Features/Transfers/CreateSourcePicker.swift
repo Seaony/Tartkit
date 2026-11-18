@@ -51,7 +51,7 @@ struct CreateSourcePicker: View {
         return Tile(id: (grouped ? "version/" : "latest/") + firmware.id, source: .official(firmware),
                     title: firmware.version, subtitle: grouped ? firmware.build + " · " + amount : amount,
                     icon: .download, color: "teal", help: [firmware.version, firmware.build, date, amount].joined(separator: " · "),
-                    unavailable: firmware.isAvailable(on: hostVersion) ? nil : upgrade(firmware.version))
+                    unavailable: firmware.isAvailable(on: hostVersion) ? nil : upgrade(String(firmware.major)))
     }
 
     private var groups: [SourceGroup] {
@@ -82,13 +82,18 @@ struct CreateSourcePicker: View {
         }
 
         let linux: [LinuxTemplate] = [.ubuntu2404, .ubuntu2204, .debian, .fedora]
-        var linuxTiles = linux.map {
-            Tile(id: "linux/" + $0.image, source: .linux($0), title: $0.title,
-                 subtitle: String(localized: "预装系统", locale: locale), icon: .linuxVM, color: "orange")
+        var linuxTiles = linux.map { system in
+            let description = switch system {
+            case .ubuntu2404, .ubuntu2204: String(localized: "长期支持版", locale: locale)
+            case .debian, .fedora: String(localized: "最新版", locale: locale)
+            }
+            return Tile(id: "linux/" + system.image, source: .linux(system), title: system.title,
+                        subtitle: description, icon: .linuxVM, color: "orange")
         }
         linuxTiles.append(Tile(id: "blank", source: .blankLinux, title: String(localized: "空白磁盘", locale: locale),
                                subtitle: String(localized: "从 ISO 安装", locale: locale), icon: .storage, color: "gray"))
-        result.append(SourceGroup(id: "linux", title: "Linux", tiles: linuxTiles))
+        result.append(SourceGroup(id: "linux", title: "Linux",
+                                  note: String(localized: "预装镜像的用户名和密码都是 admin。", locale: locale), tiles: linuxTiles))
         result.append(SourceGroup(id: "custom", title: String(localized: "自定义", locale: locale), tiles: [
             Tile(id: "url", source: .customURL, title: String(localized: "IPSW 下载地址", locale: locale),
                  subtitle: String(localized: "输入 URL", locale: locale), icon: .download, color: "blue"),
@@ -106,40 +111,34 @@ struct CreateSourcePicker: View {
         let sections = groups
         VStack(spacing: 0) {
             WindowHeading(icon: .cube, title: "新建虚拟机", subtitle: String(localized: "选择系统版本，再填写虚拟机名称和配置。", locale: locale))
-            ViewThatFits(in: .vertical) {
-                pickerContent(sections)
-                ScrollViewReader { reader in
-                    ScrollView { pickerContent(sections) }
-                        .task {
-                            if expanded {
-                                await Task.yield()
-                                reader.scrollTo(disclosureID, anchor: .top)
-                            }
+            ScrollViewReader { reader in
+                ScrollView { pickerContent(sections) }
+                    .task {
+                        if expanded {
+                            await Task.yield()
+                            reader.scrollTo(disclosureID, anchor: .top)
                         }
-                        .onChange(of: keyboardID) { _, target in
-                            guard keyboardNavigation, let target else { return }
-                            reader.scrollTo(target)
-                            // 先让滚动区加载目标磁贴，再交给它接收后续按键。
-                            Task { @MainActor in
-                                await Task.yield()
-                                if keyboardID == target { focusedID = target }
-                            }
+                    }
+                    .onChange(of: keyboardID) { _, target in
+                        guard keyboardNavigation, let target else { return }
+                        reader.scrollTo(target)
+                        // 先让滚动区加载目标磁贴，再交给它接收后续按键。
+                        Task { @MainActor in
+                            await Task.yield()
+                            if keyboardID == target { focusedID = target }
                         }
-                        .onChange(of: expanded) { _, value in
-                            if value { withAnimation(Motion.change(reduceMotion: reduceMotion)) { reader.scrollTo(disclosureID, anchor: .top) } }
-                        }
-                }
+                    }
+                    .onChange(of: expanded) { _, value in
+                        if value { withAnimation(Motion.change(reduceMotion: reduceMotion)) { reader.scrollTo(disclosureID, anchor: .top) } }
+                    }
             }
             TartkitActionBar {
                 Spacer()
                 Button("取消", action: onCancel).keyboardShortcut(.cancelAction)
             }
         }
-        .frame(minWidth: 560, idealWidth: 600, maxWidth: 720)
-        .frame(maxHeight: NSScreen.main.map {
-            NSWindow.contentRect(forFrameRect: $0.visibleFrame, styleMask: [.titled, .closable, .miniaturizable]).height
-        } ?? 800)
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 576)
+        .frame(minHeight: 520, idealHeight: 680, maxHeight: 680)
         .background(TartkitTheme.background)
         .foregroundStyle(TartkitTheme.primaryText)
         .task {

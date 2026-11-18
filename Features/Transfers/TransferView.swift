@@ -61,18 +61,22 @@ struct TransferForm: View {
     let model: AppModel
     let creationSource: CreateSource?
     var goBack: ((TransferDraft, TemplateFlavor) -> Void)?
+    let onHeightChange: ((CGFloat) -> Void)?
     @State private var flavor: TemplateFlavor
     @State private var draft: TransferDraft
     @State private var advanced: Bool
     @State private var attempted = false
+    @State private var measuredFormHeight: CGFloat = 0
     @AppStorage("pruneLimit") private var inheritedPruneLimit = 100
     @Environment(\.dismissWindow) private var dismissWindow
 
     init(model: AppModel, initial: TransferDraft, advanced: Bool? = nil, creationSource: CreateSource? = nil,
-         flavor: TemplateFlavor = .base, goBack: ((TransferDraft, TemplateFlavor) -> Void)? = nil) {
+         flavor: TemplateFlavor = .base, onHeightChange: ((CGFloat) -> Void)? = nil,
+         goBack: ((TransferDraft, TemplateFlavor) -> Void)? = nil) {
         self.model = model
         self.creationSource = creationSource
         self.goBack = goBack
+        self.onHeightChange = onHeightChange
         _draft = State(initialValue: initial)
         _flavor = State(initialValue: flavor)
         _advanced = State(initialValue: advanced ?? (initial.kind == .clone && (creationSource == nil || creationSource == .customImage)))
@@ -83,6 +87,7 @@ struct TransferForm: View {
     }
 
     var body: some View {
+        let hasMeasuredForm = measuredFormHeight > 0
         let issue = draft.issue(existingVMs: Set((model.machines + model.snapshots).map(\.name)),
                                 linuxVMs: Set(model.details.keys.filter { model.details[$0]?.os.lowercased() == "linux" }),
                                 reservedNames: model.jobs.reservedNames(in: model.home))
@@ -92,11 +97,20 @@ struct TransferForm: View {
             WindowHeading(icon: creationSource?.icon ?? draft.kind.icon,
                           title: creationSource == nil ? draft.kind.title : "新建虚拟机",
                           subtitle: creationSource?.detailTitle ?? subtitle, color: creationSource?.color ?? headingColor)
-            ViewThatFits(in: .vertical) {
-                formContent(commands: commands).fixedSize(horizontal: false, vertical: true)
-                ScrollView { formContent(commands: commands) }.frame(height: formHeightLimit)
+            if goBack != nil {
+                ScrollView {
+                    formContent(commands: commands)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measuredFormHeight = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(idealHeight: measuredFormHeight)
+            } else {
+                ViewThatFits(in: .vertical) {
+                    formContent(commands: commands).fixedSize(horizontal: false, vertical: true)
+                    ScrollView { formContent(commands: commands) }.frame(height: formHeightLimit)
+                }
+                .frame(maxHeight: formHeightLimit)
             }
-            .frame(maxHeight: formHeightLimit)
             TartkitActionBar {
                 if let goBack { Button("上一步") { goBack(draft, flavor) } }
                 if model.installation == nil {
@@ -121,9 +135,14 @@ struct TransferForm: View {
         .background(TartkitTheme.background)
         .foregroundStyle(TartkitTheme.primaryText)
         .tint(TartkitTheme.accent)
-        .frame(minWidth: 500, idealWidth: 576, maxWidth: 720)
+        .frame(minWidth: goBack == nil ? 500 : 576, idealWidth: 576, maxWidth: goBack == nil ? 720 : 576)
+        .frame(maxHeight: goBack == nil ? nil : 680)
         .fixedSize(horizontal: false, vertical: true)
-
+        .onGeometryChange(for: CGFloat?.self) { geometry in
+            hasMeasuredForm ? geometry.size.height : nil
+        } action: { height in
+            if let height { onHeightChange?(height) }
+        }
     }
 
     private var formHeightLimit: CGFloat {

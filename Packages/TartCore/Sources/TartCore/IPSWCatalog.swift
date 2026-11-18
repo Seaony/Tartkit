@@ -38,7 +38,7 @@ public struct IPSWFirmware: Hashable, Identifiable, Sendable {
     }
 
     public func isAvailable(on host: OperatingSystemVersion) -> Bool {
-        ![host.majorVersion, host.minorVersion, host.patchVersion].lexicographicallyPrecedes(components)
+        major <= host.majorVersion
     }
 
     fileprivate static func newestFirst(_ left: Self, _ right: Self) -> Bool {

@@ -68,9 +68,10 @@ let settingsRow = settingsWidth - 2 * 20 - 2 * 14
 fits(localized("打开登录项设置"), font: buttonFont, width: settingsRow - 2 * 14)
 fits(localized("tart 可执行文件"), font: bodyFont, width: settingsRow - 340 - 2 * 12)
 
-// 向导最窄 560pt，展开全部版本时还需留出常显滚动条。
+// 向导固定宽 576pt，卡片区出现常显滚动条时按剩余空间测量。
 let legacyScroller = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
-let sourceTileText = (560 - legacyScroller - 2 * 24 - 3 * 8) / 4 - 2 * 10
+let sourceGridWidth = 576 - legacyScroller - 2 * 24
+let sourceTileText = (sourceGridWidth - 3 * 8) / 4 - 2 * 10
 func fitsSourceTile(_ value: String, size: CGFloat, weight: Font.Weight) {
     let text = NSHostingView(rootView: Text(verbatim: value).font(.system(size: size, weight: weight)).fixedSize())
     let measured = text.fittingSize.width
@@ -81,8 +82,11 @@ let tileTitles = ["macOS 27", "macOS 26", "macOS 15", "macOS 14", "Ubuntu 24.04"
     + ["最新版本", "空白磁盘", "IPSW 下载地址", "本地 IPSW 文件", "镜像地址"].map { localized($0) }
 for title in tileTitles { fitsSourceTile(title, size: 12, weight: .medium) }
 let tileDetails = ["Golden Gate", "Tahoe", "Sequoia", "Sonoma", "macOS · IPSW"]
-    + ["预装系统", "从 ISO 安装", "输入 URL", "从本机选择", "从仓库克隆"].map { localized($0) }
+    + ["长期支持版", "最新版", "从 ISO 安装", "输入 URL", "从本机选择", "从仓库克隆"].map { localized($0) }
 for detail in tileDetails { fitsSourceTile(detail, size: 10, weight: .regular) }
+let linuxHeading = widthOf("Linux", font: .systemFont(ofSize: 12, weight: .semibold))
+fits(localized("预装镜像的用户名和密码都是 admin。"), font: .systemFont(ofSize: 11),
+     width: sourceGridWidth - 2 * 4 - linuxHeading - 8)
 
 struct ReleaseList: Decodable {
     struct Release: Decodable { let version: String; let buildid: String; let filesize: Int64 }

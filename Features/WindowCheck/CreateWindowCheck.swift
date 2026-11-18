@@ -40,6 +40,8 @@ enum CreateWindowCheck {
             NSApp.appearance = appearance
             window.appearance = appearance
             for (label, state) in states {
+                let saveImage = !CommandLine.arguments.contains("--revised-screens")
+                    || [.picker, .allVersions, .macOS].contains(state)
                 let wizard = CreateWizard(model: model, preview: state, previewFirmwares: firmwares)
                     .environment(\.locale, Locale(identifier: "zh-Hans"))
                     .environment(\.colorScheme, dark ? .dark : .light)
@@ -55,11 +57,14 @@ enum CreateWindowCheck {
                 try await Task.sleep(for: .milliseconds(80))
                 try checkFront(front)
                 guard window.isVisible, window.windowNumber > 0, !window.isKeyWindow,
-                      host.bounds.width >= 400, host.bounds.height >= 180 else {
+                      host.bounds.width == 576, host.bounds.height > 0, host.bounds.height <= 680,
+                      ![.picker, .allVersions].contains(state) || host.bounds.height >= 520,
+                      state != .macOS || host.bounds.height < 520 else {
                     throw error("新建向导窗口不可见或内容尺寸异常：\(host.bounds.size)")
                 }
                 let file = directory.appending(path: "\(label)-\(suffix).png")
-                try capture(window, to: file, front: front)
+                print("内容尺寸：\(label) \(host.bounds.size)")
+                if saveImage { try capture(window, to: file, front: front) }
             }
         }
     }

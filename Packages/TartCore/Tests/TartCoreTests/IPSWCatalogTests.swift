@@ -47,6 +47,20 @@ private final class IPSWProtocol: URLProtocol, @unchecked Sendable {
         #expect(newest.date.ISO8601Format() == "2026-11-09T18:23:25Z")
     }
 
+    @Test func compatibilityUsesTheHostMajorVersion() throws {
+        let groups = try IPSWCatalog.groups(IPSWCatalog.decode(Data(contentsOf: fixture)))
+        let current = try #require(groups.first { $0.major == 27 })
+        let older = try #require(groups.first { $0.major == 26 })
+        let host = OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 0)
+        #expect(current.latest.version == "27.2.1" && current.latest.isAvailable(on: host))
+        #expect(current.versions.allSatisfy { $0.isAvailable(on: host) })
+        #expect(older.latest.version == "26.6.2" && older.latest.isAvailable(on: host))
+
+        let oldHost = OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)
+        #expect(current.versions.allSatisfy { !$0.isAvailable(on: oldHost) })
+        #expect(older.latest.isAvailable(on: oldHost))
+    }
+
     @Test func numericSortingAndHostVersions() {
         func image(_ version: String, _ build: String = "26A9", day: Int = 0) -> IPSWFirmware {
             IPSWFirmware(version: version, build: build, url: URL(string: "https://updates.cdn-apple.com/test.ipsw")!,
@@ -61,7 +75,7 @@ private final class IPSWProtocol: URLProtocol, @unchecked Sendable {
         #expect(image("26").isAvailable(on: host))
         #expect(image("26.10").isAvailable(on: host))
         #expect(image("26.10.0").isAvailable(on: host))
-        #expect(!image("26.10.1").isAvailable(on: host))
+        #expect(image("26.10.1").isAvailable(on: host))
         #expect(!image("27").isAvailable(on: host))
     }
 
