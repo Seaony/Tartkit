@@ -34,6 +34,21 @@ struct TransferDraftTests {
         #expect(pull.request.arguments == ["pull", "example.test/dev:latest", "--concurrency", "2"])
     }
 
+    @Test func clonePruneLimitPrecedence() async throws {
+        let environment = ["TART_CLONE_PRUNE_LIMIT": "7"]
+        var draft = TransferDraft(kind: .clone, vm: "source")
+        draft.name = "target"
+        #expect(draft.request(environment: [:]).arguments.suffix(2) == ["--prune-limit", "100"])
+        #expect(draft.request(environment: environment).arguments.suffix(2) == ["--prune-limit", "7"])
+        #expect(draft.request(environment: ["TART_CLONE_PRUNE_LIMIT": "0"]).arguments.suffix(2) == ["--prune-limit", "0"])
+        draft.pruneLimit = "0"
+        #expect(draft.request(environment: environment).arguments == ["clone", "source", "target", "--prune-limit", "0", "--concurrency", "4"])
+        let client = ProcessTartClient(executable: URL(filePath: "/bin/echo"), environment: environment)
+        #expect(try await client.execute(["clone", "snapshot", "vm", "--overwrite"]).text == "clone snapshot vm --overwrite --prune-limit 7\n")
+        #expect(try await client.execute(["clone", "vm", "snapshot", "--prune-limit=0"]).text == "clone vm snapshot --prune-limit=0\n")
+        #expect(try await client.execute(["pull", "vm"]).text == "pull vm\n")
+    }
+
     @Test func pushMultipleNamesAndLabels() {
         var draft = TransferDraft(kind: .push, vm: "mac")
         draft.remoteNames = "repo/a:latest\nrepo/b:1"
@@ -52,8 +67,6 @@ struct TransferDraftTests {
         #expect(incoming.request.arguments == ["import", "/tmp/Dev VM.tvm", "Dev VM"])
         #expect(incoming.issue(existingVMs: ["Dev VM"], linuxVMs: []) != nil)
         let export = TransferDraft(kind: .export, vm: "Dev VM", file: file)
-        #expect(export.request.arguments == export.request.arguments)
-        #expect(export.request.arguments[2].hasSuffix("/Dev VM.tvm"))
-        #expect(export.request.arguments[2] != file.path)
+        #expect(export.request.arguments == ["export", "Dev VM", file.path])
     }
 }

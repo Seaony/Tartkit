@@ -5,7 +5,7 @@ extension AppModel {
     func submitTransfer(_ draft: TransferDraft, request: JobRequest, installation: TartInstallation) {
         let submitted = Date()
         let storage = home
-        jobs.enqueue(request, executable: installation.executable, environment: environment) { [weak self] job in
+        jobs.enqueue(request, executable: installation.executable, environment: environment, context: commandContext) { [weak self] job in
             guard let self else { return }
             self.settlingTransfers += 1
             Task {

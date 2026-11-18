@@ -26,7 +26,7 @@ extension DevelopmentPreview {
             for draft in drafts {
                 let advanced = draft.kind == .clone || draft.kind == .push
                 try saveNative(TransferView(model: model, previewDraft: draft, advanced: advanced)
-                    .frame(width: 540, height: [TransferKind.push: 560, .clone: 500, .create: 410, .pull: 265, .import: 280, .export: 280][draft.kind]!),
+                    .frame(width: 560).fixedSize(horizontal: false, vertical: true),
                     to: directory.appending(path: "\(draft.kind.rawValue)-\(mode).png"), dark: dark)
             }
             for (tag, jobs) in [("jobs-empty", [Job]()), ("jobs", [failed, active])] {

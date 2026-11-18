@@ -75,7 +75,7 @@ struct ProfileEditor: View {
                         }
                     }
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)
-                CommandBar(arguments:profile.runArguments(vm:vm.name,password:password.isEmpty ? nil : "••••",resuming:vm.state == .suspended))
+                CommandBar(context: model.commandContext, arguments:profile.runArguments(vm:vm.name,password:password.isEmpty ? nil : "••••",resuming:vm.state == .suspended))
                 HStack {
                     Spacer()
                     Button(launched ? "关闭" : "取消") { dismissWindow(id:"profile") }.keyboardShortcut(.cancelAction)

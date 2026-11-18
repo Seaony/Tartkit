@@ -1,3 +1,5 @@
+import CryptoKit
+import Darwin
 import Foundation
 import Observation
 
@@ -6,9 +8,9 @@ public struct SnapshotRecord: Codable, Equatable, Identifiable, Sendable {
     public let name: String
     public var note: String
     public let createdAt: Date
-    public let originalMAC: String
+    public let originalMAC: String?
 
-    public init(name: String, note: String = "", createdAt: Date = .now, originalMAC: String) {
+    public init(name: String, note: String = "", createdAt: Date = .now, originalMAC: String?) {
         self.name = name
         self.note = note
         self.createdAt = createdAt
@@ -60,6 +62,22 @@ public final class ProfileStore {
         URL.applicationSupportDirectory.appending(path: "Tartkit/profiles.json")
     }
 
+    // 卷和目录一起标识存储位置。同一外置盘改名后仍可找到原来的配置。
+    public nonisolated static func storageID(for root: URL) throws -> String {
+        let directory = root.standardizedFileURL.resolvingSymlinksInPath()
+        let defaultHome = FileManager.default.homeDirectoryForCurrentUser.appending(component: ".tart")
+        if directory.path == defaultHome.standardizedFileURL.resolvingSymlinksInPath().path {
+            return "default"
+        }
+        var info = stat()
+        guard stat(directory.path, &info) == 0 else {
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno), userInfo: [NSFilePathErrorKey: root.path])
+        }
+        let volume = try directory.resourceValues(forKeys: [.volumeUUIDStringKey]).volumeUUIDString
+        let identity = "\(volume ?? directory.path):\(info.st_ino):\(info.st_birthtimespec.tv_sec):\(info.st_birthtimespec.tv_nsec)"
+        return SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
     public private(set) var vms: [String: VMPreferences]
     private let fileURL: URL
     private let readPassword: (UUID) throws -> String?
@@ -75,6 +93,14 @@ public final class ProfileStore {
         self.fileURL = fileURL
         self.readPassword = readPassword
         self.writePassword = writePassword
+        vms = try Self.load(fileURL)
+    }
+
+    public func reload() throws {
+        vms = try Self.load(fileURL)
+    }
+
+    private static func load(_ fileURL: URL) throws -> [String: VMPreferences] {
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
@@ -84,16 +110,16 @@ public final class ProfileStore {
             }) else { throw ProfileStoreError.invalidFile }
             guard !document.vms.values.contains(where: { $0.profiles.contains(where: \.containsInlineProvisioningPassword) })
             else { throw ProfileStoreError.inlinePassword }
-            vms = document.vms
+            return document.vms
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
-            vms = [:]
+            return [:]
         }
     }
 
-    public func reconcile(names: Set<String>, macAddresses: [String: String]) throws {
+    public func reconcile(names: Set<String>, macAddresses: [String: String], previousNames: Set<String>? = nil) throws {
         var updated = vms
         let known = Set(vms.keys)
-        let missing = Dictionary(grouping: known.subtracting(names)) { vms[$0]?.macAddress?.lowercased() }
+        let missing = Dictionary(grouping: (previousNames ?? known).intersection(known).subtracting(names)) { vms[$0]?.macAddress?.lowercased() }
         let present = Dictionary(grouping: names) { macAddresses[$0]?.lowercased() }
         for name in names.subtracting(known) {
             // MAC 唯一且旧名称已消失时才可确认是同一台机器。

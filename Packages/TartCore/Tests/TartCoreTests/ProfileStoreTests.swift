@@ -13,6 +13,20 @@ struct ProfileStoreTests {
         try test(store, url)
     }
 
+    @Test func storageIDDistinguishesReplacementAndRecognizesMovedDirectory() throws {
+        let root = URL.temporaryDirectory.appending(path: "tartkit-tart-home-identity-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let original = root.appending(component: "primary")
+        let moved = root.appending(component: "backup")
+        try FileManager.default.createDirectory(at: original, withIntermediateDirectories: true)
+        let saved = try ProfileStore.storageID(for: original)
+        try FileManager.default.moveItem(at: original, to: moved)
+        try FileManager.default.createDirectory(at: original, withIntermediateDirectories: false)
+        #expect(try ProfileStore.storageID(for: moved) == saved)
+        #expect(try ProfileStore.storageID(for: original) != saved)
+        #expect(try ProfileStore.storageID(for: FileManager.default.homeDirectoryForCurrentUser.appending(component: ".tart")) == "default")
+    }
+
     @Test func restartRestoresDefaultSSHAndSnapshot() throws {
         try withStore { store, url in
             try store.reconcile(names: ["one"], macAddresses: ["one": "AA:BB"])

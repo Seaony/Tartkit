@@ -44,9 +44,11 @@ public final class JobQueue {
     public func enqueue(
         _ request: JobRequest, executable: URL,
         environment: [String: String] = ProcessInfo.processInfo.environment,
-        completion: @escaping @MainActor (Job) -> Void = { _ in }
+        context: TartCommandContext? = nil, completion: @escaping @MainActor (Job) -> Void = { _ in }
     ) -> UUID {
-        let job = Job(arguments: request.arguments, replayCommand: request.replayCommand())
+        let request = request.applying(environment: environment)
+        let commands = request.commands(in: context ?? TartCommandContext(executable: executable, environment: environment))
+        let job = Job(arguments: request.arguments, previewCommand: commands.preview, replayCommand: commands.copy)
         let work = Work(index: jobs.count, request: request, executable: executable, environment: environment, completion: completion)
         if let name = request.destinationVM, reservedNames(in: work.home).contains(name) {
             var refused = job
@@ -98,8 +100,7 @@ public final class JobQueue {
         child.standardInput = FileHandle.nullDevice
         child.standardOutput = pipe
         child.standardError = pipe
-        let folder = work.request.exportFile?.deletingLastPathComponent()
-        var createdFolder: URL?
+        var newExport: NewExport?
         do {
             if let target = work.request.destinationVM {
                 guard !target.isEmpty, !target.hasPrefix("-"), !target.contains("/"), target != ".", target != ".." else {
@@ -111,14 +112,10 @@ public final class JobQueue {
                     throw CocoaError(.fileWriteFileExists, userInfo: [NSFilePathErrorKey: work.path(for: name).path])
                 }
             }
-            if let folder {
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
-                                                       attributes: [.posixPermissions: 0o700])
-                createdFolder = folder
-            }
+            if let url = work.request.exportURL { newExport = try NewExport(at: url) }
             try child.run()
         } catch {
-            finish(work, status: nil, error: error, started: clock, folder: createdFolder)
+            finish(work, status: nil, error: error, started: clock, newExport: newExport)
             return
         }
         self.process = child
@@ -132,7 +129,7 @@ public final class JobQueue {
                 await receive(data, index: work.index)
             }
             child.waitUntilExit()
-            await completeProcess(work, status: child.terminationStatus, started: clock, folder: folder)
+            await completeProcess(work, status: child.terminationStatus, started: clock, newExport: newExport)
         }
     }
 
@@ -143,9 +140,9 @@ public final class JobQueue {
         jobs[index].stage = progress.stage
     }
 
-    private func completeProcess(_ work: Work, status: Int32, started: ContinuousClock.Instant, folder: URL?) async {
+    private func completeProcess(_ work: Work, status: Int32, started: ContinuousClock.Instant, newExport: NewExport?) async {
         guard let stage = work.request.temporaryVM, let name = work.request.destinationVM else {
-            finish(work, status: status, error: nil, started: started, folder: folder)
+            finish(work, status: status, error: nil, started: started, newExport: newExport)
             return
         }
 
@@ -166,25 +163,21 @@ public final class JobQueue {
             catch { errors.append(error.localizedDescription) }
         }
         let error = errors.isEmpty ? nil : NSError(domain: "Tartkit", code: 1, userInfo: [NSLocalizedDescriptionKey: errors.joined(separator: "\n")])
-        finish(work, status: finalStatus, error: error, started: started, folder: folder, primaryStatus: status)
+        finish(work, status: finalStatus, error: error, started: started, newExport: newExport, primaryStatus: status)
     }
 
-    private func finish(_ work: Work, status: Int32?, error: Error?, started: ContinuousClock.Instant, folder: URL?, primaryStatus: Int32? = nil) {
+    private func finish(_ work: Work, status: Int32?, error: Error?, started: ContinuousClock.Instant, newExport: NewExport?, primaryStatus: Int32? = nil) {
         stopTask?.cancel()
         stopTask = nil
         progress.finish()
         let index = work.index
         let cancelled = jobs[index].state == .cancelling && (status != 0 || work.request.temporaryVM != nil)
         var errors = error.map { [$0.localizedDescription] } ?? []
-        if status == 0, let file = work.request.exportFile, let destination = work.request.destination {
-            // 同卷 rename 成功才会替换用户选的文件。
-            if rename(file.path, destination.path) != 0 {
-                errors.append(NSError(domain: NSPOSIXErrorDomain, code: Int(errno)).localizedDescription)
-            }
-        }
-        if let folder {
-            do { try FileManager.default.removeItem(at: folder) }
+        if status != 0, let newExport {
+            do { try newExport.discard() }
             catch { errors.append(error.localizedDescription) }
+        } else if let status, status != 0, work.request.exportURL != nil {
+            jobs[index].incompleteExport = true
         }
         let rawText = String(decoding: output, as: UTF8.self)
         jobs[index].output = ([rawText] + errors).filter { !$0.isEmpty }.joined(separator: "\n")
@@ -206,5 +199,34 @@ public final class JobQueue {
         output.removeAll()
         work.completion(jobs[index])
         startNext()
+    }
+}
+
+/// 取消时只清理本次新建的归档，保留用户选择覆盖的路径。
+private struct NewExport {
+    let url: URL
+    let identity: stat
+
+    init?(at url: URL) throws {
+        let descriptor = open(url.path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0o600)
+        guard descriptor >= 0 else {
+            if errno == EEXIST { return nil }
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+        }
+        defer { close(descriptor) }
+        var file = stat()
+        guard fstat(descriptor, &file) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        self.url = url
+        self.identity = file
+    }
+
+    func discard() throws {
+        var current = stat()
+        guard lstat(url.path, &current) == 0 else {
+            if errno == ENOENT { return }
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+        }
+        guard current.st_dev == identity.st_dev, current.st_ino == identity.st_ino else { return }
+        try FileManager.default.removeItem(at: url)
     }
 }

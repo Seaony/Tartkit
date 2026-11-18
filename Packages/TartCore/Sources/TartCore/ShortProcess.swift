@@ -63,6 +63,14 @@ public struct TartEnvironment: Sendable {
         self.pruneLimit = pruneLimit
     }
 
+    // Tart 2.41 仅从命令参数读取克隆清理上限。
+    public static func applyingClonePruneLimit(to arguments: [String], environment: [String: String]) -> [String] {
+        guard arguments.first == "clone",
+              !arguments.contains(where: { $0 == "--prune-limit" || $0.hasPrefix("--prune-limit=") })
+        else { return arguments }
+        return arguments + ["--prune-limit", environment["TART_CLONE_PRUNE_LIMIT"] ?? "100"]
+    }
+
     public func applying(to base: [String: String] = ProcessInfo.processInfo.environment) -> [String: String] {
         var environment = base
         if let home { environment["TART_HOME"] = home.path }
@@ -86,6 +94,7 @@ public struct ProcessTartClient: TartClient {
     }
 
     public func execute(_ arguments: [String], input: Data?, timeout: Duration) async throws -> TartOutput {
+        let arguments = TartEnvironment.applyingClonePruneLimit(to: arguments, environment: environment)
         let invocation = ShortInvocation()
         let start = ProcessInfo.processInfo.systemUptime
         let category: TartLog.Category = arguments == ["--version"] ? .locator : .client

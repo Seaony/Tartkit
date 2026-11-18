@@ -32,12 +32,14 @@ struct TransferView: View {
     @State private var draft: TransferDraft
     @State private var advanced = false
     @State private var attempted = false
+    @AppStorage("pruneLimit") private var inheritedPruneLimit = 100
     @Environment(\.dismissWindow) private var dismissWindow
 
-    init(model: AppModel, previewDraft: TransferDraft? = nil, advanced: Bool = false) {
+    init(model: AppModel, previewDraft: TransferDraft? = nil, advanced: Bool? = nil) {
         self.model = model
-        _draft = State(initialValue: previewDraft ?? Self.initial(model))
-        _advanced = State(initialValue: advanced)
+        let initial = previewDraft ?? Self.initial(model)
+        _draft = State(initialValue: initial)
+        _advanced = State(initialValue: advanced ?? (initial.kind == .clone))
     }
 
     private static func initial(_ model: AppModel) -> TransferDraft {
@@ -50,28 +52,27 @@ struct TransferView: View {
         let issue = draft.issue(existingVMs: Set((model.machines + model.snapshots).map(\.name)),
                                 linuxVMs: Set(model.details.keys.filter { model.details[$0]?.os.lowercased() == "linux" }),
                                 reservedNames: model.jobs.reservedNames(in: model.home))
-        let request = draft.request
+        let request = draft.request(environment: model.environment)
+        let commands = request.commands(in: model.commandContext)
         VStack(alignment: .leading, spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.lg) {
-                    Text(draft.kind.title).font(.title2.bold())
-                    Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.md) {
-                        fields
-                    }
-                    if [.clone, .pull, .push].contains(draft.kind) {
-                        Divider()
-                        DisclosureGroup("高级", isExpanded: $advanced) {
-                            Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.md) {
-                                advancedFields
-                            }.padding(.top, Space.sm)
-                        }
+            VStack(alignment: .leading, spacing: Space.lg) {
+                Text(draft.kind.title).font(.title2.bold())
+                Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.md) {
+                    fields
+                }
+                if [.clone, .pull, .push].contains(draft.kind) {
+                    Divider()
+                    DisclosureGroup("高级", isExpanded: $advanced) {
+                        Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.md) {
+                            advancedFields
+                        }.padding(.top, Space.sm)
                     }
                 }
-                .padding(Space.margin).frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(Space.margin).frame(maxWidth: .infinity, alignment: .leading)
             Divider()
             VStack(alignment: .leading, spacing: Space.md) {
-                TransferCommandLine(replay: request.replayCommand())
+                TransferCommandLine(preview: commands.preview, replay: commands.copy)
                 HStack {
                     if attempted, let issue { Text(LocalizedStringKey(issue)).font(.caption).foregroundStyle(TartkitTheme.error) }
                     if model.installation == nil { Text("没找到 tart").font(.caption).foregroundStyle(TartkitTheme.error) }
@@ -91,24 +92,15 @@ struct TransferView: View {
         }
         .background(TartkitTheme.background)
         .foregroundStyle(TartkitTheme.primaryText)
-        .frame(minWidth: 480, idealWidth: 540, minHeight: 240, idealHeight: idealHeight)
+        .frame(minWidth: 500, idealWidth: 560, maxWidth: 720)
+        .fixedSize(horizontal: false, vertical: true)
         .onChange(of: model.transferRequest) { reset() }
-    }
-
-    private var idealHeight: CGFloat {
-        switch draft.kind {
-        case .create: 410
-        case .clone: advanced ? 510 : 320
-        case .pull: advanced ? 360 : 265
-        case .push: advanced ? 560 : 340
-        case .import, .export: 280
-        }
     }
 
     private func reset() {
         draft = Self.initial(model)
         attempted = false
-        advanced = false
+        advanced = draft.kind == .clone
     }
 
     @ViewBuilder private var fields: some View {
@@ -200,8 +192,8 @@ struct TransferView: View {
             option("覆盖同名虚拟机", isOn: $draft.overwrite)
             row("自动清理上限") {
                 HStack {
-                    TextField("跟随设置", text: $draft.pruneLimit).frame(width: 100).accessibilityLabel("自动清理上限")
-                    Text(verbatim: "GB")
+                    TextField("跟随设置", text: $draft.pruneLimit, prompt: Text(verbatim: String(inheritedPruneLimit))).frame(width: 100).accessibilityLabel("自动清理上限")
+                    Text(verbatim: "GiB")
                 }
             }
         }
@@ -266,20 +258,18 @@ struct TransferView: View {
 }
 
 struct TransferCommandLine: View {
+    var preview: String
     var replay: String
 
     private var code: some View {
-        Text(verbatim: replay).font(.callout.monospaced())
+        Text(verbatim: preview).font(.callout.monospaced())
             .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     var body: some View {
         HStack(spacing: Space.md) {
-            ViewThatFits(in: .vertical) {
-                code
-                ScrollView { code }
-            }.frame(maxHeight: 110)
+            code
             Button { AppConnections.copy(replay) } label: { PhIcon(.copy) }
                 .buttonStyle(.plain).pointerStyle(.link).help("复制命令").accessibilityLabel("复制命令")
         }.padding(Space.md).background(TartkitTheme.field, in: .rect(cornerRadius: Radius.control))

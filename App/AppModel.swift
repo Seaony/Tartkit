@@ -42,13 +42,78 @@ final class AppModel {
     var snapshots: [VM] = []
     var hostCPU = ProcessInfo.processInfo.processorCount
     var hostMemory = Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024))
-    var store: ProfileStore?
+    private var loadedStore: ProfileStore?
+    private var stores: [URL: ProfileStore] = [:]
+    private let profileFileOverride: URL?
+    private var initialHomeID: String?
+    private var activeHomeID: String?
+    private(set) var runLogDirectory = TartLog.directory
+    var store: ProfileStore? { isCurrentHome(homeGeneration) ? loadedStore : nil }
     let jobs = JobQueue()
-    let launcher = RunLauncher()
+    private(set) var launcher = RunLauncher()
     private var searchID = UUID()
     private var lastIPProbe: [String: Date] = [:]
     private var ipTasks: [String: Task<Void, Never>] = [:]
-    private var refreshing = false
+    private var inventoryHome: URL?
+    private var homeGeneration = UUID()
+    private var refreshingHome: UUID?
+    private var previousNames: Set<String>?
+    private func isCurrentHome(_ generation: UUID) -> Bool {
+        homeGeneration == generation && inventoryHome == home && activeHomeID != nil
+            && (try? ProfileStore.storageID(for: home)) == activeHomeID
+    }
+
+    func synchronizeHome() {
+        let location = home
+        let rootID: String?
+        var rootError: Error?
+        do { rootID = try ProfileStore.storageID(for: location) }
+        catch { rootID = nil; rootError = error }
+        guard inventoryHome != location || activeHomeID != rootID else { return }
+        if inventoryHome != nil {
+            // 新目录中同名的机器要重新读取。旧目录的运行进程继续工作。
+            for task in ipTasks.values { task.cancel() }
+            ipTasks.removeAll()
+            lastIPProbe.removeAll()
+            machines = []; images = []; snapshots = []
+            details = [:]; ips = [:]; processes = [:]
+            failures = [:]; busy = []; expectedStops = []; agentVMs = []
+            selected = nil; editorVM = nil; editorProfile = nil
+            editorRequest = UUID()
+            errorMessage = nil
+            previousNames = nil
+        }
+        inventoryHome = location
+        activeHomeID = rootID
+        homeGeneration = UUID()
+        loadedStore = nil
+        guard let rootID else {
+            errorMessage = rootError?.localizedDescription
+            return
+        }
+        if initialHomeID == nil { initialHomeID = rootID }
+        let file = profileFileOverride ?? ProfileStore.defaultURL
+        let direct = profileFileOverride == nil ? rootID == "default" : rootID == initialHomeID
+        let scopedFile = direct ? file : file.deletingLastPathComponent()
+            .appending(path: "homes").appending(component: rootID).appending(component: file.lastPathComponent)
+        runLogDirectory = rootID == "default" ? TartLog.directory :
+            TartLog.directory.appending(path: "homes").appending(component: rootID)
+        launcher = RunLauncher(logDirectory: runLogDirectory)
+        do {
+            // 旧任务仍可能持有这个实例。切回来时沿用它，避免两个实例先后覆盖同一份文件。
+            if let existing = stores[scopedFile] {
+                try existing.reload()
+                loadedStore = existing
+            } else {
+                let fresh = try ProfileStore(fileURL: scopedFile)
+                stores[scopedFile] = fresh
+                loadedStore = fresh
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+            TartLog.error(.profiles, message: error.localizedDescription)
+        }
+    }
     private var watching: Set<UUID> = []
     private var polling: Task<Void, Never>?
     var home: URL {
@@ -60,13 +125,14 @@ final class AppModel {
                         pruneLimit: UserDefaults.standard.object(forKey: "pruneLimit") as? Int).applying()
     }
     var client: (any TartClient)? {
-        installation.map { ProcessTartClient(executable: $0.executable, environment: environment) }
+        guard isCurrentHome(homeGeneration) else { return nil }
+        return installation.map { ProcessTartClient(executable: $0.executable, environment: environment) }
     }
     var stopTimeout: Int { UserDefaults.standard.object(forKey: "stopTimeout") as? Int ?? 30 }
 
-    init(profileFile: URL = ProfileStore.defaultURL) {
-        do { store = try ProfileStore(fileURL: profileFile) }
-        catch { errorMessage = error.localizedDescription; TartLog.error(.profiles, message: error.localizedDescription) }
+    init(profileFile: URL? = nil) {
+        profileFileOverride = profileFile
+        synchronizeHome()
     }
 
     func locate(_ customPath: String) async {
@@ -107,12 +173,15 @@ final class AppModel {
     }
 
     func refresh() async {
-        guard let client, let installation, !refreshing else { return }
-        refreshing = true
-        defer { refreshing = false }
+        synchronizeHome()
+        let generation = homeGeneration, root = home
+        guard let client, let installation, refreshingHome != generation else { return }
+        refreshingHome = generation
+        defer { if refreshingHome == generation { refreshingHome = nil } }
         do {
             let all = try await client.list()
             try Task.checkCancellation()
+            guard isCurrentHome(generation) else { return }
             images = all.filter { $0.source == "oci" }
             let local = all.filter { $0.source == "local" && !$0.name.contains(".snap-") }
             snapshots = all.filter { $0.source == "local" && $0.name.contains(".snap-") }
@@ -121,11 +190,14 @@ final class AppModel {
             details = details.filter { names.contains($0.key) }
             for vm in local {
                 if details[vm.name]?.state != vm.state {
-                    details[vm.name] = try await client.get(vm.name)
+                    let detail = try await client.get(vm.name)
+                    guard isCurrentHome(generation), !Task.isCancelled else { return }
+                    details[vm.name] = detail
                 }
                 if vm.running {
                     failures[vm.name] = nil
-                    processes[vm.name] = TartRunProcess.find(name: vm.name, executable: installation.executable)
+                    processes[vm.name] = TartRunProcess.find(name: vm.name, executable: installation.executable,
+                        vmDirectory: root.appending(path: "vms").appending(component: vm.name))
                     resolveIP(vm, client: client)
                 } else {
                     processes[vm.name] = nil
@@ -136,8 +208,10 @@ final class AppModel {
                     ipTasks[vm.name] = nil
                 }
             }
-            try store?.reconcile(names: names, macAddresses: details.mapValues(\.macAddress))
+            try store?.reconcile(names: names, macAddresses: details.mapValues(\.macAddress), previousNames: previousNames)
+            previousNames = names
         } catch is CancellationError {} catch {
+            guard isCurrentHome(generation) else { return }
             errorMessage = error.localizedDescription
             TartLog.error(.inventory, message: error.localizedDescription)
         }
@@ -148,24 +222,28 @@ final class AppModel {
         if let last = lastIPProbe[vm.name], ips[vm.name] != nil, Date().timeIntervalSince(last) < 15 { return }
         lastIPProbe[vm.name] = Date()
         let args = processes[vm.name]?.arguments ?? []
+        let generation = homeGeneration
         ipTasks[vm.name] = Task {
-            defer { ipTasks[vm.name] = nil }
-            if let ip = try? await client.ip(vm.name, resolver: "agent"), !ip.isEmpty, !Task.isCancelled {
+            defer { if isCurrentHome(generation), !Task.isCancelled { ipTasks[vm.name] = nil } }
+            if let ip = try? await client.ip(vm.name, resolver: "agent"), !ip.isEmpty, !Task.isCancelled, isCurrentHome(generation) {
                 agentVMs.insert(vm.name)
                 ips[vm.name] = ip
                 return
             }
+            guard isCurrentHome(generation) else { return }
             if !Task.isCancelled { agentVMs.remove(vm.name) }
             guard !Task.isCancelled, !args.contains(where: { $0.hasPrefix("--net-softnet") }) else { return }
             let resolver = args.contains(where: { $0.hasPrefix("--net-bridged") }) ? "arp" : "dhcp"
-            if let ip = try? await client.ip(vm.name, resolver: resolver), !Task.isCancelled { ips[vm.name] = ip }
+            if let ip = try? await client.ip(vm.name, resolver: resolver), !Task.isCancelled, isCurrentHome(generation) { ips[vm.name] = ip }
         }
     }
 
     func perform(_ operation: @escaping @MainActor () async throws -> Void) {
+        let generation = homeGeneration
         Task {
+            guard isCurrentHome(generation) else { return }
             do { try await operation() }
-            catch { errorMessage = error.localizedDescription }
+            catch { if isCurrentHome(generation) { errorMessage = error.localizedDescription } }
         }
     }
 
@@ -173,14 +251,22 @@ final class AppModel {
 
     @discardableResult
     func start(_ vm: VM, profile chosen: Profile? = nil, password: String? = nil) async -> Bool {
-        guard let installation, !vm.running, store != nil, busy.insert(vm.name).inserted else { return false }
+        let generation = homeGeneration, root = home
+        guard isCurrentHome(generation), let installation, let client, !vm.running, let launchStore = store,
+              busy.insert(vm.name).inserted else { return false }
+        let launchEnvironment = environment, scopedLauncher = launcher
+        defer { if isCurrentHome(generation) { busy.remove(vm.name) } }
         var confirmed = false
         failures[vm.name] = nil
         expectedStops.remove(vm.name)
         do {
-            let profile = chosen ?? profile(for: vm.name)
+            let profile = chosen ?? launchStore.vms[vm.name]?.defaultProfile ?? Profile()
             let secret = try profile.provisioning == nil ? nil : password ?? ProvisioningKeychain.password(for: profile.id)
-            if details[vm.name] == nil { details[vm.name] = try await client?.get(vm.name) }
+            if details[vm.name] == nil {
+                let detail = try await client.get(vm.name)
+                guard isCurrentHome(generation) else { return false }
+                details[vm.name] = detail
+            }
             guard let context = try validationContext(for: vm) else { throw CocoaError(.fileReadUnknown) }
             do {
                 let issues = ProfileValidator.validate(profile, context: context, password: secret)
@@ -188,7 +274,7 @@ final class AppModel {
                     throw NSError(domain: "Tartkit", code: 1, userInfo: [NSLocalizedDescriptionKey: issues.map { NSLocalizedString($0.rawValue, comment: "") }.joined(separator: "\n")])
                 }
             }
-            let directory = home.appending(path: "vms").appending(component: vm.name)
+            let directory = root.appending(path: "vms").appending(component: vm.name)
             let socketPath = directory.appending(component: "control.sock").path
             func socketIdentity() -> String? {
                 var info = stat()
@@ -197,10 +283,10 @@ final class AppModel {
             }
             let previousSocket = vm.state == .suspended ? socketIdentity() : nil
             let args = profile.runArguments(vm: vm.name, password: secret, resuming: vm.state == .suspended)
-            try await launcher.launch(name: vm.name, executable: installation.executable, arguments: args,
-                environment: environment, vmDirectory: directory) { [weak self] event in
+            try await scopedLauncher.launch(name: vm.name, executable: installation.executable, arguments: args,
+                environment: launchEnvironment, vmDirectory: directory) { [weak self] event in
                 Task { @MainActor in
-                    guard let self else { return }
+                    guard let self, self.isCurrentHome(generation) else { return }
                     self.busy.remove(event.name)
                     let expected = self.expectedStops.remove(event.name) != nil
                     if event.startupFailed && !expected {
@@ -213,25 +299,33 @@ final class AppModel {
             let deadline = ContinuousClock.now.advanced(by: .seconds(vm.state == .suspended ? 180 : 5))
             while ContinuousClock.now < deadline {
                 try await Task.sleep(for: .milliseconds(150))
-                if failures[vm.name] != nil { break }
+                if isCurrentHome(generation), failures[vm.name] != nil { break }
                 if vm.state == .suspended {
                     guard let current = socketIdentity(), current != previousSocket else { continue }
                 }
-                if let current = try await client?.get(vm.name), current.running { confirmed = true; await refresh(); break }
+                let current = try await client.get(vm.name)
+                if current.running {
+                    confirmed = true
+                    if isCurrentHome(generation) { await refresh() }
+                    break
+                }
             }
-            if confirmed { FirstBootEligibility.consume(vm:vm.name,home:home) }
-            if confirmed, profile.provisioning != nil, let store,
-               var saved = store.vms[vm.name]?.profiles.first(where: { $0.id == profile.id && $0.provisioning != nil }) {
+            if confirmed { FirstBootEligibility.consume(vm:vm.name,home:root) }
+            if confirmed, profile.provisioning != nil,
+               var saved = launchStore.vms[vm.name]?.profiles.first(where: { $0.id == profile.id && $0.provisioning != nil }) {
                 saved.provisioning = nil
-                do { try store.save(saved, for:vm.name,password:nil) }
-                catch { errorMessage = error.localizedDescription }
+                do { try launchStore.save(saved, for: vm.name, password: nil) }
+                catch {
+                    if isCurrentHome(generation) { errorMessage = error.localizedDescription }
+                    TartLog.error(.profiles, message: error.localizedDescription)
+                }
             }
         } catch {
+            guard isCurrentHome(generation) else { return false }
             failures[vm.name] = error.localizedDescription
             errorMessage = error.localizedDescription
         }
-        busy.remove(vm.name)
-        return confirmed
+        return confirmed && isCurrentHome(generation)
     }
 
     func validationContext(for vm: VM) throws -> ValidationContext? {
@@ -247,29 +341,33 @@ final class AppModel {
     }
 
     func stop(_ vm: VM, force: Bool = false, suspend: Bool = false) async {
-        guard let client, busy.insert(vm.name).inserted else { return }
-        defer { busy.remove(vm.name) }
+        let generation = homeGeneration
+        guard isCurrentHome(generation), let client, busy.insert(vm.name).inserted else { return }
+        defer { if isCurrentHome(generation) { busy.remove(vm.name) } }
         do {
             expectedStops.insert(vm.name)
             if suspend { try await client.suspend(vm.name) }
             else { try await client.stop(vm.name, timeout: force ? 0 : stopTimeout) }
             let deadline = ContinuousClock.now.advanced(by: .seconds(max(30,stopTimeout)))
             while try await client.get(vm.name).running {
+                guard isCurrentHome(generation) else { return }
                 guard ContinuousClock.now < deadline else { throw CocoaError(.userCancelled, userInfo:[NSLocalizedDescriptionKey:String(localized:"虚拟机仍在运行，请查看日志")]) }
                 try await Task.sleep(for:.milliseconds(250))
             }
-            if suspend, try await client.get(vm.name).state != .suspended {
-                let url = TartLog.runFile(name:vm.name)
+            if suspend, try await client.get(vm.name).state != .suspended, isCurrentHome(generation) {
+                let url = TartLog.runFile(name:vm.name, directory:runLogDirectory)
                 errorMessage = (try? TartLog.tail(url)) ?? String(localized:"挂起失败，请查看日志")
             }
         } catch {
+            guard isCurrentHome(generation) else { return }
             expectedStops.remove(vm.name)
-            if (try? await client.get(vm.name))?.running != false { errorMessage = error.localizedDescription }
+            if (try? await client.get(vm.name))?.running != false, isCurrentHome(generation) { errorMessage = error.localizedDescription }
         }
         await refresh()
     }
 
     func activate(_ vm: VM) {
+        guard isCurrentHome(homeGeneration) else { return }
         if let process = processes[vm.name], process.hasWindow,
            let app = NSRunningApplication(processIdentifier: process.pid), app.activate(options: []) { return }
         if let ip = ips[vm.name] { AppConnections.copy(ip) }

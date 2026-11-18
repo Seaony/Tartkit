@@ -25,6 +25,7 @@ targets:
     sources:
       - App
       - Features/Management
+      - Features/Storage
       - Features/Transfers
       - Features/Profiles
       - Features/Overview

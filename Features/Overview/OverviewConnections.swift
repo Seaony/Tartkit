@@ -18,10 +18,9 @@ struct OverviewActions: View {
         Button("在虚拟机中执行…", action: onGuestCommand)
             .disabled(!vm.running || !model.agentVMs.contains(vm.name))
         Button("在终端中打开 Shell") {
-            guard let executable = model.installation?.executable else { return }
+            guard model.installation != nil else { return }
             model.perform {
-                let words = ["/usr/bin/env", "TART_HOME=" + model.home.path, executable.path, "exec", "-i", "-t", vm.name, "zsh"]
-                try AppConnections.terminal(words.map(CommandPreview.quote).joined(separator: " "))
+                try AppConnections.terminal(model.commandContext.copyCommand(["exec", "-i", "-t", vm.name, "zsh"]))
             }
         }.disabled(!vm.running || !model.agentVMs.contains(vm.name))
         if vm.running && !model.agentVMs.contains(vm.name) {
@@ -55,7 +54,7 @@ struct ResolverView: View {
                 TextField("秒", value: $wait, format: .number).frame(width: 72)
                 Text("秒")
             }
-            OverviewCommandLine(arguments: args)
+            OverviewCommandLine(context: model.commandContext, arguments: args)
             if let error { Text(verbatim: error).foregroundStyle(TartkitTheme.error).textSelection(.enabled) }
             HStack {
                 Spacer()
@@ -107,7 +106,7 @@ struct GuestCommandView: View {
             Text("在虚拟机中执行").font(.title2.bold())
             TextField("命令", text: $command, axis: .vertical)
                 .font(.system(.body, design: .monospaced)).lineLimit(2...6)
-            OverviewCommandLine(arguments: args)
+            OverviewCommandLine(context: model.commandContext, arguments: args)
             if let output {
                 ScrollView {
                     Text(verbatim: output).font(.system(.callout, design: .monospaced))

@@ -10,14 +10,25 @@ public struct TartRunProcess: Sendable {
     }
     public var suspendable: Bool { arguments.contains("--suspendable") }
 
-    public static func find(name: String, executable: URL) -> Self? {
+    public static func find(name: String, executable: URL, vmDirectory: URL? = nil) -> Self? {
         let expectedPath = executable.resolvingSymlinksInPath().path
-        let count = proc_listallpids(nil, 0)
-        guard count > 0 else { return nil }
-        var pids = [pid_t](repeating: 0, count: Int(count) + 64)
-        let size = pids.count * MemoryLayout<pid_t>.stride
-        let used = proc_listallpids(&pids, Int32(size))
-        for pid in pids.prefix(Int(max(0, used))) where pid > 0 {
+        let candidates: [pid_t]
+        if let vmDirectory {
+            // 不同存储目录可以有同名机器。Tart 在 config.json 上的写锁由运行进程持有。
+            let fd = open(vmDirectory.appending(component: "config.json").path, O_RDONLY)
+            guard fd >= 0 else { return nil }
+            defer { close(fd) }
+            var lock = flock(l_start: 0, l_len: 0, l_pid: 0, l_type: Int16(F_RDLCK), l_whence: Int16(SEEK_SET))
+            guard fcntl(fd, F_GETLK, &lock) == 0, lock.l_type != F_UNLCK, lock.l_pid > 0 else { return nil }
+            candidates = [lock.l_pid]
+        } else {
+            let count = proc_listallpids(nil, 0)
+            guard count > 0 else { return nil }
+            var pids = [pid_t](repeating: 0, count: Int(count) + 64)
+            let used = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
+            candidates = Array(pids.prefix(Int(max(0, used))))
+        }
+        for pid in candidates where pid > 0 {
             var path = [UInt8](repeating: 0, count: Int(4 * MAXPATHLEN))
             let bytes = proc_pidpath(pid, &path, UInt32(path.count))
             guard bytes > 0, String(decoding: path.prefix(Int(bytes)), as: UTF8.self) == expectedPath,

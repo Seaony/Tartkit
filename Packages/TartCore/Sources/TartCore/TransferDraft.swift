@@ -57,14 +57,18 @@ public struct TransferDraft: Sendable {
         case .import:
             arguments += [file?.path ?? "", name]
         case .export:
-            if let file { return .export(vm: source, to: file, stagingID: stagingID) }
             arguments.append(source)
+            if let file { arguments.append(file.path) }
         }
         if [.pull, .push, .clone].contains(kind) {
             if insecure { arguments.append("--insecure") }
             arguments += ["--concurrency", concurrency]
         }
         return JobRequest(arguments: arguments, stagingID: stagingID)
+    }
+
+    public func request(environment: [String: String]) -> JobRequest {
+        request.applying(environment: environment)
     }
 
     public func issue(existingVMs: Set<String>, linuxVMs: Set<String>, reservedNames: Set<String> = []) -> String? {

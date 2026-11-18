@@ -417,6 +417,22 @@
         }
       }
     },
+    "上限": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上限"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit"
+          }
+        }
+      }
+    },
     "下载地址": {
       "localizations": {
         "zh-Hans": {
@@ -429,6 +445,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Download URL"
+          }
+        }
+      }
+    },
+    "不常用虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不常用虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unused VMs"
           }
         }
       }
@@ -577,6 +609,22 @@
         }
       }
     },
+    "仓库主机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库主机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registry host"
+          }
+        }
+      }
+    },
     "任务": {
       "localizations": {
         "zh-Hans": {
@@ -620,7 +668,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect over HTTP"
+            "value": "Use HTTP"
           }
         }
       }
@@ -685,6 +733,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "With the default tag, folders appear under /Volumes/My Shared Files in the guest."
+          }
+        }
+      }
+    },
+    "依据": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依据"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule"
           }
         }
       }
@@ -785,6 +849,22 @@
         }
       }
     },
+    "停止超时（秒）  %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止超时（秒）  %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop timeout (seconds)  %lld"
+          }
+        }
+      }
+    },
     "允许挂起": {
       "localizations": {
         "zh-Hans": {
@@ -877,6 +957,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clone…"
+          }
+        }
+      }
+    },
+    "克隆自动清理上限": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "克隆自动清理上限"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clone pruning limit"
           }
         }
       }
@@ -1165,6 +1261,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resolution"
+          }
+        }
+      }
+    },
+    "切换后显示新位置的内容，现有文件保留在原位置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换后显示新位置的内容，现有文件保留在原位置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switching locations displays its contents. Existing files stay where they are."
           }
         }
       }
@@ -1601,6 +1713,22 @@
         }
       }
     },
+    "在系统设置中允许…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在系统设置中允许…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow in System Settings…"
+          }
+        }
+      }
+    },
     "在终端中打开 Shell": {
       "localizations": {
         "zh-Hans": {
@@ -1825,6 +1953,38 @@
         }
       }
     },
+    "天": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days"
+          }
+        }
+      }
+    },
+    "天数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days"
+          }
+        }
+      }
+    },
     "失败": {
       "localizations": {
         "zh-Hans": {
@@ -1885,6 +2045,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Storage"
+          }
+        }
+      }
+    },
+    "存储位置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储位置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage location"
+          }
+        }
+      }
+    },
+    "存储位置已变化，请重新查看清理名单。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储位置已变化，请重新查看清理名单。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The storage location changed. Review the list again."
           }
         }
       }
@@ -2097,6 +2289,22 @@
         }
       }
     },
+    "导出中断，所选归档可能不完整。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出中断，所选归档可能不完整。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export was interrupted. The selected archive may be incomplete."
+          }
+        }
+      }
+    },
     "导出虚拟机": {
       "localizations": {
         "zh-Hans": {
@@ -2109,6 +2317,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export Virtual Machine"
+          }
+        }
+      }
+    },
+    "将永久删除以下虚拟机及其磁盘。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将永久删除以下虚拟机及其磁盘。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These virtual machines and their disks will be permanently deleted."
           }
         }
       }
@@ -2497,6 +2721,54 @@
         }
       }
     },
+    "恢复默认": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore default"
+          }
+        }
+      }
+    },
+    "手动清理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动清理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual cleanup"
+          }
+        }
+      }
+    },
+    "打开管理窗口": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开管理窗口"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Manager"
+          }
+        }
+      }
+    },
     "执行": {
       "localizations": {
         "zh-Hans": {
@@ -2557,6 +2829,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pull…"
+          }
+        }
+      }
+    },
+    "拉取和克隆时自动清理旧缓存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拉取和克隆时自动清理旧缓存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically prune old caches when pulling or cloning"
           }
         }
       }
@@ -2833,6 +3121,22 @@
         }
       }
     },
+    "新建虚拟机…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建虚拟机…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New virtual machine…"
+          }
+        }
+      }
+    },
     "新配置": {
       "localizations": {
         "zh-Hans": {
@@ -2977,6 +3281,22 @@
         }
       }
     },
+    "未使用天数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未使用天数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days since last use"
+          }
+        }
+      }
+    },
     "本地名称或远程镜像名": {
       "localizations": {
         "zh-Hans": {
@@ -3053,6 +3373,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Softnet permissions guide"
+          }
+        }
+      }
+    },
+    "查看清理名单…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看清理名单…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review virtual machines…"
           }
         }
       }
@@ -3265,6 +3601,22 @@
         }
       }
     },
+    "没有符合条件的虚拟机。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有符合条件的虚拟机。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No virtual machines match this rule."
+          }
+        }
+      }
+    },
     "没有虚拟机": {
       "localizations": {
         "zh-Hans": {
@@ -3277,6 +3629,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "No virtual machines"
+          }
+        }
+      }
+    },
+    "添加仓库": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加仓库"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add registry"
+          }
+        }
+      }
+    },
+    "添加仓库…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加仓库…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add registry…"
           }
         }
       }
@@ -3361,6 +3745,70 @@
         }
       }
     },
+    "清理名单已变化，请重新查看。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理名单已变化，请重新查看。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list changed. Review it again."
+          }
+        }
+      }
+    },
+    "清理缓存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理缓存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prune caches"
+          }
+        }
+      }
+    },
+    "清理范围": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理范围"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean up"
+          }
+        }
+      }
+    },
+    "清理虚拟机": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理虚拟机"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete virtual machines"
+          }
+        }
+      }
+    },
     "用启动配置启动": {
       "localizations": {
         "zh-Hans": {
@@ -3405,6 +3853,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Display"
+          }
+        }
+      }
+    },
+    "登录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        }
+      }
+    },
+    "登录时启动": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录时启动"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open at login"
           }
         }
       }
@@ -3665,6 +4145,22 @@
         }
       }
     },
+    "空间上限": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间上限"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space budget"
+          }
+        }
+      }
+    },
     "等待地址": {
       "localizations": {
         "zh-Hans": {
@@ -3757,6 +4253,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "System disk"
+          }
+        }
+      }
+    },
+    "缓存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caches"
+          }
+        }
+      }
+    },
+    "缓存清理完毕。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓存清理完毕。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache cleanup finished."
           }
         }
       }
@@ -3964,7 +4492,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Virtual machine"
+            "value": "Virtual machines"
           }
         }
       }
@@ -4049,6 +4577,22 @@
         }
       }
     },
+    "虚拟机操作": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机操作"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual machine operation"
+          }
+        }
+      }
+    },
     "虚拟机未启动，请查看当前状态": {
       "localizations": {
         "zh-Hans": {
@@ -4061,6 +4605,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "The VM did not start. Check its current state."
+          }
+        }
+      }
+    },
+    "虚拟机清理完毕。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机清理完毕。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual machine cleanup finished."
           }
         }
       }
@@ -4577,6 +5137,22 @@
         }
       }
     },
+    "跳过凭据校验": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过凭据校验"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip credential validation"
+          }
+        }
+      }
+    },
     "转发的端口可从局域网或外网访问，宿主机无法直接连接。": {
       "localizations": {
         "zh-Hans": {
@@ -4673,6 +5249,38 @@
         }
       }
     },
+    "还没有登录镜像仓库。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有登录镜像仓库。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No signed-in registries."
+          }
+        }
+      }
+    },
+    "还没有缓存的镜像。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有缓存的镜像。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cached images."
+          }
+        }
+      }
+    },
     "进入恢复模式": {
       "localizations": {
         "zh-Hans": {
@@ -4753,6 +5361,22 @@
         }
       }
     },
+    "退出登录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出登录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out"
+          }
+        }
+      }
+    },
     "退出码 %d": {
       "localizations": {
         "zh-Hans": {
@@ -4801,6 +5425,22 @@
         }
       }
     },
+    "选择文件夹…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择文件夹…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose folder…"
+          }
+        }
+      }
+    },
     "选择网卡": {
       "localizations": {
         "zh-Hans": {
@@ -4845,6 +5485,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose resolver"
+          }
+        }
+      }
+    },
+    "通用": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
           }
         }
       }
@@ -4945,6 +5601,22 @@
         }
       }
     },
+    "镜像与 IPSW 缓存": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜像与 IPSW 缓存"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image and IPSW cache"
+          }
+        }
+      }
+    },
     "镜像文件": {
       "localizations": {
         "zh-Hans": {
@@ -4988,7 +5660,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Image cache"
+            "value": "Cached images"
           }
         }
       }

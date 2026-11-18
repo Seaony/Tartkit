@@ -43,12 +43,15 @@ struct JobsView: View {
                                     Text(verbatim: errorSummary(job.output))
                                         .foregroundStyle(TartkitTheme.error).font(.callout).textSelection(.enabled)
                                 }
+                                if job.incompleteExport {
+                                    Text("导出中断，所选归档可能不完整。").font(.caption).foregroundStyle(TartkitTheme.warning)
+                                }
                                 DisclosureGroup("命令与输出", isExpanded: Binding(
                                     get: { expanded.contains(job.id) },
                                     set: { if $0 { expanded.insert(job.id) } else { expanded.remove(job.id) } }
                                 )) {
                                     VStack(alignment: .leading, spacing: Space.sm) {
-                                        TransferCommandLine(replay: job.replayCommand)
+                                        TransferCommandLine(preview: job.previewCommand, replay: job.replayCommand)
                                         if let code = job.exitCode { Text("退出码 \(code)").font(.caption).monospacedDigit() }
                                         if !job.output.isEmpty {
                                             Text(verbatim: job.output.replacingOccurrences(of: #"\x1B\[[0-9;]*[A-Za-z]"#, with: "", options: .regularExpression))

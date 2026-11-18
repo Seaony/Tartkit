@@ -9,10 +9,11 @@ struct TartkitApp: App {
 
     init() {
         #if DEBUG
-        if CommandLine.arguments.contains(where: { ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4", "--check-m1"].contains($0) }) {
+        if CommandLine.arguments.contains(where: { ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4", "--render-m5", "--check-m1"].contains($0) }) {
             Task { @MainActor in
                 do {
                     if CommandLine.arguments.contains("--check-m1") { try await RunAcceptance.run() }
+                    else if CommandLine.arguments.contains("--render-m5") { try StoragePreviews.render(model:AppModel(profileFile:URL(filePath:"/tmp/tartkit-ui-preview/M5/profiles.json"))) }
                     else if CommandLine.arguments.contains("--render-m4") { try DevelopmentPreview.renderM4() }
                     else if CommandLine.arguments.contains("--render-m3") { try ProfilePreview.render() }
                     else if CommandLine.arguments.contains("--render-m2") { try ManagementPreview.render() }
@@ -44,11 +45,13 @@ struct TartkitApp: App {
         }.defaultLaunchBehavior(.suppressed)
         Window("虚拟机操作",id:"transfer") {
             TransferView(model:model)
+                .id(model.runLogDirectory)
                 .onAppear { lifecycle.model = model }
                 .task { if model.installation == nil { await model.locate(tartPath); await model.refresh() } }
         }.defaultLaunchBehavior(.suppressed)
+        .windowResizability(.contentSize)
         Settings {
-            SettingsContent(path: $tartPath)
+            AppSettings(model:model,path:$tartPath)
         }
     }
 }

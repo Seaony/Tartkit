@@ -58,9 +58,11 @@ struct ManagerView: View {
                 } else if page == "jobs" {
                     JobsView(model:model)
                 } else if page == "cache" {
-                    List(model.images) { vm in HStack { Text(verbatim: vm.name); Spacer(); Text(verbatim: "\(vm.sizeGB) GB") } }
-                } else if page != "vms" {
-                    Text(LocalizedStringKey(["jobs":"任务","storage":"存储","registry":"仓库"][page ?? ""] ?? "虚拟机"))
+                    CacheView(model:model)
+                } else if page == "storage" {
+                    StorageView(model:model)
+                } else if page == "registry" {
+                    RegistryView(model:model)
                 } else if let vm = active {
                     header(vm)
                     Picker("", selection: $tab) {
@@ -70,7 +72,7 @@ struct ManagerView: View {
                     }.labelsHidden().pickerStyle(.segmented).padding(.vertical, Space.lg)
                     Group {
                         switch tab {
-                        case "logs": LogView(name: vm.name)
+                        case "logs": LogView(url: TartLog.runFile(name: vm.name, directory: model.runLogDirectory))
                         case "overview": OverviewView(model: model, vm: vm)
                         case "shares":
                             List(model.profile(for: vm.name).dirs) { dir in Text(verbatim: dir.path) }
@@ -79,7 +81,7 @@ struct ManagerView: View {
                         default: Text("没有快照").foregroundStyle(.secondary)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    CommandBar(arguments: model.profile(for: vm.name).runArguments(vm: vm.name, resuming: vm.state == .suspended))
+                    CommandBar(context: model.commandContext, arguments: model.profile(for: vm.name).runArguments(vm: vm.name, resuming: vm.state == .suspended))
                 } else {
                     Text("选择虚拟机").foregroundStyle(.secondary)
                 }
@@ -105,6 +107,14 @@ struct ManagerView: View {
             if let name = model.selected { batch = ["vm/" + name] }
         }
         .onDisappear { if !offline { model.unwatch(watcher) } }
+        .onChange(of:model.runLogDirectory) { _, _ in
+            batch = []
+            action = nil
+            guest = nil
+            input = ""
+            tab = "overview"
+            page = "vms"
+        }
         .onChange(of: model.selected) { _, name in if let name { batch = ["vm/" + name]; page = "vms" } }
         .sheet(item: $guest) { vm in GuestCommandView(model: model, vm: vm) }
         .sheet(isPresented: Binding(get:{ action != nil },set:{ if !$0 { action = nil } })) { editSheet }
@@ -214,7 +224,7 @@ struct ManagerView: View {
             if action == "delete" { Text("输入下列名称确认删除，每行一个。"); Text(verbatim:targets.joined(separator:"\n")).textSelection(.enabled) }
             TextField(action == "rename" ? "新名称" : "确认名称",text:$input,axis:.vertical).textFieldStyle(.roundedBorder)
             if let name = targets.first {
-                CommandBar(arguments: action == "rename" ? ["rename",name,input] : ["delete"] + targets)
+                CommandBar(context: model.commandContext, arguments: action == "rename" ? ["rename",name,input] : ["delete"] + targets)
             }
             HStack {
                 Spacer()
@@ -249,26 +259,26 @@ struct ManagerView: View {
 }
 
 struct CommandBar: View {
+    let context: TartCommandContext
     var arguments: [String]
     var body: some View {
         HStack {
-            Text(verbatim: CommandPreview.render(arguments)).font(.caption.monospaced()).textSelection(.enabled)
+            Text(verbatim: context.preview(arguments)).font(.caption.monospaced()).textSelection(.enabled)
             Spacer()
-            PanelIconButton(icon:.copy,title:"复制命令") { AppConnections.copy(CommandPreview.render(arguments)) }
+            PanelIconButton(icon:.copy,title:"复制命令") { AppConnections.copy(context.copyCommand(arguments)) }
         }.padding(.horizontal,Space.sm).padding(.vertical,Space.xs)
         .background(TartkitTheme.surface,in:.rect(cornerRadius:Radius.control))
     }
 }
 
 struct LogView: View {
-    let name: String
+    let url: URL
     @State private var text = ""
     var body: some View {
         VStack(alignment:.leading) {
-            Button("在 Finder 中显示") { NSWorkspace.shared.activateFileViewerSelecting([TartLog.runFile(name:name)]) }
+            Button("在 Finder 中显示") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
             ScrollView { Text(verbatim:text).font(.caption.monospaced()).textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading) }
-        }.task(id:name) {
-            let url = TartLog.runFile(name:name)
+        }.task(id:url) {
             while !Task.isCancelled {
                 do { text = try String(contentsOf:url,encoding:.utf8) }
                 catch let e as CocoaError where e.code == .fileReadNoSuchFile { text = String(localized:"暂无启动日志") }

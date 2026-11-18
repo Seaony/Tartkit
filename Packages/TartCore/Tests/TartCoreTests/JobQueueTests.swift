@@ -49,7 +49,8 @@ struct JobQueueTests {
         #expect(log.contains(box.queue.jobs[0].output))
     }
 
-    @Test func interruptedExportPreservesOldFileAndRunsNextJob() async throws {
+    @Test(arguments: [false, true])
+    func interruptedDirectExportAndNextJob(existing: Bool) async throws {
         let box = try Sandbox(script: """
             if [ "$1" = export ]; then
                 trap 'exit 130' INT
@@ -61,8 +62,8 @@ struct JobQueueTests {
             """)
         defer { try? box.remove() }
         let destination = box.directory.appending(path: "vm.tvm")
-        try Data("previous export".utf8).write(to: destination)
-        let export = JobRequest.export(vm: "vm", to: destination)
+        if existing { try Data("previous export".utf8).write(to: destination) }
+        let export = JobRequest(arguments: ["export", "vm", destination.path])
         let first = box.queue.enqueue(export, executable: box.tool)
         let second = box.queue.enqueue(JobRequest(arguments: ["pull", "skipped"]), executable: box.tool)
         box.queue.enqueue(JobRequest(arguments: ["pull", "next"]), executable: box.tool)
@@ -74,8 +75,12 @@ struct JobQueueTests {
         #expect(box.queue.jobs[0].exitCode != 0)
         #expect(box.queue.jobs[1].exitCode == nil)
         #expect(box.queue.jobs[2].output == "next\n")
-        #expect(try String(contentsOf: destination, encoding: .utf8) == "previous export")
-        #expect(!FileManager.default.fileExists(atPath: URL(filePath: export.arguments[2]).deletingLastPathComponent().path))
+        #expect(box.queue.jobs[0].incompleteExport == existing)
+        if existing {
+            #expect(try String(contentsOf: destination, encoding: .utf8) == "half")
+        } else {
+            #expect(!FileManager.default.fileExists(atPath: destination.path))
+        }
     }
 
     @Test func successfulExportReplacesDestination() async throws {
@@ -90,23 +95,35 @@ struct JobQueueTests {
         #expect(try String(contentsOf: destination, encoding: .utf8) == "success")
     }
 
-    @Test func copiedExportCommandReplaysWithTheSameProtection() throws {
-        let box = try Sandbox(script: "printf finished > \"$3\"; [ \"$2\" = success ]")
+    @Test func directExportPreviewAndCopyMatchItsDestination() throws {
+        let box = try Sandbox(script: "printf finished > \"$3\"")
         defer { try? box.remove() }
         let file = box.directory.appending(path: "test's archive.tvm")
-        try Data("old".utf8).write(to: file)
-        for (name, expected) in [("failure", "old"), ("success", "finished")] {
-            let request = JobRequest.export(vm: name, to: file)
-            let shell = Process()
-            shell.executableURL = URL(filePath: "/bin/zsh")
-            shell.arguments = ["-c", request.replayCommand(executable: box.tool.path)]
-            try shell.run()
-            shell.waitUntilExit()
-            #expect((shell.terminationStatus == 0) == (name == "success"))
-            #expect(try String(contentsOf: file, encoding: .utf8) == expected)
-            let folder = URL(filePath: request.arguments[2]).deletingLastPathComponent()
-            #expect(!FileManager.default.fileExists(atPath: folder.path))
-        }
+        let request = JobRequest(arguments: ["export", "vm", file.path])
+        let context = TartCommandContext(executable: box.tool, environment: [:])
+        let commands = request.commands(in: context)
+        #expect(commands.preview == context.preview(request.arguments))
+        #expect(commands.copy == context.copyCommand(request.arguments))
+        let shell = Process()
+        shell.executableURL = URL(filePath: "/bin/zsh")
+        shell.arguments = ["-c", commands.copy]
+        try shell.run()
+        shell.waitUntilExit()
+        #expect(shell.terminationStatus == 0)
+        #expect(try String(contentsOf: file, encoding: .utf8) == "finished")
+    }
+
+    @Test(arguments: ["create", "import"])
+    func stagedCommandsShowOnlyTheTwoTartCalls(_ command: String) throws {
+        let request = JobRequest(arguments: command == "create" ? ["create", "vm", "--linux"] : ["import", "archive.tvm", "vm"])
+        let context = TartCommandContext(executable: URL(filePath: "/bin/echo"), environment: [:])
+        let stage = try #require(request.temporaryVM)
+        let shortID = stage.split(separator: "-").last!
+        #expect(shortID.count == 6 && shortID.allSatisfy(\.isHexDigit))
+        let rename = ["rename", stage, "vm"]
+        let result = request.commands(in: context)
+        #expect(result.preview.split(separator: "\n").map(String.init) == [context.preview(request.executionArguments), context.preview(rename)])
+        #expect(result.copy == [context.copyCommand(request.executionArguments), context.copyCommand(rename)].joined(separator: " && "))
     }
 
     private static let stagedCommands = """

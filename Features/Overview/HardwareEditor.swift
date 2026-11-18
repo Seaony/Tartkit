@@ -101,7 +101,7 @@ struct HardwareEditor: View {
             .formStyle(.columns)
             .onChange(of: preset) { if !preset.isEmpty { draft.display = preset } }
 
-            OverviewCommandLine(arguments: args)
+            OverviewCommandLine(context: model.commandContext, arguments: args)
             if let text = draft.validation ?? error {
                 Text(verbatim: text).foregroundStyle(TartkitTheme.error).textSelection(.enabled)
             }
@@ -178,16 +178,17 @@ struct HardwareEditor: View {
 }
 
 struct OverviewCommandLine: View {
+    let context: TartCommandContext
     let arguments: [String]
     var body: some View {
-        let command = CommandPreview.render(arguments)
+        let command = context.preview(arguments)
         HStack(alignment: .center, spacing: Space.md) {
             Text(verbatim: command).font(.system(.callout, design: .monospaced))
                 .textSelection(.enabled)
                 .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button {
-                AppConnections.copy(command)
+                AppConnections.copy(context.copyCommand(arguments))
             } label: { PhIcon(.copy) }
             .fixedSize().buttonStyle(.plain).pointerStyle(.link).help("复制命令").accessibilityLabel("复制命令")
         }
