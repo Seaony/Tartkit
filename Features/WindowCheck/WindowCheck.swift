@@ -38,7 +38,7 @@ enum WindowCheck {
 
         let canCapture = CGPreflightScreenCaptureAccess()
         for dark in [false, true] {
-            let content = NSHostingView(rootView: PanelView(model: model, offline: true, layoutOverride: false)
+            let content = NSHostingView(rootView: PanelView(model: model, closesOnOpen: false, offline: true, layoutOverride: false)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
                 .environment(\.colorScheme, dark ? .dark : .light))
             panel.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)

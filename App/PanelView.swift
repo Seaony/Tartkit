@@ -19,8 +19,20 @@ struct PanelIconButton: View {
     }
 }
 
+@MainActor
+enum PanelWindowRouting {
+    static func open(_ id: String, closesOnOpen: Bool, present: (String) -> Void,
+                     activate: () -> Void, dismiss: () -> Void) {
+        present(id)
+        guard closesOnOpen else { return }
+        activate()
+        dismiss()
+    }
+}
+
 struct PanelView: View {
     var model: AppModel
+    var closesOnOpen = false
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
@@ -124,6 +136,20 @@ struct PanelView: View {
         }
     }
 
+    private func open(_ id: String) {
+        PanelWindowRouting.open(id, closesOnOpen: closesOnOpen, present: { target in
+            if target == "settings" { openSettings() }
+            else { openWindow(id: target) }
+        }, activate: {
+            NSApplication.shared.activate(ignoringOtherApps: true)
+        }, dismiss: { dismiss() })
+    }
+
+    private func openTransfer(_ kind: String) {
+        model.openTransfer(kind)
+        open("transfer")
+    }
+
     private func navigate(by offset: Int) -> KeyPress.Result {
         let names = model.machines.map(\.name)
         let next: String?
@@ -177,7 +203,7 @@ struct PanelView: View {
                 .background(TartkitTheme.surface, in: .rect(cornerRadius: 7))
                 .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
 
-                Button { model.openTransfer("create"); openWindow(id: "transfer") } label: {
+                Button { openTransfer("create") } label: {
                     Image(decorative: "ph-plus-bold").resizable().scaledToFit().frame(width: 15, height: 15)
                         .foregroundStyle(TartkitTheme.actionText)
                         .frame(width: 26, height: 26)
@@ -207,14 +233,11 @@ struct PanelView: View {
 
     private var panelFooter: some View {
         HStack(spacing: 2) {
-            HStack(spacing: Space.xs) {
-                Text(verbatim: "Tartkit \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0")")
-                if let found = model.installation { Text(verbatim: "·  tart \(found.version)") }
-            }
-            .font(.system(size: 11)).monospacedDigit().foregroundStyle(TartkitTheme.tertiaryText)
-            .padding(.leading, Space.xs)
+            Text(verbatim: "Tartkit \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0")")
+                .font(.system(size: 11)).monospacedDigit().foregroundStyle(TartkitTheme.tertiaryText)
+                .padding(.leading, Space.xs)
             Spacer(minLength: Space.xs)
-            Button(action: openSettings.callAsFunction) { PhIcon(.gear, size: 16) }
+            Button { open("settings") } label: { PhIcon(.gear, size: 16) }
                 .help("设置").accessibilityLabel("设置")
             Button { NSApp.terminate(nil) } label: { PhIcon(.power, size: 16) }
                 .help("退出").accessibilityLabel("退出")
@@ -246,9 +269,9 @@ struct PanelView: View {
                         .font(.system(size: 11.5)).foregroundStyle(TartkitTheme.secondaryText)
                         .multilineTextAlignment(.center)
                     HStack(spacing: Space.sm) {
-                        Button("新建…") { model.openTransfer("create"); openWindow(id: "transfer") }
+                        Button("新建…") { openTransfer("create") }
                             .buttonStyle(FlatButtonStyle(prominent: true))
-                        Button("拉取镜像…") { model.openTransfer("pull"); openWindow(id: "transfer") }
+                        Button("拉取镜像…") { openTransfer("pull") }
                             .buttonStyle(FlatButtonStyle())
                     }
                     .padding(.top, Space.xs)
@@ -279,7 +302,7 @@ struct PanelView: View {
     @ViewBuilder private var installationActions: some View {
         Button("复制安装命令") { AppConnections.copy(Self.installCommand) }
             .buttonStyle(FlatButtonStyle(prominent: true))
-        Button("已装在别处？在设置中指定", action: openSettings.callAsFunction)
+        Button("已装在别处？在设置中指定") { open("settings") }
             .buttonStyle(FlatButtonStyle())
     }
 
@@ -325,8 +348,8 @@ struct PanelView: View {
                         if let ip = model.ips[vm.name] { model.perform { try AppConnections.screenSharing(ip: ip) } }
                     }.disabled(model.ips[vm.name] == nil)
                     Divider()
-                    Button("在管理窗口中打开") { model.selected = vm.name; openWindow(id: "manager") }
-                    Button("编辑启动配置…") { model.selected = vm.name; model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:false); openWindow(id: "profile") }
+                    Button("在管理窗口中打开") { model.selected = vm.name; open("manager") }
+                    Button("编辑启动配置…") { model.selected = vm.name; model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:false); open("profile") }
                 }
                 .transition(.vmPanelItem(reduceMotion: reduceMotion))
         }
@@ -424,7 +447,7 @@ struct SettingsContent: View {
 #if DEBUG
 private extension PanelView {
     init(model: AppModel, list: Bool, selected: String?, keyboard: Bool) {
-        self.init(model: model, offline: true, layoutOverride: list)
+        self.init(model: model, closesOnOpen: false, offline: true, layoutOverride: list)
         _selection = State(initialValue: selected)
         _keyboardNavigating = State(initialValue: keyboard)
     }

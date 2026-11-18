@@ -13,12 +13,7 @@ enum CreateWindowCheck {
               front != ProcessInfo.processInfo.processIdentifier, NSApp.setActivationPolicy(.prohibited)
         else { throw error("无法在后台验收新建窗口") }
         guard CGPreflightScreenCaptureAccess() else { throw error("没有截屏权限，未请求系统授权") }
-        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let fixture = root.appending(path: "Packages/TartCore/Tests/TartCoreTests/Fixtures/ipsw-virtualmac.json")
-        let firmwares = try IPSWCatalog.decode(Data(contentsOf: fixture))
-        guard !firmwares.isEmpty, firmwares.contains(where: { $0.major == 26 }) else {
-            throw error("实测清单缺少可展示的 macOS 26 版本")
-        }
+        let firmwares = try firmwareFixture()
         print("使用实测 IPSW 清单，\(firmwares.count) 个版本。")
         let model = AppModel(profileFile: directory.appending(path: "fixture-profiles.json"))
         model.installation = TartInstallation(executable: URL(filePath: "/usr/bin/true"), version: "2.41.1")
@@ -64,19 +59,34 @@ enum CreateWindowCheck {
                     throw error("新建向导窗口不可见或内容尺寸异常：\(host.bounds.size)")
                 }
                 let file = directory.appending(path: "\(label)-\(suffix).png")
-                let process = Process()
-                process.executableURL = URL(filePath: "/usr/sbin/screencapture")
-                process.arguments = ["-x", "-o", "-l", String(window.windowNumber), file.path]
-                try process.run()
-                process.waitUntilExit()
-                guard process.terminationStatus == 0, let bitmap = NSBitmapImageRep(data: try Data(contentsOf: file)),
-                      bitmap.pixelsWide >= Int(window.frame.width), bitmap.pixelsHigh >= Int(window.frame.height) else {
-                    throw error("未能截取完整的新建向导窗口：\(file.lastPathComponent)")
-                }
-                print("\(file.lastPathComponent)：窗口 \(window.windowNumber)，\(bitmap.pixelsWide) × \(bitmap.pixelsHigh) px，前台 PID \(front)。")
-                try checkFront(front)
+                try capture(window, to: file, front: front)
             }
         }
+    }
+
+    static func firmwareFixture() throws -> [IPSWFirmware] {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let fixture = root.appending(path: "Packages/TartCore/Tests/TartCoreTests/Fixtures/ipsw-virtualmac.json")
+        let firmwares = try IPSWCatalog.decode(Data(contentsOf: fixture))
+        guard !firmwares.isEmpty, firmwares.contains(where: { $0.major == 26 }) else {
+            throw error("实测清单缺少可展示的 macOS 26 版本")
+        }
+        return firmwares
+    }
+
+    static func capture(_ window: NSWindow, to file: URL, front: pid_t) throws {
+        try checkFront(front)
+        let process = Process()
+        process.executableURL = URL(filePath: "/usr/sbin/screencapture")
+        process.arguments = ["-x", "-o", "-l", String(window.windowNumber), file.path]
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0, let bitmap = NSBitmapImageRep(data: try Data(contentsOf: file)),
+              bitmap.pixelsWide >= Int(window.frame.width), bitmap.pixelsHigh >= Int(window.frame.height) else {
+            throw error("未能截取完整的新建向导窗口：\(file.lastPathComponent)")
+        }
+        print("\(file.lastPathComponent)：窗口 \(window.windowNumber)，\(bitmap.pixelsWide) × \(bitmap.pixelsHigh) px，前台 PID \(front)。")
+        try checkFront(front)
     }
 
     private static func checkFront(_ expected: pid_t) throws {
@@ -90,7 +100,7 @@ enum CreateWindowCheck {
     }
 }
 
-private final class CreateCheckPanel: NSPanel {
+final class CreateCheckPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }

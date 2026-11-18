@@ -58,7 +58,7 @@ enum DevelopmentPreview {
                 if state == "failed" { model.failures[names[0]] = "Error: image is in use" }
             }
             for dark in [false,true] {
-                try saveNative(PanelView(model: model, offline: true, layoutOverride: state == "mixed" || state == "pressure"),
+                try saveNative(PanelView(model: model, closesOnOpen: false, offline: true, layoutOverride: state == "mixed" || state == "pressure"),
                          to: directory.appending(path: "\(state)-\(dark ? "dark" : "light").png"), dark: dark)
             }
         }
@@ -72,7 +72,7 @@ enum DevelopmentPreview {
             await model.locate(path)
             print("\(label) \(model.installation?.version ?? "missing")")
             for dark in [false, true] {
-                try saveNative(PanelView(model: model), to: directory.appending(path: "\(label)-\(dark ? "dark" : "light").png"), dark: dark)
+                try saveNative(PanelView(model: model, closesOnOpen: false, offline: true), to: directory.appending(path: "\(label)-\(dark ? "dark" : "light").png"), dark: dark)
             }
         }
         for dark in [false, true] {

@@ -123,7 +123,7 @@ enum FocusSettingsCheck {
         panel.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         defer { panel.orderOut(nil); panel.close() }
         model.selected = nil
-        let content = NSHostingView(rootView: PanelView(model: model, offline: true, layoutOverride: true)
+        let content = NSHostingView(rootView: PanelView(model: model, closesOnOpen: false, offline: true, layoutOverride: true)
             .environment(\.locale, Locale(identifier: "zh-Hans"))
             .environment(\.colorScheme, dark ? .dark : .light))
         panel.contentView = content

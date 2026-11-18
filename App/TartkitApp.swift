@@ -33,7 +33,7 @@ struct TartkitApp: App {
         _model = State(initialValue: appModel)
         #if DEBUG
         let commands = ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4",
-                        "--render-m5", "--render-m6", "--render-align", "--render-menu-status", "--check-window", "--check-focus-settings", "--check-create-window", "--check-m1"]
+                        "--render-m5", "--render-m6", "--render-align", "--render-menu-status", "--check-window", "--check-focus-settings", "--check-create-window", "--check-panel-open", "--check-m1"]
         if let command = CommandLine.arguments.first(where: commands.contains) {
             Task { @MainActor in
                 do {
@@ -45,6 +45,7 @@ struct TartkitApp: App {
                         try AlignTransferPreview.render()
                         try AlignStoragePreview.render()
                     case "--render-menu-status": try MenuBarStatusPreview.write()
+                    case "--check-panel-open": try await PanelOpenWindowCheck.run()
                     case "--check-create-window": try await CreateWindowCheck.run()
                     case "--check-focus-settings": try await FocusSettingsCheck.run()
                     case "--check-window":
@@ -76,7 +77,7 @@ struct TartkitApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            PanelView(model: model)
+            PanelView(model: model, closesOnOpen: true)
                 .task(id: tartPath) { await model.locate(tartPath); await model.refresh() }
         } label: {
             LiveMenuBarStatusIcon(model: model).onAppear { lifecycle.model = model }

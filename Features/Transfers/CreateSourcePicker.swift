@@ -110,8 +110,11 @@ struct CreateSourcePicker: View {
                 pickerContent(sections)
                 ScrollViewReader { reader in
                     ScrollView { pickerContent(sections) }
-                        .onAppear {
-                            if expanded { reader.scrollTo(disclosureID, anchor: .top) }
+                        .task {
+                            if expanded {
+                                await Task.yield()
+                                reader.scrollTo(disclosureID, anchor: .top)
+                            }
                         }
                         .onChange(of: keyboardID) { _, target in
                             guard keyboardNavigation, let target else { return }
@@ -139,7 +142,14 @@ struct CreateSourcePicker: View {
         .fixedSize(horizontal: false, vertical: true)
         .background(TartkitTheme.background)
         .foregroundStyle(TartkitTheme.primaryText)
-        .background(PanelKeyboardAnchor { code in initialKey(code, sections: sections) })
+        .task {
+            let versions = expanded ? sections.filter { $0.id.hasPrefix("group/") } : []
+            let candidates = versions.isEmpty ? sections : versions
+            guard let first = candidates.lazy.flatMap(\.tiles).first(where: { $0.unavailable == nil }) else { return }
+            keyboardNavigation = true
+            keyboardID = first.id
+            focusedID = first.id
+        }
         .onChange(of: focusedID) { _, id in
             if let id, NSApp.currentEvent?.type == .keyDown {
                 keyboardNavigation = true
@@ -151,6 +161,7 @@ struct CreateSourcePicker: View {
         .onKeyPress(.upArrow) { move(vertical: -1, sections: sections) }
         .onKeyPress(.downArrow) { move(vertical: 1, sections: sections) }
         .onKeyPress(.return) { choose(in: sections) }
+        .onKeyPress(.escape) { onCancel(); return .handled }
     }
 
     private func pickerContent(_ sections: [SourceGroup]) -> some View {
@@ -277,15 +288,4 @@ struct CreateSourcePicker: View {
         return .handled
     }
 
-    private func initialKey(_ code: UInt16, sections: [SourceGroup]) -> Bool {
-        switch code {
-        case 123: return move(horizontal: -1, sections: sections) == .handled
-        case 124: return move(horizontal: 1, sections: sections) == .handled
-        case 125: return move(vertical: 1, sections: sections) == .handled
-        case 126: return move(vertical: -1, sections: sections) == .handled
-        case 36, 76: return choose(in: sections) == .handled
-        case 53: onCancel(); return true
-        default: return false
-        }
-    }
 }
