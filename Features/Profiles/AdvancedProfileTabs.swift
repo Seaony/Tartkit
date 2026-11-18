@@ -225,7 +225,7 @@ struct AdvancedProfileTab: View {
     }
 
     private func command(_ value: String) -> some View {
-        Text(verbatim: value).font(.caption.monospaced()).textSelection(.enabled)
+        CommandText(value)
     }
 
     private func removeButton(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {

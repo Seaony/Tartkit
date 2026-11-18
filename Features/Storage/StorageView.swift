@@ -249,9 +249,9 @@ struct StorageCommandList: View {
     var body: some View {
         TartkitFormSection(title: "命令预览") {
             HStack(alignment: .center, spacing: Space.sm) {
-                Text(verbatim: operations.map(context.preview).joined(separator: "\n"))
-                    .font(.caption.monospaced()).textSelection(.enabled)
-                Spacer(minLength: 0)
+                CommandText(operations.map(context.preview).joined(separator: "\n"),
+                            replay: operations.map(context.copyCommand).joined(separator: " &&\n"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 PanelIconButton(icon: .copy, title: "复制命令") {
                     AppConnections.copy(operations.map(context.copyCommand).joined(separator: " &&\n"))
                 }

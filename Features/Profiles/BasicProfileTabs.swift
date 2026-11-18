@@ -95,8 +95,7 @@ struct BasicProfileTab: View {
             if !hasSoftnet {
                 TartkitFormSection(title: "需要安装 softnet") {
                     VStack(alignment: .leading, spacing: Space.sm) {
-                        Text(verbatim: "brew install cirruslabs/cli/softnet")
-                            .font(.callout.monospaced()).textSelection(.enabled)
+                        CommandText("brew install cirruslabs/cli/softnet")
                         note("安装后按说明设置 SUID，或仅允许 softnet 免密使用 sudo 来创建网络接口。")
                         Link("查看 softnet 权限说明", destination: URL(string: "https://github.com/cirruslabs/softnet#installing")!)
                             .foregroundStyle(TartkitTheme.accent).tint(TartkitTheme.accent).pointerStyle(.link)

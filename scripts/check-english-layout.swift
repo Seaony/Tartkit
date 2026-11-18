@@ -52,7 +52,7 @@ for (key, counted) in [("镜像缓存（侧栏）", true), ("任务", true), ("�
     fits(localized(key), font: buttonFont, width: sidebarContent - (counted ? 3 * 8 + countWidth : 2 * 8))
 }
 
-// 380pt 面板三列，长 VM 名按设计居中截断，普通名称保持一行。
+// 三列卡片保留两行名称，按连字符或空格断行。
 let panel: CGFloat = 380
 let panelContent = panel - 2 * 16
 let tile = (panelContent - 2 * 8) / 3
@@ -60,6 +60,12 @@ let cardText = tile - 2 * 10
 for name in ["ubuntu-dev", "sonoma-build", "fedora-linux", "macOS-test", "debian-ci"] {
     fits(name, font: .systemFont(ofSize: 11.5, weight: .medium), width: cardText)
 }
+
+let nameFont = NSFont.systemFont(ofSize: 11.5, weight: .medium)
+require(widthOf("codeedge-sequoia", font: nameFont) > cardText, "本机名称应覆盖两行分支")
+fits("codeedge-", font: nameFont, width: cardText)
+fits("sequoia", font: nameFont, width: cardText)
+checks += 1
 
 let caption = NSFont.systemFont(ofSize: 9)
 let smallestCaption = NSFont.systemFont(ofSize: 9 * 0.8)

@@ -107,14 +107,17 @@ struct TartkitFormRowStyle: LabeledContentStyle {
   }
 }
 
-// 开关行：说明文字占满左边，开关靠右
+// 勾选框保留系统的键盘与读屏行为，禁用项的文字和勾选标记一起变淡。
 struct TartkitFormSwitchStyle: ToggleStyle {
+  @Environment(\.isEnabled) private var isEnabled
+
   func makeBody(configuration: Configuration) -> some View {
-    HStack(spacing: Space.lg) {
-      configuration.label.font(.system(size: 13)).foregroundStyle(TartkitTheme.primaryText)
-        .frame(maxWidth: .infinity, alignment: .leading)
-      Toggle(isOn: configuration.$isOn) { configuration.label }
-        .toggleStyle(.switch).labelsHidden().controlSize(.small)
+    Toggle(isOn: configuration.$isOn) {
+      configuration.label
+        .font(.system(size: 13))
+        .foregroundStyle(isEnabled ? TartkitTheme.primaryText : TartkitTheme.disabledText)
     }
+    .toggleStyle(.checkbox)
+    .controlSize(.regular)
   }
 }

@@ -192,7 +192,7 @@ struct PanelView: View {
             if model.locating {
                 ProgressView().controlSize(.small).padding(Space.lg)
             } else if model.installation == nil {
-                TartkitPanelBanner(title: "没找到 tart", message: Self.installCommand, warning: true) {
+                TartkitPanelBanner(title: "没找到 tart", message: Self.installCommand, warning: true, messageIsCommand: true) {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: Space.sm) { installationActions }
                         VStack(alignment: .leading, spacing: Space.sm) { installationActions }
@@ -255,8 +255,7 @@ struct PanelView: View {
                 .background(TartkitTheme.surface, in: .rect(cornerRadius: Radius.card))
                 .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
         } else {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.sm), count: Self.columnCount),
-                      spacing: Space.sm) { rows }.scrollTargetLayout()
+            VMCardGrid(columns: Self.columnCount) { rows }.scrollTargetLayout()
         }
     }
 
@@ -307,6 +306,40 @@ struct PanelView: View {
     static let installCommand = "brew install cirruslabs/cli/tart"
 }
 
+// 先按实际列宽测量卡片，再将同一行排到最高卡片的高度。
+private struct VMCardGrid: Layout {
+    let columns: Int
+
+    private func metrics(width: CGFloat, subviews: Subviews) -> (cellWidth: CGFloat, heights: [CGFloat]) {
+        let cellWidth = max(0, (width - Space.sm * CGFloat(columns - 1)) / CGFloat(columns))
+        let proposal = ProposedViewSize(width: cellWidth, height: nil)
+        let heights = stride(from: 0, to: subviews.count, by: columns).map { first in
+            subviews[first..<min(first + columns, subviews.count)].map { $0.sizeThatFits(proposal).height }.max() ?? 0
+        }
+        return (cellWidth, heights)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 380 - 2 * Space.lg
+        let (_, heights) = metrics(width: width, subviews: subviews)
+        return CGSize(width: width, height: heights.reduce(0, +) + CGFloat(max(0, heights.count - 1)) * Space.sm)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (cellWidth, heights) = metrics(width: bounds.width, subviews: subviews)
+        var y = bounds.minY
+        for (row, height) in heights.enumerated() {
+            let origin = row * columns
+            for column in 0..<min(columns, subviews.count - origin) {
+                let x = bounds.minX + CGFloat(column) * (cellWidth + Space.sm)
+                subviews[origin + column].place(at: .init(x: x, y: y), anchor: .topLeading,
+                                                proposal: .init(width: cellWidth, height: height))
+            }
+            y += height + Space.sm
+        }
+    }
+}
+
 struct SettingsContent: View {
     @Binding var path: String
     var body: some View {
@@ -348,7 +381,11 @@ enum AlignPanelPreview {
                     ("macOS-test", "darwin", .stopped), ("debian-ci", "linux", .stopped),
                 ]
                 for (name, os, status) in examples.prefix(state == "grid" ? 6 : state == "list" ? 4 : 1) {
-                    let actual: VMState = state == "failed" ? .stopped : status
+                    let actual: VMState = switch (state, name) {
+                    case ("failed", _), ("grid", "codeedge-sequoia"): .stopped
+                    case ("grid", "macOS-test"): .running
+                    default: status
+                    }
                     model.machines.append(.init(name: name, state: actual))
                     model.details[name] = VMDetail(os: os, cpu: 4, memoryMB: 8192, diskGB: 50, sizeGB: 29,
                         diskFormat: "raw", display: "1440x900pt", macAddress: "", state: actual)

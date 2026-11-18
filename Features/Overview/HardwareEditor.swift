@@ -94,7 +94,7 @@ struct HardwareEditor: View {
                                 TextField("MAC", text: $draft.mac)
                                     .tartkitField().foregroundStyle(draft.randomMAC ? TartkitTheme.disabledText : TartkitTheme.primaryText)
                                     .disabled(draft.randomMAC)
-                                Toggle("随机生成", isOn: $draft.randomMAC).fixedSize()
+                                Toggle("随机生成", isOn: $draft.randomMAC).toggleStyle(TartkitFormSwitchStyle()).fixedSize()
                             }
                         }
                         TartkitFormRow("SSH 用户名") {
@@ -212,8 +212,7 @@ struct OverviewCommandLine: View {
         let command = context.preview(arguments)
         TartkitFormSection(title: "命令预览") {
             HStack(spacing: Space.md) {
-                Text(verbatim: command).font(.system(.callout, design: .monospaced))
-                    .textSelection(.enabled).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                CommandText(command, replay: context.copyCommand(arguments))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button { AppConnections.copy(context.copyCommand(arguments)) } label: { PhIcon(.copy) }
                     .buttonStyle(FlatIconButtonStyle()).help("复制命令").accessibilityLabel("复制命令")

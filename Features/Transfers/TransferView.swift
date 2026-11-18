@@ -320,15 +320,9 @@ struct TransferCommandLine: View {
     var preview: String
     var replay: String
 
-    private var code: some View {
-        Text(verbatim: preview).font(.system(size: 12, design: .monospaced))
-            .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     var body: some View {
         HStack(spacing: Space.md) {
-            code
+            CommandText(preview, replay: replay).frame(maxWidth: .infinity, alignment: .leading)
             Button { AppConnections.copy(replay) } label: { PhIcon(.copy) }
                 .buttonStyle(FlatIconButtonStyle()).help("复制命令").accessibilityLabel("复制命令")
         }

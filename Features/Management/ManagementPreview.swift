@@ -4,6 +4,7 @@ import TartCore
 
 @MainActor enum ManagementPreview {
     static func render() throws {
+        if CommandLine.arguments.contains("--check-command-wrap") { try CommandLayoutPreview.verify(); return }
         if CommandLine.arguments.contains("--align-management") { try AlignManagementPreview.render(); return }
         let now = Date.now
         let locale = Locale(identifier: "zh-Hans")

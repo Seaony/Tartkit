@@ -60,8 +60,9 @@ struct RegistryView: View {
                                 VStack(alignment: .leading, spacing: Space.xs) {
                                     Text(verbatim: account.host).font(.headline).textSelection(.enabled)
                                     Text(verbatim: account.username).font(.callout).foregroundStyle(TartkitTheme.secondaryText)
-                                    Text(verbatim: model.commandContext.preview(["logout", account.host]))
-                                        .font(.caption.monospaced()).textSelection(.enabled)
+                                    CommandText(model.commandContext.preview(["logout", account.host]),
+                                                replay: model.commandContext.copyCommand(["logout", account.host]))
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                                 Spacer(minLength: 0)
                                 PanelIconButton(icon: .copy, title: "复制命令") {

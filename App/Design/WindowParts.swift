@@ -53,6 +53,7 @@ struct TartkitPanelBanner<Content: View>: View {
     let title: LocalizedStringKey
     let message: String
     var warning = false
+    var messageIsCommand = false
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -61,7 +62,8 @@ struct TartkitPanelBanner<Content: View>: View {
                 .foregroundStyle(warning ? TartkitTheme.warning : TartkitTheme.error)
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(title).font(.subheadline.weight(.semibold))
-                Text(verbatim: message).font(.caption).textSelection(.enabled)
+                if messageIsCommand { CommandText(message) }
+                else { Text(verbatim: message).font(.caption).textSelection(.enabled) }
                 content
             }.frame(maxWidth: .infinity, alignment: .leading)
         }

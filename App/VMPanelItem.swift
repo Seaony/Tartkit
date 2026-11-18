@@ -52,15 +52,14 @@ struct VMPanelItem: View {
         Group {
             if grid {
                 Button(action: primary) {
-                    VStack(spacing: Space.sm) {
+                    VStack(spacing: 0) {
                         systemIcon
-                        VStack(spacing: 2) {
-                            title
-                            statusLine
-                        }
+                        title.padding(.top, Space.sm)
+                        Spacer(minLength: 2)
+                        statusLine
                     }
-                    .padding(.horizontal, 10)
-                    .frame(maxWidth: .infinity, minHeight: 88, maxHeight: 88)
+                    .padding(.horizontal, 10).padding(.vertical, 9)
+                    .frame(maxWidth: .infinity, minHeight: 88, maxHeight: .infinity)
                 }
                 .buttonStyle(VMCardStyle(selected: selected, focused: keyboardFocused))
                 .accessibilityAddTraits(selected ? .isSelected : [])
@@ -82,7 +81,9 @@ struct VMPanelItem: View {
         Text(verbatim: name)
             .font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(TartkitTheme.primaryText)
-            .lineLimit(1).truncationMode(.middle)
+            .lineLimit(grid ? 2 : 1).truncationMode(.middle)
+            .multilineTextAlignment(grid ? .center : .leading)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var listRow: some View {
@@ -256,11 +257,12 @@ private struct VMRowHeight: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let size = subviews[0].sizeThatFits(.init(width: proposal.width, height: nil))
-        return CGSize(width: size.width, height: size.height * progress)
+        return CGSize(width: size.width, height: (proposal.height ?? size.height) * progress)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: .init(width: bounds.width, height: nil))
+        subviews[0].place(at: bounds.origin, anchor: .topLeading,
+                          proposal: .init(width: bounds.width, height: proposal.height))
     }
 }
 
