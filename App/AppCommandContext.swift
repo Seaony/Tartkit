@@ -17,9 +17,10 @@ private final class CommandPreferences {
 
     private init() {
         values = Self.readSettings()
-        observer = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) {
+        observer = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: nil) {
             [weak self] _ in
-            MainActor.assumeIsolated {
+            // 通知可在后台同步发出，不让发送方等主队列。
+            Task { @MainActor in
                 guard let self else { return }
                 let updated = Self.readSettings()
                 if self.values != updated { self.values = updated }

@@ -22,12 +22,23 @@ enum FinalAcceptance {
         await model.locate("")
         guard let installation = model.installation else { throw error("找不到 tart") }
         await model.refresh()
-        if CommandLine.arguments.contains("--create-test-disk") {
+        let installRecoveredImage = CommandLine.arguments.contains("--install-recovered-ipsw")
+        if CommandLine.arguments.contains("--create-test-disk") || installRecoveredImage {
             guard model.machines.isEmpty && model.images.isEmpty else { throw error("测试目录已有虚拟机或镜像") }
-            // 进程重启或重复调用时也不能再次下载。
-            try Data().write(to: home.appending(component: ".create-started"), options: .withoutOverwriting)
             var draft = TransferDraft(kind: .create)
             draft.name = name
+            let localFile = home.appending(component: "acceptance-recovered.ipsw")
+            if installRecoveredImage {
+                guard FileManager.default.fileExists(atPath: home.appending(component: ".verified-ipsw").path),
+                      FileManager.default.fileExists(atPath: home.appending(component: ".create-started").path) else {
+                    throw error("续传的 IPSW 尚未完成校验")
+                }
+                draft.ipsw = .file
+                draft.ipswLocation = localFile.path
+            }
+            // 首次网络新建和使用完整本地文件的恢复安装都只允许执行一次。
+            let marker = installRecoveredImage ? ".local-install-started" : ".create-started"
+            try Data().write(to: home.appending(component: marker), options: .withoutOverwriting)
             model.submitTransfer(draft, request: draft.request, installation: installation)
             guard let id = model.jobs.jobs.last?.id else { throw error("新建任务未入队") }
             while let job = model.jobs.jobs.first(where: { $0.id == id }), job.state.isActive {
@@ -41,8 +52,9 @@ enum FinalAcceptance {
                 try await Task.sleep(for: .milliseconds(250))
             }
             let folder = home.appending(path: "cache/IPSWs")
-            for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])
-                where file.pathExtension.lowercased() == "ipsw" {
+            let files = installRecoveredImage ? [localFile] : try FileManager.default.contentsOfDirectory(
+                at: folder, includingPropertiesForKeys: [.fileSizeKey])
+            for file in files where file.pathExtension.lowercased() == "ipsw" {
                 let image = try await VZMacOSRestoreImage.image(from: file.resolvingSymlinksInPath())
                 let version = image.operatingSystemVersion
                 let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0

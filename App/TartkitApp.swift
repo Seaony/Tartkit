@@ -2,6 +2,27 @@ import SwiftUI
 import TartCore
 
 @main
+enum TartkitEntry {
+    @MainActor static func main() {
+        #if DEBUG
+        // 长时间安装验收只运行命令，不注册菜单栏或响应界面的退出事件。
+        if CommandLine.arguments.contains("--check-final") {
+            Task { @MainActor in
+                do {
+                    try await FinalAcceptance.run()
+                    exit(0)
+                } catch {
+                    FileHandle.standardError.write(Data(error.localizedDescription.utf8))
+                    exit(1)
+                }
+            }
+            dispatchMain()
+        }
+        #endif
+        TartkitApp.main()
+    }
+}
+
 struct TartkitApp: App {
     @NSApplicationDelegateAdaptor(Lifecycle.self) private var lifecycle
     @State private var model: AppModel
@@ -12,7 +33,7 @@ struct TartkitApp: App {
         _model = State(initialValue: appModel)
         #if DEBUG
         let commands = ["--render-m0", "--render-m1", "--render-m2", "--render-m3", "--render-m4",
-                        "--render-m5", "--render-m6", "--render-align", "--render-menu-status", "--check-window", "--check-focus-settings", "--check-create-window", "--check-final", "--check-m1"]
+                        "--render-m5", "--render-m6", "--render-align", "--render-menu-status", "--check-window", "--check-focus-settings", "--check-create-window", "--check-m1"]
         if let command = CommandLine.arguments.first(where: commands.contains) {
             Task { @MainActor in
                 do {
@@ -29,7 +50,6 @@ struct TartkitApp: App {
                     case "--check-window":
                         let fixture = URL(filePath: "/tmp/tartkit-ui-preview/M7/fixture-profiles.json")
                         try await WindowCheck.run(model: AppModel(profileFile: fixture))
-                    case "--check-final": try await FinalAcceptance.run()
                     case "--check-m1": try await RunAcceptance.run()
                     case "--render-m6":
                         try SnapshotsView.renderPreview(to: URL(filePath: "/tmp/tartkit-ui-preview/M6"))
