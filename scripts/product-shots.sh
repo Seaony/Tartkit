@@ -11,10 +11,12 @@ trap 'rm -rf "$shots"' EXIT
 TARTKIT_PRODUCT_OUTPUT="$shots" "$app" --render-product-shot -AppleLanguages '(zh-Hans)'
 TARTKIT_PRODUCT_OUTPUT="$shots" "$app" --render-product-shot -AppleLanguages '(en)'
 mkdir -p docs/assets
+# README 和宣传图里的图标要和系统显示的一样是圆角，不能直接用满版原图
+swift scripts/dmg/render-volume-icon.swift design/app-icon/正式资源/AppIcon-1024.png docs/assets/icon-512.png
 for theme in light dark; do
   for language in en zh; do
     swift tools/product-shot.swift "$shots/panel-$theme-$language.png" \
-      App/Assets.xcassets/AppIcon.appiconset/AppIcon-512.png \
+      docs/assets/icon-512.png \
       App/Assets.xcassets/MenuBarIcon.imageset/MenuBarIcon.svg \
       "$theme" "$language" "docs/assets/product-$theme-$language.jpg"
   done

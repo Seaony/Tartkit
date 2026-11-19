@@ -1,6 +1,6 @@
-// 把满版的 App 图标裁成 macOS 标准圆角图标，生成 DMG 卷图标。
-// App 图标是满版正方形，系统显示 App 时会自动裁圆角，但磁盘卷图标不会，直接用会是方块。
-// 用法：swift render-volume-icon.swift <1024 图标原图> <输出.icns>
+// 把满版的 App 图标裁成 macOS 标准圆角图标，生成 DMG 卷图标，或 README、宣传图用的 512 PNG。
+// App 图标是满版正方形，系统显示 App 时会自动裁圆角，但磁盘卷图标和网页里的图片不会，直接用会是方块。
+// 用法：swift render-volume-icon.swift <1024 图标原图> <输出.icns 或 .png>
 
 import AppKit
 import SwiftUI
@@ -56,6 +56,11 @@ func render(size: Int) -> Data {
 
     NSGraphicsContext.restoreGraphicsState()
     return bitmap.representation(using: .png, properties: [:])!
+}
+
+if output.pathExtension == "png" {
+    try render(size: 512).write(to: output)
+    exit(0)
 }
 
 let iconset = FileManager.default.temporaryDirectory

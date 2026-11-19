@@ -42,7 +42,7 @@ if "source-only" in text or "public-only" in text:
 target.write_text(re.sub(r"\n{3,}", "\n\n", text), encoding="utf-8")
 PY
 done
-cp App/Assets.xcassets/AppIcon.appiconset/AppIcon-512.png "$public/docs/assets/icon-512.png"
+cp docs/assets/icon-512.png "$public/docs/assets/icon-512.png"
 cp docs/THIRD_PARTY_NOTICES.md "$public/docs/"
 shopt -s nullglob
 products=(docs/assets/product-*.jpg docs/assets/product-*.png)
