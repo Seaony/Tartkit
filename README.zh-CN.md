@@ -1,63 +1,111 @@
 <div align="center">
 
-<!-- source-only -->
-<img src="App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png" width="112" alt="Tartkit">
-<!-- /source-only -->
-<!-- public-only <img src="docs/assets/icon-512.png" width="112" alt="Tartkit"> -->
+<a href="https://github.com/Seaony/Tartkit/releases/latest"><img src="docs/assets/icon-512.png" width="112" alt="Tartkit"></a>
 
 # Tartkit
 
-在 Mac 菜单栏管理本机的 macOS 和 Linux 虚拟机。Tartkit 用 Tart 命令行工具运行虚拟机，也能读取 Tart 存储目录里已有的虚拟机。
+### 所有虚拟机，都在菜单栏。
 
-**Apple 芯片 · macOS 26 或更高版本**
+**Mac 上的 macOS 和 Linux 虚拟机，在一个面板里新建和运行。**<br>
+Tartkit 是 [Tart](https://tart.run/) 的菜单栏 App。<br>
+选好系统，点一下启动；改设置在窗口里点选，不用再查命令行参数。
 
-[发布页](https://github.com/Seaony/Tartkit/releases) · [English](README.md) · **简体中文**
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white) ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-only-000000?logo=apple&logoColor=white) ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white) ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?logo=swift&logoColor=white)
+
+**[下载](https://github.com/Seaony/Tartkit/releases/latest)** &nbsp;·&nbsp; [English](README.md) · **简体中文**
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/product-dark-zh.jpg">
+  <img src="docs/assets/product-light-zh.jpg" width="900" alt="Tartkit 面板从菜单栏图标下展开，列出 macOS、Ubuntu、Fedora 和 Debian 虚拟机">
+</picture>
 
 </div>
 
+<br>
+
+## Tartkit 适合你吗？
+
+Tart 能在 Apple 芯片的 Mac 上跑 macOS 和 Linux 虚拟机，但每件事都要敲一条命令：克隆哪个镜像、`tart run` 带哪些参数、怎么共享文件夹、怎么桥接网络。不是天天用的话，每次都得重新查一遍。
+
+Tartkit 把这些虚拟机放进菜单栏的一个面板：
+
+- **一眼看全**：每台虚拟机是一张卡片，带系统图标和状态；也可以切换成紧凑的列表。
+- **点几下就有一台新的**：选 macOS 或 Linux，起个名字，设好 CPU 和内存，克隆或安装由 Tartkit 替你跑。
+- **在窗口里改设置**：CPU、内存、画面、网络、共享目录、磁盘和外设，不好懂的选项旁边都有说明。
+- **还是原来的 Tart**：Tartkit 调用你已经装好的 `tart`，直接管理 Tart 存储目录里已有的虚拟机，不做任何转换。
+
+如果你要在本机跑虚拟机做测试、跑 CI，或者想先试试新版 macOS，它适合你。如果你已经用脚本把 `tart` 包好了，就不需要它。
+
+> [!NOTE]
+> Tartkit 还在早期。它需要先装好 Tart（`brew install cirruslabs/cli/tart`）；Tart 不在常见位置时，到 **设置 › 通用** 里指定路径。
+
 ## 快速开始
 
-1. 首个 DMG 发布后，从发布页下载安装包，打开后把 Tartkit 拖进「应用程序」。[发布页](https://github.com/Seaony/Tartkit/releases)
-2. 如果还没安装 Tart，按官方指引安装。如果 Tartkit 找不到已安装的 Tart，可以在「设置 › 通用」中指定可执行文件。[Tart 安装指引](https://tart.run/quick-start/)
-3. 打开 Tartkit，点击菜单栏图标。可以选一台已有的虚拟机，也可以点 **＋**，选好系统后设置新虚拟机。
+**1 · 安装。** 从 **[最新版本](https://github.com/Seaony/Tartkit/releases/latest)** 下载 DMG，打开后把 `Tartkit.app` 拖进“应用程序”。
 
-## 虚拟机来源
+<sub>Tartkit 只支持 Apple 芯片的 Mac，需要 macOS 26 或更高版本。它通过 Sparkle 从 GitHub Releases 自动更新。</sub>
 
-| 来源 | 可选项 |
-| --- | --- |
-| 预装 macOS | Golden Gate、Tahoe、Sequoia、Sonoma |
-| 全新安装 macOS | 官方安装镜像、本地 IPSW 文件或 IPSW 下载地址 |
-| Linux | Ubuntu 24.04 和 22.04、Debian、Fedora，也可以建空白虚拟机并挂载 ARM64 安装 ISO |
-| 自定义镜像 | 从 OCI 仓库克隆镜像 |
+**2 · 新建虚拟机。** 点菜单栏的 Tartkit 图标，按 **+**。搜索或直接点选系统，再填名字和硬件。本机系统太旧、跑不了的版本会显示成灰色。
 
-需要升级宿主机才能用的 macOS 版本会在系统选择页禁用。
+**3 · 开始使用。** 点卡片启动虚拟机；已经在运行的，会把它的窗口调到最前。其他操作在右键菜单里：挂起、停止、用 SSH 或屏幕共享连接、设置、删除。菜单只显示虚拟机当前状态下能用的操作。
 
-## 管理虚拟机
+## 支持的系统
 
-- 在菜单栏看虚拟机状态、启动或停止虚拟机。虚拟机开启相应服务后，可以从面板打开 SSH 或屏幕共享连接。
-- 从管理窗口打开虚拟机的「设置」，可修改 CPU、内存、显示、网络、共享目录和附加磁盘。修改硬件前请先停止虚拟机。「用临时设置启动…」的修改只对这次启动生效。
-- 改动虚拟机前先建快照，需要时再恢复。支持导入和导出 `.tvm` 归档，也可以用 OCI 仓库拉取和推送镜像。
-- 查看镜像缓存、选择存储位置，或查看单台虚拟机的启动日志。
+<table>
+<tr><td><b>预装 macOS</b></td><td>macOS 27 Golden Gate · macOS 26 Tahoe · macOS 15 Sequoia · macOS 14 Sonoma</td></tr>
+<tr><td><b>全新安装 macOS</b></td><td>Apple 官方恢复镜像、最新版本、IPSW 下载地址或本地 IPSW 文件</td></tr>
+<tr><td><b>Linux</b></td><td>Ubuntu 24.04 · Ubuntu 22.04 · Debian · Fedora · 空白磁盘（配合任意 ARM64 安装 ISO）</td></tr>
+<tr><td><b>自定义镜像</b></td><td>从 OCI 镜像仓库克隆任意 Tart 镜像</td></tr>
+</table>
 
-支持浅色和深色外观、简体中文和英文，也可以设为开机自动启动。
+预装镜像来自 Cirrus Labs 的公开镜像仓库。全新安装 macOS 要先下载 Apple 的恢复镜像，花的时间更长。
 
-在「设置 › 通用」管理自动更新。在「设置 › 关于」检查更新，或在 Finder 中打开诊断日志目录。
+## 功能
 
-## 本地数据
+### 一个面板，不是又一个窗口
 
-虚拟机设置和诊断日志保存在这台 Mac 上。选择保存的首次启动密码存入 macOS 钥匙串。
+Tartkit 常驻菜单栏，不占 Dock。每台虚拟机显示系统图标和状态点：运行中是绿色，已挂起是橙色，已停止是灰色。有虚拟机在运行时，菜单栏图标会跟着变化。
+
+### 设置都有说明
+
+每台虚拟机一份设置，跟着虚拟机保存：硬件、画面、启动方式、网络、共享、磁盘和设备。不好懂的选项，比如四种网络模式、允许挂起、Rosetta，都写了它做什么、需要什么。想临时试一个改动，用 **用临时设置启动…**，只对这一次启动生效，不会保存。
+
+### 不只是开和关
+
+改动前拍快照，出问题再恢复。导出和导入 `.tvm` 归档，通过 OCI 镜像仓库拉取和推送镜像。能看到镜像缓存占了多少空间，也能选择 Tart 把虚拟机存在哪里。每次启动都有单独的日志，在管理窗口里就能打开。
+
+### 为 macOS 而做
+
+原生 SwiftUI 和 AppKit。支持浅色和深色外观，支持简体中文和英文。可以开机启动，可以在应用内更新。
+
+## 隐私
+
+- 虚拟机设置保存在 `~/Library/Application Support/Tartkit/profiles.json`。你选择保存的首次启动密码存进登录钥匙串，不写进这个文件。
+- 日志在 `~/Library/Logs/Tartkit/`。
+- Tartkit 不做任何统计。除了在本机运行 `tart`，它只访问你选的镜像仓库和下载地址、用来获取 macOS 恢复镜像列表的 ipsw.me，以及检查更新用的 Tartkit GitHub Releases。
 
 <!-- source-only -->
 ## 从源码构建
 
-用带 Swift 6.2 或更新版本的 Xcode，并安装 XcodeGen。下面两条命令在 Tartkit 源码目录里运行。
+需要 Xcode 27 和 XcodeGen（`brew install xcodegen`）。
 
 ```sh
-make build
-make test
+git clone https://github.com/Seaony/Tartkit-Source.git
+cd Tartkit-Source
+make run
 ```
+
+`make build` 构建 Debug 版，`make test` 运行测试，`make run` 用新构建替换正在运行的 App。发布用 `scripts/release-config.sh` 和共用发布脚本，`scripts/validate-release.sh` 检查打好的 DMG。
 <!-- /source-only -->
 
 ## 致谢
 
-Tartkit 用 Tart 创建和运行虚拟机。界面功能图标使用 480 Design 的 Solar Linear。[Tart](https://tart.run/) · [第三方许可](docs/THIRD_PARTY_NOTICES.md)
+Tartkit 通过 Cirrus Labs 的 [Tart](https://tart.run/) 运行每一台虚拟机，预装镜像来自 [Cirrus Labs](https://github.com/cirruslabs)。界面图标使用 480 Design 的 [Solar](https://www.figma.com/community/file/1166831539721848736)。自动更新使用 [Sparkle](https://sparkle-project.org/)。完整清单见 [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)。
+
+---
+
+<div align="center">
+  <sub>你的虚拟机，都只差菜单栏上的一次点击。</sub>
+</div>

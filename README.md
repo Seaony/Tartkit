@@ -1,63 +1,111 @@
 <div align="center">
 
-<!-- source-only -->
-<img src="App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png" width="112" alt="Tartkit">
-<!-- /source-only -->
-<!-- public-only <img src="docs/assets/icon-512.png" width="112" alt="Tartkit"> -->
+<a href="https://github.com/Seaony/Tartkit/releases/latest"><img src="docs/assets/icon-512.png" width="112" alt="Tartkit"></a>
 
 # Tartkit
 
-Manage local macOS and Linux virtual machines from your Mac's menu bar. Tartkit uses the Tart command-line tool and shows the machines you already have in its storage directory.
+### Every VM. One menu bar.
 
-**Apple silicon · macOS 26 or later**
+**macOS and Linux virtual machines on your Mac, created and run from one panel.**<br>
+Tartkit is a menu bar app for [Tart](https://tart.run/).<br>
+Pick a system, press start, and change settings in a window instead of on the command line.
 
-[Releases](https://github.com/Seaony/Tartkit/releases) · **English** · [简体中文](README.zh-CN.md)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white) ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-only-000000?logo=apple&logoColor=white) ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white) ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?logo=swift&logoColor=white)
+
+**[Download](https://github.com/Seaony/Tartkit/releases/latest)** &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/product-dark-en.jpg">
+  <img src="docs/assets/product-light-en.jpg" width="900" alt="Tartkit's panel open under its menu bar icon, showing macOS, Ubuntu, Fedora and Debian virtual machines">
+</picture>
 
 </div>
 
+<br>
+
+## Is Tartkit for you?
+
+Tart runs macOS and Linux virtual machines on Apple silicon, but every task is a command: which image to clone, which flags to pass to `tart run`, how to share a folder, how to bridge the network. If you don't use it every day, you end up looking those up again.
+
+Tartkit puts the same machines in a menu bar panel:
+
+- **See every machine at once**: each one is a card with its system icon and state. Switch between cards and a compact list.
+- **Start a new machine in a few clicks**: choose macOS or Linux, name it, set CPU and memory, and Tartkit runs the clone or install for you.
+- **Change settings in a window**: CPU, memory, display, network, shared folders, disks and devices, each explained where it isn't obvious.
+- **Keep using Tart**: Tartkit calls the `tart` you already have and works with the machines already in Tart's storage. Nothing is converted.
+
+It's for you if you run local VMs for testing, CI or trying out a new macOS. If you script everything around `tart` already, you don't need it.
+
+> [!NOTE]
+> Tartkit is early. It needs Tart installed (`brew install cirruslabs/cli/tart`); if Tart isn't in a usual place, set its path in **Settings › General**.
+
 ## Quick start
 
-1. When the first DMG is available, download it, open it and drag Tartkit to Applications. [Releases](https://github.com/Seaony/Tartkit/releases)
-2. Install Tart if it isn't already on your Mac. If Tartkit doesn't find an existing installation, set the executable path under **Settings › General**. [Tart installation guide](https://tart.run/quick-start/)
-3. Open Tartkit and click its menu bar icon. Choose an existing machine or click **+** to choose a system and set up a new machine.
+**1 · Install.** Download the DMG from the **[latest release](https://github.com/Seaony/Tartkit/releases/latest)**, open it and drag `Tartkit.app` into Applications.
 
-## Virtual machine sources
+<sub>Tartkit runs on Apple silicon Macs with macOS 26 or later. It updates itself from GitHub Releases through Sparkle.</sub>
 
-| Source | Options |
-| --- | --- |
-| Preinstalled macOS | Golden Gate, Tahoe, Sequoia and Sonoma |
-| Fresh macOS installation | Official restore images, a local IPSW file or an IPSW download URL |
-| Linux | Ubuntu 24.04 and 22.04, Debian and Fedora, or a blank VM for an ARM64 installation ISO |
-| Custom image | Clone an image from an OCI registry |
+**2 · Create a machine.** Click the Tartkit icon in the menu bar and press **+**. Search or pick a system, then fill in the name and hardware. Systems that need a newer Mac than yours are greyed out.
 
-The system picker disables macOS versions that require a newer host.
+**3 · Use it.** Click a card to start the machine, or to bring a running one's window to the front. Right-click for the rest: suspend, stop, connect over SSH or Screen Sharing, settings, delete. The menu only shows what makes sense for the machine's current state.
 
-## Managing machines
+## Supported systems
 
-- See status in the menu bar, start and stop machines, and open SSH or Screen Sharing for guests configured to accept those connections.
-- Open a machine’s **Settings** from the management window to change its CPU, memory, display, networking, shared directories and attached disks. Stop the machine before changing its hardware. Use **Start with Temporary Settings…** to apply changes for a single launch.
-- Make a snapshot before changing a machine and restore it later. Export and import `.tvm` archives, and pull and push images through an OCI registry.
-- Inspect the image cache, choose a storage location and read per-machine launch logs.
+<table>
+<tr><td><b>Ready-made macOS</b></td><td>macOS 27 Golden Gate · macOS 26 Tahoe · macOS 15 Sequoia · macOS 14 Sonoma</td></tr>
+<tr><td><b>Fresh macOS install</b></td><td>Apple's restore images, the latest version, an IPSW download URL or a local IPSW file</td></tr>
+<tr><td><b>Linux</b></td><td>Ubuntu 24.04 · Ubuntu 22.04 · Debian · Fedora · a blank disk for any ARM64 installer ISO</td></tr>
+<tr><td><b>Custom image</b></td><td>Clone any Tart image from an OCI registry</td></tr>
+</table>
 
-Tartkit supports light and dark appearance, English and Simplified Chinese, and launch at login.
+Ready-made images come from Cirrus Labs' public registry. Fresh macOS installs download Apple's restore image and take longer.
 
-Use **Settings › General** to control automatic updates. Open **Settings › About** to check for updates or reveal the diagnostic logs in Finder.
+## What it does
 
-## Local data
+### A panel, not another window
 
-Tartkit saves virtual machine settings and diagnostic logs on your Mac. First-boot passwords you choose to save go into the macOS Keychain.
+Tartkit lives in the menu bar with no Dock icon. Every machine shows its system icon with a status dot: green when running, orange when suspended, grey when stopped. The menu bar icon changes while machines are running.
+
+### Settings with explanations
+
+Each machine has one set of settings, saved with the machine: hardware, display, boot mode, network, sharing, disks and devices. Options that aren't obvious, like the four network modes, suspend support or Rosetta, say what they do and what they need. Use **Start with Temporary Settings…** to try a change for one launch without saving it.
+
+### Beyond start and stop
+
+Take and restore snapshots before risky changes. Export and import `.tvm` archives, and pull and push images through an OCI registry. See what the image cache is using and choose where Tart keeps its machines. Each launch writes its own log you can open from the management window.
+
+### Built for macOS
+
+Native SwiftUI and AppKit. Light and dark appearance. English and Simplified Chinese. Launch at login and in-app updates.
+
+## Privacy
+
+- Machine settings live in `~/Library/Application Support/Tartkit/profiles.json`. First-boot passwords you choose to save go into your login Keychain, not the file.
+- Logs are kept in `~/Library/Logs/Tartkit/`.
+- Tartkit has no analytics. Besides running `tart` on your Mac, it talks only to the registries and download links you choose, to ipsw.me for the list of macOS restore images, and to Tartkit's GitHub Releases feed for updates.
 
 <!-- source-only -->
 ## Build from source
 
-Use Xcode with Swift 6.2 or later and install XcodeGen. Run these commands from the Tartkit source directory.
+You need Xcode 27 and XcodeGen (`brew install xcodegen`).
 
 ```sh
-make build
-make test
+git clone https://github.com/Seaony/Tartkit-Source.git
+cd Tartkit-Source
+make run
 ```
+
+`make build` builds the Debug app, `make test` runs the tests, and `make run` replaces the running copy with the new build. Releases go through `scripts/release-config.sh` and the shared release script; `scripts/validate-release.sh` checks a built DMG.
 <!-- /source-only -->
 
 ## Acknowledgements
 
-Tartkit uses Tart to create and run virtual machines. Interface icons use Solar Linear by 480 Design. [Tart](https://tart.run/) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
+Tartkit runs every machine through [Tart](https://tart.run/) by Cirrus Labs, and the ready-made images come from [Cirrus Labs](https://github.com/cirruslabs). Interface icons are [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design. Updates use [Sparkle](https://sparkle-project.org/). See [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) for the full list.
+
+---
+
+<div align="center">
+  <sub>Your virtual machines, one click from the menu bar.</sub>
+</div>

@@ -4,7 +4,7 @@ import TartCore
 private enum DevelopmentCommand: String {
     case m0 = "--render-m0", m1 = "--render-m1", m2 = "--render-m2", m3 = "--render-m3"
     case m4 = "--render-m4", m5 = "--render-m5", m6 = "--render-m6"
-    case align = "--render-align", menuStatus = "--render-menu-status"
+    case align = "--render-align", menuStatus = "--render-menu-status", productShot = "--render-product-shot"
     case window = "--check-window", settings = "--check-focus-settings", createWindow = "--check-create-window"
     case panelOpen = "--check-panel-open", runVM = "--check-m1", final = "--check-final"
 
@@ -73,6 +73,7 @@ struct TartkitApp: App {
                         try AlignTransferPreview.render()
                         try AlignStoragePreview.render()
                     case .menuStatus: try MenuBarStatusPreview.write()
+                    case .productShot: try ProductShot.render()
                     case .panelOpen: try await PanelOpenWindowCheck.run()
                     case .createWindow: try await CreateWindowCheck.run()
                     case .settings: try await FocusSettingsCheck.run()
