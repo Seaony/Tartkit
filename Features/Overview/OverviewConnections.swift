@@ -6,25 +6,49 @@ struct OverviewActions: View {
     let vm: VM
     let onGuestCommand: () -> Void
 
+    enum Action: Hashable {
+        case ssh, screenSharing, guestCommand, guestShell, installAgent
+    }
+
+    static func availableActions(running: Bool, hasIP: Bool, hasGuestAgent: Bool, hasInstallation: Bool) -> [Action] {
+        guard running else { return [] }
+        let connections: [Action] = hasIP ? [.ssh, .screenSharing] : []
+        if !hasGuestAgent { return connections + [.installAgent] }
+        return hasInstallation ? connections + [.guestCommand, .guestShell] : connections
+    }
+
+    var actions: [Action] {
+        Self.availableActions(running: vm.running, hasIP: model.ips[vm.name] != nil,
+                              hasGuestAgent: model.agentVMs.contains(vm.name), hasInstallation: model.installation != nil)
+    }
+
     var body: some View {
-        Button("SSH 连接") {
-            guard let ip = model.ips[vm.name] else { return }
-            model.perform { try AppConnections.ssh(user: model.store?.vms[vm.name]?.sshUser ?? "admin", ip: ip) }
-        }.disabled(!vm.running || model.ips[vm.name] == nil)
-        Button("屏幕共享连接") {
-            guard let ip = model.ips[vm.name] else { return }
-            model.perform { try AppConnections.screenSharing(ip: ip) }
-        }.disabled(!vm.running || model.ips[vm.name] == nil)
-        Button("在虚拟机中执行…", action: onGuestCommand)
-            .disabled(!vm.running || !model.agentVMs.contains(vm.name))
-        Button("在终端中打开 Shell") {
-            guard model.installation != nil else { return }
-            model.perform {
-                try AppConnections.terminal(model.commandContext.copyCommand(["exec", "-i", "-t", vm.name, "zsh"]))
+        ForEach(actions, id: \.self) { action in
+            switch action {
+            case .ssh:
+                TartkitMenuAction("用 SSH 连接", icon: .terminal) {
+                    guard let ip = model.ips[vm.name] else { return }
+                    model.perform { try AppConnections.ssh(user: model.store?.vms[vm.name]?.sshUser ?? "admin", ip: ip) }
+                }
+            case .screenSharing:
+                TartkitMenuAction("用屏幕共享连接", icon: .screencast) {
+                    guard let ip = model.ips[vm.name] else { return }
+                    model.perform { try AppConnections.screenSharing(ip: ip) }
+                }
+            case .guestCommand:
+                TartkitMenuAction("在虚拟机中执行…", icon: .terminal, action: onGuestCommand)
+            case .guestShell:
+                TartkitMenuAction("在终端中打开 Shell", icon: .terminal) {
+                    guard model.installation != nil else { return }
+                    model.perform {
+                        try AppConnections.terminal(model.commandContext.copyCommand(["exec", "-i", "-t", vm.name, "zsh"]))
+                    }
+                }
+            case .installAgent:
+                Link(destination: URL(string: "https://github.com/cirruslabs/tart-guest-agent")!) {
+                    TartkitMenuLabel("安装客户端代理", icon: .download)
+                }
             }
-        }.disabled(!vm.running || !model.agentVMs.contains(vm.name))
-        if vm.running && !model.agentVMs.contains(vm.name) {
-            Link("安装客户端代理…", destination: URL(string: "https://github.com/cirruslabs/tart-guest-agent")!)
         }
     }
 }
@@ -89,7 +113,7 @@ struct ResolverView: View {
                             dismiss()
                         } catch { self.error = error.localizedDescription }
                     }
-                } label: { Label { Text("查询") } icon: { PhIcon(.registry, size: 14) } }
+                } label: { Label { Text("查询") } icon: { SolarIcon(.registry, size: 14) } }
                 .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction).disabled(wait < 0 || wait > Int(Int32.max))
             }
         }.frame(width: 460).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)
@@ -142,7 +166,7 @@ struct GuestCommandView: View {
                             output = result.diagnostic.isEmpty ? String(localized: "命令已退出，没有输出。") : result.diagnostic
                         } catch { output = error.localizedDescription }
                     }
-                } label: { Label { Text("执行") } icon: { PhIcon(.play, size: 14) } }
+                } label: { Label { Text("执行") } icon: { SolarIcon(.play, size: 14) } }
                 .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction).disabled(command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || running)
             }
         }

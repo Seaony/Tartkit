@@ -43,8 +43,6 @@ enum DevelopmentPreview {
             let model = AppModel(profileFile: directory.appending(path: "fixture-profiles.json"))
             model.installation = TartInstallation(executable: URL(filePath: "/usr/bin/true"), version: "2.41.1")
             model.locating = false
-            model.hostCPU = 16
-            model.hostMemory = 128 * 1024
             if state != "empty" {
                 let names = ["codeedge-sequoia", "codeedge-test", "ubuntu-dev"]
                 let states: [VMState] = state == "mixed" ? [.running, .suspended, .stopped] : state == "pressure" ? [.running,.running,.running] : [.stopped]
@@ -67,7 +65,7 @@ enum DevelopmentPreview {
 
     static func renderM0() async throws {
         let directory = URL(filePath: "/tmp/tartkit-ui-preview/M0")
-        let model = AppModel()
+        let model = AppModel(offlineUpdates: true)
         for (label, path) in [("detected", ""), ("missing", "/nonexistent/tartkit-test/tart")] {
             await model.locate(path)
             print("\(label) \(model.installation?.version ?? "missing")")

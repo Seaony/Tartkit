@@ -65,6 +65,7 @@ struct CreateWizard: View {
     @State private var previousSource: CreateSource?
     @State private var details: TransferDraft?
     @State private var flavor = TemplateFlavor.base
+    @State private var launchSettings = CreateLaunchSettings()
     @State private var pageHeight: CGFloat = 600
     @State private var pickerHeight: CGFloat = 600
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -96,9 +97,11 @@ struct CreateWizard: View {
         ZStack {
             if let source, let details {
                 TransferForm(model: model, initial: details, creationSource: source, flavor: flavor,
-                             onHeightChange: { if self.source != nil { resize(to: $0) } }) { draft, variant in
+                             launchSettings: launchSettings,
+                             onHeightChange: { if self.source != nil { resize(to: $0) } }) { draft, variant, settings in
                     self.details = draft
                     self.flavor = variant
+                    launchSettings = settings
                     previousSource = source
                     self.source = nil
                     resize(to: pickerHeight)
@@ -143,6 +146,7 @@ struct CreateWizard: View {
             let names = Set((model.machines + model.snapshots).map(\.name)).union(model.jobs.reservedNames(in: model.home))
             details = choice.draft(existing: names)
             flavor = .base
+            launchSettings = CreateLaunchSettings()
         }
         source = choice
     }

@@ -14,7 +14,7 @@ struct JobsView: View {
                 TartkitFormSection(title: jobs.isEmpty ? nil : "任务记录") {
                     if jobs.isEmpty {
                         HStack(spacing: Space.md) {
-                            PhIcon(.jobs, size: 20).foregroundStyle(TartkitTheme.tertiaryText)
+                            SolarIcon(.jobs, size: 20).foregroundStyle(TartkitTheme.tertiaryText)
                             Text("暂无任务").font(.system(size: 13)).foregroundStyle(TartkitTheme.secondaryText)
                         }
                     } else {

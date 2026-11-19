@@ -7,6 +7,7 @@ struct AdvancedProfileTab: View {
     @Binding var profile: Profile
     @Binding var password: String
     let context: ValidationContext
+    var persistsProfile = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
@@ -33,8 +34,12 @@ struct AdvancedProfileTab: View {
                             removeButton("移除目录") { profile.dirs.removeAll { $0.id == directory.id } }
                         }
                     }
-                    TartkitFormRow("名称") { TextField("名称", text: $directory.name).labelsHidden().tartkitField() }
-                    TartkitFormRow("挂载标签") { TextField("挂载标签", text: $directory.tag).labelsHidden().tartkitField() }
+                    TartkitFormRow("名称") { TextField("", text: $directory.name).accessibilityLabel("名称").tartkitField() }
+                    ProfileSettingExplanation(context.os == "linux"
+                        ? "在 Linux 虚拟机中手动挂载共享目录时，用这个标签指定目录。"
+                        : "虚拟机用这个标签识别要挂载的共享目录。") {
+                        TartkitFormRow("挂载标签") { TextField("", text: $directory.tag).accessibilityLabel("挂载标签").tartkitField() }
+                    }
                     Toggle("只读", isOn: $directory.readOnly)
                 }
                 Button("添加目录") { profile.dirs.append(Profile.Directory()) }
@@ -49,13 +54,15 @@ struct AdvancedProfileTab: View {
             }
             if context.os == "linux" {
                 TartkitFormSection(title: "Rosetta") {
-                    Toggle("共享 Rosetta", isOn: Binding(
-                        get: { profile.rosettaTag != nil },
-                        set: { profile.rosettaTag = $0 ? "rosetta" : nil }
-                    ))
-                    .disabled(!context.hasRosetta && profile.rosettaTag == nil)
+                    ProfileSettingExplanation("让 Linux 虚拟机运行 Intel 程序，虚拟机内仍需配置 Rosetta。") {
+                        Toggle("共享 Rosetta", isOn: Binding(
+                            get: { profile.rosettaTag != nil },
+                            set: { profile.rosettaTag = $0 ? "rosetta" : nil }
+                        ))
+                        .disabled(!context.hasRosetta && profile.rosettaTag == nil)
+                    }
                     if let tag = Binding($profile.rosettaTag) {
-                        TartkitFormRow("挂载标签") { TextField("挂载标签", text: tag).labelsHidden().tartkitField() }
+                        TartkitFormRow("挂载标签") { TextField("", text: tag).accessibilityLabel("挂载标签").tartkitField() }
                     }
                     if !context.hasRosetta {
                         hint("在宿主机的终端安装 Rosetta 后即可共享。")
@@ -69,39 +76,43 @@ struct AdvancedProfileTab: View {
     private var disks: some View {
         Group {
             TartkitFormSection(title: "系统盘") {
-                TartkitFormRow("同步方式") {
-                    Picker("同步方式", selection: $profile.rootDisk.sync) {
-                        Text("默认").tag(nil as String?)
-                        Text("关闭同步").tag("none" as String?)
-                        Text(verbatim: "fsync").tag("fsync" as String?)
-                        Text(verbatim: "full").tag("full" as String?)
+                ProfileSettingExplanation(syncDescription) {
+                    TartkitFormRow("同步方式") {
+                        Picker("同步方式", selection: $profile.rootDisk.sync) {
+                            Text("默认").tag(nil as String?)
+                            Text("关闭同步").tag("none" as String?)
+                            Text(verbatim: "fsync").tag("fsync" as String?)
+                            Text(verbatim: "full").tag("full" as String?)
+                        }
+                        .menuPicker()
                     }
-                    .labelsHidden().fixedSize()
                 }
-                TartkitFormRow("磁盘缓存") {
-                    Picker("磁盘缓存", selection: $profile.rootDisk.caching) {
-                        Text("默认").tag(nil as String?)
-                        Text("自动").tag("automatic" as String?)
-                        Text("开启").tag("cached" as String?)
-                        Text("停用").tag("uncached" as String?)
+                ProfileSettingExplanation(cacheDescription) {
+                    TartkitFormRow("磁盘缓存") {
+                        Picker("磁盘缓存", selection: $profile.rootDisk.caching) {
+                            Text("默认").tag(nil as String?)
+                            Text("自动").tag("automatic" as String?)
+                            Text("开启").tag("cached" as String?)
+                            Text("停用").tag("uncached" as String?)
+                        }
+                        .menuPicker()
                     }
-                    .labelsHidden().fixedSize()
                 }
-            } footer: {
-                if profile.rootDisk.sync == "none" { hint("关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。") }
             }
             TartkitFormSection(title: "附加磁盘") {
                 ForEach($profile.disks) { $disk in
-                    TartkitFormRow("来源") {
-                        HStack {
-                            Picker("来源", selection: $disk.kind) {
-                                Text("镜像文件").tag(Profile.Disk.Kind.image)
-                                Text("块设备").tag(Profile.Disk.Kind.device)
-                                Text("远程虚拟机镜像").tag(Profile.Disk.Kind.remote)
-                                Text("NBD 地址").tag(Profile.Disk.Kind.nbd)
+                    ProfileSettingExplanation(diskSourceDescription(disk.kind)) {
+                        TartkitFormRow("来源") {
+                            HStack {
+                                Picker("来源", selection: $disk.kind) {
+                                    Text("镜像文件").tag(Profile.Disk.Kind.image)
+                                    Text("块设备").tag(Profile.Disk.Kind.device)
+                                    Text("远程虚拟机镜像").tag(Profile.Disk.Kind.remote)
+                                    Text("NBD 地址").tag(Profile.Disk.Kind.nbd)
+                                }
+                                .menuPicker()
+                                removeButton("移除磁盘") { profile.disks.removeAll { $0.id == disk.id } }
                             }
-                            .labelsHidden().fixedSize()
-                            removeButton("移除磁盘") { profile.disks.removeAll { $0.id == disk.id } }
                         }
                     }
                     switch disk.kind {
@@ -125,11 +136,41 @@ struct AdvancedProfileTab: View {
                         }
                     }
                     Toggle("只读", isOn: $disk.readOnly)
-                    Toggle("关闭同步", isOn: $disk.noSync)
-                    if disk.noSync { hint("关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。") }
+                    ProfileSettingExplanation("关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。") {
+                        Toggle("关闭同步", isOn: $disk.noSync)
+                    }
                 }
                 Button("添加磁盘") { profile.disks.append(Profile.Disk()) }.buttonStyle(FlatButtonStyle())
             }
+        }
+    }
+
+    private var syncDescription: LocalizedStringKey? {
+        switch profile.rootDisk.sync {
+        case nil: "沿用 Tart 的同步设置。"
+        case "none": "关闭同步可以加快写入，但断电或崩溃可能导致数据丢失。"
+        case "fsync": "请求将数据同步到存储设备，但无法保证已写入。"
+        case "full": "等待数据实际写入存储设备后再完成同步。"
+        default: nil
+        }
+    }
+
+    private var cacheDescription: LocalizedStringKey? {
+        switch profile.rootDisk.caching {
+        case nil: "沿用 Tart 的磁盘缓存设置。"
+        case "automatic": "由系统虚拟化框架决定是否缓存磁盘数据。"
+        case "cached": "在宿主机上缓存磁盘数据。"
+        case "uncached": "让磁盘访问绕过宿主机的缓存。"
+        default: nil
+        }
+    }
+
+    private func diskSourceDescription(_ kind: Profile.Disk.Kind) -> LocalizedStringKey {
+        switch kind {
+        case .image: "可选择本机的磁盘镜像或 ISO 安装镜像。"
+        case .device: "直接使用本机的磁盘或分区，需要该设备的访问权限。"
+        case .remote: "只挂载远程镜像的磁盘，启动的仍是当前虚拟机。"
+        case .nbd: "通过网络挂载块设备，地址包含服务器和要使用的磁盘。"
         }
     }
 
@@ -137,14 +178,10 @@ struct AdvancedProfileTab: View {
         Group {
             TartkitFormSection(title: "外设") {
                 Toggle("声音", isOn: $profile.devices.audio)
-                Toggle("共享剪贴板", isOn: $profile.devices.clipboard)
-                Toggle("USB 配件", isOn: $profile.devices.usbAccessories)
-            } footer: {
-                if context.os == "darwin" {
-                    hint("共享剪贴板需要在虚拟机内安装 tart-guest-agent。")
-                } else {
-                    hint("共享剪贴板需要在虚拟机内安装 spice-vdagent。")
+                ProfileSettingExplanation(clipboardDescription) {
+                    Toggle("共享剪贴板", isOn: $profile.devices.clipboard)
                 }
+                Toggle("USB 配件", isOn: $profile.devices.usbAccessories)
             }
             TartkitFormSection(title: "输入设备") {
                 if context.os == "darwin" { Toggle("触控板", isOn: $profile.devices.trackpad) }
@@ -156,51 +193,61 @@ struct AdvancedProfileTab: View {
         }
     }
 
+    private var clipboardDescription: LocalizedStringKey? {
+        switch context.os {
+        case "darwin": "需在虚拟机内安装 tart-guest-agent。"
+        case "linux": "需在虚拟机内安装 spice-vdagent。"
+        default: nil
+        }
+    }
+
     private var advanced: some View {
         Group {
             TartkitFormSection(title: "虚拟化") {
-                Toggle("嵌套虚拟化", isOn: $profile.nested)
-                    .disabled(!profile.nested && (!context.supportsNested || context.hostMajor < 15))
+                ProfileSettingExplanation("让这台虚拟机也能运行使用硬件虚拟化的虚拟机。") {
+                    Toggle("嵌套虚拟化", isOn: $profile.nested)
+                        .disabled(!profile.nested && (!context.supportsNested || context.hostMajor < 15))
+                }
             } footer: {
                 if !context.supportsNested || context.hostMajor < 15 {
                     hint("需要 macOS 15 或更新版本，以及 M3 或更新的芯片。")
                 }
             }
             TartkitFormSection(title: "串口") {
-                TartkitFormRow("串口连接") {
-                    Picker("串口连接", selection: $profile.serial.mode) {
-                        Text("停用").tag(Profile.Serial.Mode.off)
-                        Text("自动创建").tag(Profile.Serial.Mode.automatic)
-                        Text("使用已有串口").tag(Profile.Serial.Mode.path)
+                ProfileSettingExplanation(serialDescription) {
+                    TartkitFormRow("串口连接") {
+                        Picker("串口连接", selection: $profile.serial.mode) {
+                            Text("停用").tag(Profile.Serial.Mode.off)
+                            Text("自动创建").tag(Profile.Serial.Mode.automatic)
+                            Text("使用已有串口").tag(Profile.Serial.Mode.path)
+                        }
+                        .menuPicker()
                     }
-                    .labelsHidden().fixedSize()
                 }
                 if profile.serial.mode == .path {
                     TartkitFormRow("串口路径") { TextField("串口路径", text: $profile.serial.path, prompt: Text(verbatim: "/dev/ttysXXX")).labelsHidden().tartkitField() }
                 }
-            } footer: {
-                if profile.serial.mode == .automatic {
-                    hint("启动后可在运行日志中查看串口路径。")
-                }
             }
             if context.os == "darwin" && context.hostMajor >= 27 && context.canProvision {
                 TartkitFormSection(title: "首次启动设置") {
-                    Toggle("设置用户账户", isOn: Binding(
-                        get: { profile.provisioning != nil },
-                        set: { enabled in
-                            profile.provisioning = enabled ? Profile.Provisioning() : nil
-                            if !enabled { password = "" }
-                        }
-                    ))
+                    ProfileSettingExplanation("宿主机和虚拟机均需 macOS 27 或更新版本，仅在首次启动时生效。") {
+                        Toggle("设置用户账户", isOn: Binding(
+                            get: { profile.provisioning != nil },
+                            set: { enabled in
+                                profile.provisioning = enabled ? Profile.Provisioning() : nil
+                                if !enabled { password = "" }
+                            }
+                        ))
+                    }
                     if let setup = Binding($profile.provisioning) {
-                        TartkitFormRow("全名") { TextField("全名", text: setup.fullName).labelsHidden().tartkitField() }
-                        TartkitFormRow("用户名") { TextField("用户名", text: setup.username).labelsHidden().tartkitField() }
-                        TartkitFormRow("密码") { SecureField("密码", text: $password).labelsHidden().tartkitField() }
+                        TartkitFormRow("全名") { TextField("", text: setup.fullName).accessibilityLabel("全名").tartkitField() }
+                        TartkitFormRow("用户名") { TextField("", text: setup.username).accessibilityLabel("用户名").tartkitField() }
+                        TartkitFormRow("密码") { SecureField("", text: $password).accessibilityLabel("密码").tartkitField() }
                         Toggle("自动登录", isOn: setup.logsInAutomatically)
                         Toggle("开启远程登录（SSH）", isOn: setup.enablesRemoteLogin)
                     }
                 } footer: {
-                    if profile.provisioning != nil { hint("保存配置时，密码会存入钥匙串。") }
+                    if persistsProfile && profile.provisioning != nil { hint("保存设置时，密码会存入钥匙串。") }
                 }
             } else if profile.provisioning != nil {
                 TartkitFormSection(title: "首次启动设置") {
@@ -219,6 +266,14 @@ struct AdvancedProfileTab: View {
         }
     }
 
+    private var serialDescription: LocalizedStringKey {
+        switch profile.serial.mode {
+        case .off: "串口可用于调试 Linux 内核，不需要时可以保持停用。"
+        case .automatic: "启动后可在运行日志中查看串口路径。"
+        case .path: "接入由其他程序创建的串口，便于和调试工具配合。"
+        }
+    }
+
     private func hint(_ message: LocalizedStringKey) -> some View {
         Text(message).font(.caption).foregroundStyle(TartkitTheme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
@@ -230,7 +285,7 @@ struct AdvancedProfileTab: View {
 
     private func removeButton(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            PhIcon(.trash).frame(width: 28, height: 28).contentShape(Rectangle())
+            SolarIcon(.trash).frame(width: 28, height: 28).contentShape(Rectangle())
         }
         .buttonStyle(FlatIconButtonStyle()).help(Text(label)).accessibilityLabel(Text(label))
     }

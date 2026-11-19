@@ -260,7 +260,7 @@ Tartkit 的差异点：完整的启动参数配置和冲突校验、命令预览
 - 间距用 4、8、12、16、20、24、32，窗口边距 20；圆角：控件 8、卡片和行 12，连续圆角。
 - 颜色全部来自 Assets 色集，浅色、深色、增强对比度浅色、增强对比度深色四个值；状态色只用于状态，不给卡片加装饰底色。
 - 文字用系统 body / subheadline / caption，数值用等宽数字；命令预览用等宽字体，可选中。
-- 功能图标用 Phosphor Icons，全 App 一套。App 图标使用第 2 批 B14 的不透明 sRGB 方形母图，面板顶栏显示同一图形。
+- 功能图标用 Solar Linear，全 App 一套。App 图标使用第 2 批 B14 的不透明 sRGB 方形母图，面板顶栏显示同一图形。
 - 键盘：⌘N 新建、⌘O 打开管理窗口、⌘R 启动、⌘. 停止、⌘, 设置、⌘Q 退出；面板方向键选择、回车执行主操作、Esc 关闭。
 - 文案中文为主，同时提供英文，用 String Catalog 管理。
 - 界面说明文字只写看标题猜不到、又影响操作的信息（后果、限制、前置条件）。
@@ -273,7 +273,7 @@ Tartkit 的差异点：完整的启动参数配置和冲突校验、命令预览
 - XcodeGen 生成工程，`Makefile` 提供 `gen`、`build`、`release`、`test`、`format`，结构照 Diskit。
 - Bundle ID `com.seaony.Tartkit`；`LSUIElement = true`；不开沙盒（要调用外部 tart 和读写 `~/.tart`），开 Hardened Runtime。
 - 发布：Developer ID 签名、公证、Sparkle 从 GitHub Releases 自动更新，走 `mac-release` 共用脚本。
-- 第三方依赖只用 Sparkle 和 Phosphor 图标资源，新增依赖先问。
+- 第三方依赖只用 Sparkle 和 Solar Linear 图标资源，新增依赖先问。
 
 ### 7.2 模块
 

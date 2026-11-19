@@ -211,7 +211,7 @@ struct SnapshotsView: View {
             }
         }
 
-        var icon: PhIconName {
+        var icon: SolarIconName {
             switch self {
             case .create, .restore: .snapshots
             case .delete: .trash
@@ -261,7 +261,7 @@ struct SnapshotsView: View {
                     if let address = offline ? previewPendingMAC : operations?.pendingMAC {
                         TartkitFormSection(title: "恢复 MAC") {
                             HStack(spacing: Space.sm) {
-                                PhIcon(.warning).foregroundStyle(TartkitTheme.warning)
+                                SolarIcon(.warning).foregroundStyle(TartkitTheme.warning)
                                 Text("磁盘已恢复，原 MAC 尚未恢复。")
                                 Spacer(minLength: 0)
                                 Button("重试恢复 MAC") { run { try await $0.retryMAC() } }
@@ -288,7 +288,7 @@ struct SnapshotsView: View {
         let record = metadata[snapshot.name]
         return TartkitFormSection {
             HStack(alignment: .top, spacing: Space.md) {
-                PhIcon(.snapshots, size: 20).foregroundStyle(TartkitTheme.locationColor("purple"))
+                SolarIcon(.snapshots, size: 20).foregroundStyle(TartkitTheme.locationColor("purple"))
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: Space.xs) {
                     if let date = record?.createdAt ?? SnapshotName(snapshot.name)?.date {
@@ -355,7 +355,7 @@ struct SnapshotsView: View {
                 } label: {
                     Label {
                         if case .note = selected { Text("保存") } else { Text(selected.title) }
-                    } icon: { PhIcon(selected.role == .destructive ? .warning : .check, size: 14) }
+                    } icon: { SolarIcon(selected.role == .destructive ? .warning : .check, size: 14) }
                 }
                 .buttonStyle(FlatButtonStyle(prominent: true))
                 .keyboardShortcut(.defaultAction)
@@ -368,7 +368,7 @@ struct SnapshotsView: View {
 
     private func sheetSubtitle(_ selected: Action) -> String? {
         switch selected {
-        case .restore: String(localized: "恢复会覆盖当前虚拟机的磁盘和配置。")
+        case .restore: String(localized: "恢复会覆盖当前虚拟机的磁盘和设置。")
         case .delete: String(localized: "删除后无法再用此快照恢复。")
         case .create, .note: nil
         }

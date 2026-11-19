@@ -31,7 +31,7 @@ public enum ProfileIssue: String, CaseIterable, Sendable {
     case conflictingNetwork = "桥接、软件网络、仅主机和文件描述符网络只能选一种"
     case systemKeysNeedWindow = "系统快捷键只能发送到虚拟机窗口"
     case nestedUnsupported = "嵌套虚拟化需要 macOS 15 及 M3 或更新的芯片"
-    case suspendNeedsInputs = "可挂起配置需要启用触控板、鼠标和键盘"
+    case suspendNeedsInputs = "允许挂起时需要启用触控板、鼠标和键盘"
     case missingMachineIdentifier = "这台 Linux 虚拟机没有机器标识，无法挂起"
     case trackpadNeedsMac = "关闭触控板只适用于 macOS 虚拟机"
     case provisioningUnsupported = "首次启动设置需要 macOS 27 或更新的宿主机和从未启动的 macOS 27 或更新的虚拟机"

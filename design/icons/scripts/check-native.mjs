@@ -17,6 +17,7 @@ const labels = {
   macos13: ['macOS 13', 'Ventura'],
   macos12: ['macOS 12', 'Monterey'],
   macos: ['最新版本', 'macOS · IPSW'],
+  linux: ['Linux', '通用'],
   ubuntu: ['Ubuntu 24.04', '长期支持版'],
   debian: ['Debian', '最新版'],
   fedora: ['Fedora', '最新版'],
@@ -30,7 +31,7 @@ const themes = [
   { file: 'dark', name: '深色', background: '#1F1F21', surface: '#272729', border: '#37373A', primary: '#F2F2F4', secondary: '#A8A8AD' },
 ];
 const iconSizes = [24, 30, 48];
-const columns = 7;
+const columns = 5;
 const cardWidth = 120;
 const cardHeight = 92;
 const gap = 8;

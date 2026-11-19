@@ -24,14 +24,24 @@ final class AppModel {
     var failures: [String: String] = [:]
     var processes: [String: TartRunProcess] = [:]
     var selected: String?
+    var pendingManagerDeletion: String?
+
+    func requestManagerDeletion(_ name: String) -> Bool {
+        guard machines.contains(where: { $0.name == name && !$0.running }), !busy.contains(name) else { return false }
+        selected = name
+        pendingManagerDeletion = name
+        return true
+    }
+
     var temporaryProfile = false
     var editorVM: String?
     var editorRequest = UUID()
-    var editorProfile: Profile?
-    func editProfile(_ vm: String, profile: Profile?, temporary: Bool) {
+    private(set) var editorInitialTab = "display"
+    var hardwareSettingsRevision = 0
+    func editProfile(_ vm: String, temporary: Bool, initialTab: String = "display") {
         editorVM = vm
-        editorProfile = profile
         temporaryProfile = temporary
+        editorInitialTab = initialTab
         editorRequest = UUID()
     }
     var transferRequest = UUID()
@@ -45,8 +55,6 @@ final class AppModel {
     var transfer = "create"
     var importURL: URL?
     var snapshots: [VM] = []
-    var hostCPU = ProcessInfo.processInfo.processorCount
-    var hostMemory = Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024))
     private var loadedStore: ProfileStore?
     private var stores: [URL: ProfileStore] = [:]
     private let profileFileOverride: URL?
@@ -55,6 +63,7 @@ final class AppModel {
     private(set) var runLogDirectory = TartLog.directory
     var store: ProfileStore? { isCurrentHome(homeGeneration) ? loadedStore : nil }
     let jobs = JobQueue()
+    let updates: UpdateController
     private(set) var launcher = RunLauncher()
     private var searchID = UUID()
     private var lastIPProbe: [String: Date] = [:]
@@ -85,7 +94,7 @@ final class AppModel {
             machines = []; images = []; snapshots = []
             details = [:]; ips = [:]; processes = [:]
             failures = [:]; busy = []; expectedStops = []; agentVMs = []
-            selected = nil; editorVM = nil; editorProfile = nil
+            selected = nil; editorVM = nil; pendingManagerDeletion = nil
             editorRequest = UUID()
             errorMessage = nil
             previousNames = nil
@@ -137,8 +146,9 @@ final class AppModel {
     }
     var stopTimeout: Int { UserDefaults.standard.object(forKey: "stopTimeout") as? Int ?? 30 }
 
-    init(profileFile: URL? = nil) {
+    init(profileFile: URL? = nil, offlineUpdates: Bool = false) {
         profileFileOverride = profileFile
+        updates = UpdateController(offline: profileFile != nil || offlineUpdates)
         synchronizeHome()
     }
 
@@ -259,7 +269,7 @@ final class AppModel {
         }
     }
 
-    func profile(for name: String) -> Profile { store?.vms[name]?.defaultProfile ?? Profile() }
+    func profile(for name: String) -> Profile { store?.vms[name]?.profile ?? Profile() }
 
     @discardableResult
     func start(_ vm: VM, profile chosen: Profile? = nil, password: String? = nil) async -> Bool {
@@ -272,7 +282,7 @@ final class AppModel {
         failures[vm.name] = nil
         expectedStops.remove(vm.name)
         do {
-            let profile = chosen ?? launchStore.vms[vm.name]?.defaultProfile ?? Profile()
+            let profile = chosen ?? launchStore.vms[vm.name]?.profile ?? Profile()
             let secret = try profile.provisioning == nil ? nil : password ?? ProvisioningKeychain.password(for: profile.id)
             if details[vm.name] == nil {
                 let detail = try await client.get(vm.name)
@@ -324,8 +334,9 @@ final class AppModel {
                 }
             }
             if confirmed { FirstBootEligibility.consume(vm:vm.name,home:root) }
-            if confirmed, profile.provisioning != nil,
-               var saved = launchStore.vms[vm.name]?.profiles.first(where: { $0.id == profile.id && $0.provisioning != nil }) {
+            if confirmed, var saved = launchStore.vms[vm.name]?.profile,
+               saved.id == profile.id, saved.provisioning != nil {
+                // 首次启动设置已经失效，只清理保存配置中的这项一次性设置。
                 saved.provisioning = nil
                 do { try launchStore.save(saved, for: vm.name, password: nil) }
                 catch {
@@ -345,13 +356,19 @@ final class AppModel {
     func validationContext(for vm: VM) throws -> ValidationContext? {
         guard let detail = details[vm.name] else { return nil }
         let config = try VMConfig.read(home: home, vm: vm.name)
-        return ValidationContext(os: detail.os, hostMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+        return launchContext(os: detail.os, hasMachineIdentifier: config.hasMachineIdentifier,
+            canProvision: FirstBootEligibility.contains(vm: vm.name, home: home),
+            macAddress: detail.macAddress, excludingVM: vm.name, resuming: vm.state == .suspended)
+    }
+
+    func launchContext(os: String, hasMachineIdentifier: Bool, canProvision: Bool,
+                       macAddress: String = "", excludingVM: String? = nil, resuming: Bool = false) -> ValidationContext {
+        ValidationContext(os: os, hostMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
             supportsNested: VZGenericPlatformConfiguration.isNestedVirtualizationSupported,
             hasRosetta: VZLinuxRosettaDirectoryShare.availability == .installed,
-            hasMachineIdentifier: config.hasMachineIdentifier,
-            canProvision: FirstBootEligibility.contains(vm: vm.name, home: home),
-            macAddress: detail.macAddress, runningMACs: Set(machines.filter { $0.running && $0.name != vm.name }.compactMap { details[$0.name]?.macAddress }),
-            resuming: vm.state == .suspended)
+            hasMachineIdentifier: hasMachineIdentifier, canProvision: canProvision, macAddress: macAddress,
+            runningMACs: Set(machines.filter { $0.running && $0.name != excludingVM }.compactMap { details[$0.name]?.macAddress }),
+            resuming: resuming)
     }
 
     func stop(_ vm: VM, force: Bool = false, suspend: Bool = false) async {

@@ -11,31 +11,21 @@ struct TartkitAppIcon: View {
     }
 }
 
-struct VMTypeIcon: View {
-    let os: String
-    let size: CGFloat
-
-    static func appearance(for os: String) -> (icon: PhIconName, color: Color) {
-        os.lowercased() == "linux"
-            ? (.linuxVM, TartkitTheme.locationColor("orange"))
-            : (.macVM, TartkitTheme.locationColor("blue"))
-    }
-
-    var body: some View {
-        let appearance = Self.appearance(for: os)
-        PhIcon(appearance.icon, size: size).foregroundStyle(appearance.color)
+extension AppModel {
+    func systemIconName(for vm: String, os: String? = nil) -> String {
+        store?.vms[vm]?.systemIcon ?? SystemIcon.fallback(for: os ?? details[vm]?.os)
     }
 }
 
 struct WindowHeading: View {
-    let icon: PhIconName
+    let icon: SolarIconName
     let title: LocalizedStringKey
     var subtitle: String? = nil
     var color: Color = TartkitTheme.accent
 
     var body: some View {
         HStack(spacing: Space.md) {
-            PhIcon(icon, size: 25)
+            SolarIcon(icon, size: 25)
                 .foregroundStyle(color)
                 .frame(width: 44, height: 44)
                 .background(color.opacity(0.14), in: .rect(cornerRadius: Radius.card))
@@ -66,16 +56,19 @@ struct TartkitActionBar<Content: View>: View {
 }
 
 struct EditorHeading: View {
-    let icon: PhIconName
+    let icon: SolarIconName
     let title: LocalizedStringKey
     var subtitle: String? = nil
     var color: Color = TartkitTheme.accent
     var systemIcon: String? = nil
 
     var body: some View {
-        HStack(spacing: Space.md) {
-            if let systemIcon { SystemIcon(name: systemIcon, size: 44) }
-            else { PhIcon(icon, size: 44).foregroundStyle(color) }
+        HStack(alignment: .center, spacing: Space.md) {
+            Group {
+                if let systemIcon { SystemIcon(name: systemIcon, size: 44) }
+                else { SolarIcon(icon, size: 44).foregroundStyle(color) }
+            }
+            .offset(y: artworkOffset)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.system(size: 14, weight: .semibold))
                 if let subtitle {
@@ -86,13 +79,22 @@ struct EditorHeading: View {
         }
         .padding(.horizontal, 28).padding(.top, Space.sm)
     }
-}
-
-extension EditorHeading {
-    init(os: String?, fallback: PhIconName, title: LocalizedStringKey, subtitle: String?) {
-        let appearance = os.map(VMTypeIcon.appearance(for:))
-        self.init(icon: appearance?.icon ?? fallback, title: title, subtitle: subtitle,
-                  color: appearance?.color ?? TartkitTheme.accent)
+    private var artworkOffset: CGFloat {
+        // 按 44 点图形的实色外框补偿透明留白，再与文字实际可见部分对齐。
+        let textCenter: CGFloat = subtitle == nil ? 0.5 : 1
+        if let systemIcon {
+            switch systemIcon {
+            case "SystemIcon-ipswURL", "SystemIcon-registry": return textCenter + 0.75
+            case "SystemIcon-linuxDisk": return textCenter - 0.25
+            default: return textCenter
+            }
+        }
+        switch icon {
+        case .download, .upload, .trash: return textCenter + 1.5
+        case .edit: return textCenter + 0.75
+        case .folder: return textCenter - 0.5
+        default: return textCenter
+        }
     }
 }
 
@@ -123,7 +125,7 @@ struct TartkitPanelBanner<Content: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Space.sm) {
-            PhIcon(.warning, size: Space.lg)
+            SolarIcon(.warning, size: Space.lg)
                 .foregroundStyle(warning ? TartkitTheme.warning : TartkitTheme.error)
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(title).font(.subheadline.weight(.semibold))

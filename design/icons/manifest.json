@@ -17,6 +17,7 @@
     "macos13": "orange",
     "macos12": "pink",
     "macos": "blue",
+    "linux": "teal",
     "ubuntu": "orange",
     "debian": "red",
     "fedora": "blue",

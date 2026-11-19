@@ -2,13 +2,20 @@ import SwiftUI
 import TartCore
 
 struct ManagerView: View {
+    private struct NameEdit: Identifiable {
+        let id = UUID()
+        let renaming: Bool
+        let targets: [String]
+        let storage: URL
+    }
+
     @Bindable var model: AppModel
     @Environment(\.openWindow) private var openWindow
     @Environment(\.locale) private var locale
     @State private var page: String? = "vms"
     @State private var tab = "overview"
     @State private var watcher = UUID()
-    @State private var action: String?
+    @State private var nameEdit: NameEdit?
     @State private var input = ""
     @State private var batch = Set<String>()
     @State private var guest: VM?
@@ -22,11 +29,11 @@ struct ManagerView: View {
                     Text("虚拟机  \(model.machines.count)").font(.system(size: 11, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
                         .padding(.horizontal,Space.sm)
                     ForEach(model.machines) { vm in
-                        sidebarRow("vm/" + vm.name, title:vm.name, icon: .cube, os: model.details[vm.name]?.os ?? "darwin")
+                        sidebarRow("vm/" + vm.name, title:vm.name, icon: .cube, systemIcon: model.systemIconName(for: vm.name))
                     }
                     Text("管理").font(.system(size: 11, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
                         .padding(.horizontal, Space.sm).padding(.top, Space.md)
-                    ForEach([("cache","镜像缓存（侧栏）",PhIconName.download),("jobs","任务",.jobs),("storage","存储",.storage),("registry","仓库",.registry)],id:\.0) { item in
+                    ForEach([("cache","镜像缓存（侧栏）",SolarIconName.download),("jobs","任务",.jobs),("storage","存储",.storage),("registry","仓库",.registry)],id:\.0) { item in
                         sidebarRow(item.0,title:NSLocalizedString(item.1,comment:""),icon:item.2, count:item.0 == "cache" ? model.images.count : item.0 == "jobs" ? model.jobs.jobs.filter { $0.state.isActive }.count : nil)
 
                     }
@@ -53,10 +60,10 @@ struct ManagerView: View {
                 if batch.count > 1 && batch.allSatisfy({ $0.hasPrefix("vm/") }) {
                     TartkitFormSection {
                         HStack(spacing: Space.md) {
-                            PhIcon(.cube, size: 22).foregroundStyle(TartkitTheme.accent)
+                            SolarIcon(.cube, size: 22).foregroundStyle(TartkitTheme.accent)
                             Text("已选择 \(batch.count) 台虚拟机").font(.headline)
                             Spacer()
-                            Button("删除所选虚拟机…") { input = ""; action = "delete" }
+                            Button("删除所选虚拟机…") { showNameEdit(renaming: false, targets: selectedTargets) }
                                 .buttonStyle(FlatButtonStyle())
                                 .disabled(model.machines.contains { batch.contains("vm/" + $0.name) && $0.running })
                         }
@@ -73,7 +80,7 @@ struct ManagerView: View {
                     header(vm)
                     TartkitSeparator().padding(.top, Space.md)
                     Picker("", selection: $tab) {
-                        ForEach([("overview","概览"),("profiles","启动配置"),("snapshots","快照"),("shares","共享目录"),("logs","日志")],id: \.0) { item in
+                        ForEach([("overview","概览"),("snapshots","快照"),("shares","共享目录"),("logs","日志")],id: \.0) { item in
                             Text(LocalizedStringKey(item.1)).tag(item.0)
                         }
                     }.labelsHidden().pickerStyle(.segmented).padding(.vertical, Space.lg)
@@ -86,8 +93,6 @@ struct ManagerView: View {
                             }
                         case "shares":
                             SharedDirectoryList(directories: model.profile(for: vm.name).dirs)
-                        case "profiles":
-                            ProfilesView(model:model,vm:vm)
                         default: SnapshotsView(model:model,vm:vm)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -122,29 +127,39 @@ struct ManagerView: View {
         .onDisappear { if !offline { model.unwatch(watcher) } }
         .onChange(of:model.runLogDirectory) { _, _ in
             batch = []
-            action = nil
+            nameEdit = nil
             guest = nil
             input = ""
             tab = "overview"
             page = "vms"
         }
         .onChange(of: model.selected) { _, name in if let name { batch = ["vm/" + name]; page = "vms" } }
+        .onChange(of: model.pendingManagerDeletion, initial: true) { _, name in
+            guard let name else { return }
+            model.pendingManagerDeletion = nil
+            guard model.machines.contains(where: { $0.name == name && !$0.running }),
+                  !model.busy.contains(name) else { return }
+            model.selected = name
+            batch = ["vm/" + name]
+            page = "vms"
+            showNameEdit(renaming: false, targets: [name])
+        }
         .sheet(item: $guest) { vm in GuestCommandView(model: model, vm: vm) }
-        .sheet(isPresented: Binding(get:{ action != nil },set:{ if !$0 { action = nil } })) { editSheet }
+        .sheet(item: $nameEdit) { edit in editSheet(edit) }
         .alert("操作失败", isPresented: Binding(get:{model.errorMessage != nil},set:{ if !$0 {model.errorMessage = nil} })) {
             Button("好") {}
         } message: { Text(verbatim: model.errorMessage ?? "") }
     }
 
-    func sidebarRow(_ id:String, title:String, icon:PhIconName, os: String? = nil, count:Int? = nil) -> some View {
+    func sidebarRow(_ id:String, title:String, icon:SolarIconName, systemIcon: String? = nil, count:Int? = nil) -> some View {
         Button {
             if id.hasPrefix("vm/"), NSEvent.modifierFlags.contains(.command), batch.allSatisfy({ $0.hasPrefix("vm/") }) {
                 if batch.contains(id) { batch.remove(id) } else { batch.insert(id) }
             } else { batch = [id] }
         } label: {
             HStack(spacing: Space.sm) {
-                if let os { VMTypeIcon(os: os, size: 18) }
-                else { PhIcon(icon, size: 18).foregroundStyle(TartkitTheme.secondaryText) }
+                if let systemIcon { SystemIcon(name: systemIcon, size: 18) }
+                else { SolarIcon(icon, size: 18).foregroundStyle(TartkitTheme.secondaryText) }
                 Text(verbatim: title).lineLimit(1).truncationMode(.middle).help(title)
                 Spacer(minLength: Space.xs)
                 if let count { Text(verbatim: String(count)).monospacedDigit().foregroundStyle(TartkitTheme.secondaryText) }
@@ -161,10 +176,8 @@ struct ManagerView: View {
 
     @ViewBuilder func header(_ vm: VM) -> some View {
         HStack {
-            let os = model.details[vm.name]?.os ?? "darwin"
-            VMTypeIcon(os: os, size: 26)
+            SystemIcon(name: model.systemIconName(for: vm.name), size: 38)
                 .frame(width: 44, height: 44)
-                .background(TartkitTheme.locationColor(os == "linux" ? "orange" : "blue").opacity(0.14), in: .rect(cornerRadius: Radius.card))
             VStack(alignment: .leading) {
                 Text(verbatim: vm.name).font(.system(size: 19, weight: .semibold))
                     .lineLimit(1).truncationMode(.middle).help(vm.name)
@@ -188,25 +201,28 @@ struct ManagerView: View {
                 .buttonStyle(.plain)
                 Rectangle().fill(TartkitTheme.actionText.opacity(0.4)).frame(width: 1, height: 18)
                 Menu {
-                    ForEach(model.store?.vms[vm.name]?.profiles ?? []) { profile in
-                        Button(profile.userFacingName) { Task { await model.start(vm,profile:profile) } }
+                    TartkitMenuAction("设置…", icon: .gear) {
+                        model.editProfile(vm.name, temporary: false)
+                        openWindow(id: "profile")
                     }
-                    Divider()
-                    Button("临时调整后启动…") { model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:true); openWindow(id:"profile") }
+                    if vm.state == .stopped {
+                        TartkitMenuAction("用临时设置启动…", icon: .tuning) {
+                            model.editProfile(vm.name, temporary: true)
+                            openWindow(id: "profile")
+                        }
+                    }
                 } label: {
-                    PhIcon(.chevron, size: 13).frame(width: 28, height: 28).contentShape(Rectangle())
+                    SolarIcon(.chevron, size: 13).frame(width: 28, height: 28).contentShape(Rectangle())
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden)
                 .fixedSize().frame(width: 28, height: 28)
                 .overlay {
                     TartkitTheme.accent.overlay {
-                        PhIcon(.chevron, size: 13).foregroundStyle(TartkitTheme.actionText)
+                        SolarIcon(.chevron, size: 13).foregroundStyle(TartkitTheme.actionText)
                     }
                     .allowsHitTesting(false).accessibilityHidden(true)
                 }
-                .accessibilityLabel("启动配置")
-                .disabled(vm.running)
-                .opacity(vm.running ? 0.5 : 1)
+                .accessibilityLabel("启动选项")
             }
             .foregroundStyle(TartkitTheme.actionText)
             .background(TartkitTheme.accent)
@@ -214,15 +230,52 @@ struct ManagerView: View {
             .pointerStyle(.link)
             .disabled(model.busy.contains(vm.name))
             Menu {
-                OverviewActions(model: model,vm: vm) { guest = vm }
-                Divider()
-                ForEach([("clone","克隆…"),("export","导出…"),("push","推送…")],id:\.0) { item in
-                    Button(LocalizedStringKey(item.1)) { transfer(item.0) }
+                moreMenu(for: vm)
+            } label: { SolarIcon(.more) }.menuIndicator(.hidden).fixedSize()
+        }
+    }
+
+    enum MoreFileAction: Hashable {
+        case clone, export, push, rename, reveal, delete
+    }
+
+    static func moreFileActions(state: VMState, busy: Bool, stacked: Bool) -> [MoreFileAction] {
+        if busy { return [.reveal] }
+        var actions: [MoreFileAction] = state == .stopped || !stacked ? [.clone, .export] : []
+        if state != .running { actions += [.push, .rename] }
+        actions.append(.reveal)
+        if state != .running { actions.append(.delete) }
+        return actions
+    }
+
+    @ViewBuilder private func moreMenu(for vm: VM) -> some View {
+        let overview = OverviewActions(model: model, vm: vm) { guest = vm }
+        if !overview.actions.isEmpty {
+            overview
+            Divider()
+        }
+        let directory = model.home.appending(path: "vms").appending(component: vm.name)
+        let busy = model.busy.contains(vm.name)
+        // Tart 要求堆叠盘先停止再克隆或导出，普通磁盘可直接操作。
+        let stacked = vm.state != .stopped && !busy &&
+            FileManager.default.fileExists(atPath: directory.appending(component: "overlay.asif").path) &&
+            FileManager.default.fileExists(atPath: directory.appending(component: "manifest.json").path)
+        ForEach(Self.moreFileActions(state: vm.state, busy: busy, stacked: stacked), id: \.self) { action in
+            switch action {
+            case .clone: TartkitMenuAction("克隆…", icon: .copy) { transfer("clone") }
+            case .export: TartkitMenuAction("导出…", icon: .upload) { transfer("export") }
+            case .push: TartkitMenuAction("推送…", icon: .upload) { transfer("push") }
+            case .rename:
+                TartkitMenuAction("重命名…", icon: .rename) { showNameEdit(renaming: true, targets: [vm.name]) }
+            case .reveal:
+                TartkitMenuAction("在 Finder 中显示", icon: .folder) {
+                    NSWorkspace.shared.activateFileViewerSelecting([directory])
                 }
-                Button("重命名…") { input = vm.name; action = "rename" }.disabled(vm.running)
-                Button("在 Finder 中显示") { NSWorkspace.shared.activateFileViewerSelecting([model.home.appending(path:"vms").appending(component:vm.name)]) }
-                Button("删除…",role:.destructive) { input = ""; action = "delete" }.disabled(vm.running)
-            } label: { PhIcon(.more) }.menuIndicator(.hidden).fixedSize()
+            case .delete:
+                TartkitMenuAction("删除…", icon: .trash, role: .destructive) {
+                    showNameEdit(renaming: false, targets: [vm.name])
+                }
+            }
         }
     }
 
@@ -235,22 +288,29 @@ struct ManagerView: View {
         return formatter.localizedString(for: past, relativeTo: now)
     }
 
-    var targets: [String] { batch.filter { $0.hasPrefix("vm/") }.map { String($0.dropFirst(3)) }.sorted() }
-    var editSheet: some View {
-        VMNameConfirmation(renaming: action == "rename", targets: targets, input: $input,
-                           context: model.commandContext, cancel: { action = nil }) {
-            let names = targets, new = input, rename = action == "rename"
-            action = nil
+    private var selectedTargets: [String] { batch.filter { $0.hasPrefix("vm/") }.map { String($0.dropFirst(3)) }.sorted() }
+
+    private func showNameEdit(renaming: Bool, targets: [String]) {
+        input = renaming ? targets.first ?? "" : ""
+        nameEdit = NameEdit(renaming: renaming, targets: targets, storage: model.runLogDirectory)
+    }
+
+    private func editSheet(_ edit: NameEdit) -> some View {
+        VMNameConfirmation(renaming: edit.renaming, targets: edit.targets, input: $input,
+                           context: model.commandContext, cancel: { nameEdit = nil }) {
+            let new = input
+            nameEdit = nil
             model.perform {
-                guard let client = model.client, let first = names.first, let store = model.store else { return }
-                for name in names where try await client.get(name).running {
+                guard edit.storage == model.runLogDirectory, let client = model.client,
+                      let first = edit.targets.first, let store = model.store else { return }
+                for name in edit.targets where try await client.get(name).running {
                     throw NSError(domain:"Tartkit", code:2, userInfo:[NSLocalizedDescriptionKey:String(localized:"请先停止虚拟机") + " · " + name])
                 }
-                if rename {
-                    guard store.vms[new] == nil else { throw NSError(domain:"Tartkit",code:2,userInfo:[NSLocalizedDescriptionKey:String(localized:"该名称已有启动配置")]) }
+                if edit.renaming {
+                    guard store.vms[new] == nil else { throw NSError(domain:"Tartkit",code:2,userInfo:[NSLocalizedDescriptionKey:String(localized:"该名称已有保存的虚拟机设置")]) }
                     try await client.rename(first,to:new); try store.renameVM(first,to:new); model.selected = new
                 } else {
-                    for name in names {
+                    for name in edit.targets {
                         try await client.delete([name])
                         do { try store.removeVM(name) } catch { await model.refresh(); throw error }
                         await model.refresh()
@@ -275,7 +335,7 @@ struct VMNameConfirmation: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            EditorHeading(icon: renaming ? .edit : .trash, title: renaming ? "重命名虚拟机" : "删除虚拟机",
+            EditorHeading(icon: renaming ? .rename : .trash, title: renaming ? "重命名虚拟机" : "删除虚拟机",
                           subtitle: renaming ? targets.first : nil, color: renaming ? TartkitTheme.accent : TartkitTheme.error)
             EditorFormBody {
                 TartkitFormSection {
@@ -300,7 +360,7 @@ struct VMNameConfirmation: View {
             EditorActionBar(onCancel: cancel) {
                 Spacer()
                 Button(role: renaming ? nil : .destructive, action: approve) {
-                    Label { Text(renaming ? "重命名" : "删除") } icon: { PhIcon(renaming ? .edit : .trash, size: 14) }
+                    Label { Text(renaming ? "重命名" : "删除") } icon: { SolarIcon(renaming ? .rename : .trash, size: 14) }
                 }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(FlatButtonStyle(prominent: true))
@@ -327,7 +387,7 @@ struct SharedDirectoryList: View {
                 if directories.isEmpty { Text("没有共享目录").foregroundStyle(TartkitTheme.secondaryText) }
                 ForEach(directories) { dir in
                     HStack(spacing: Space.md) {
-                        PhIcon(.folder).foregroundStyle(TartkitTheme.locationColor("blue"))
+                        SolarIcon(.folder).foregroundStyle(TartkitTheme.locationColor("blue"))
                         Text(verbatim: dir.path).textSelection(.enabled)
                     }
                 }

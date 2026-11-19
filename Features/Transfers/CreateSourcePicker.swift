@@ -128,7 +128,7 @@ struct CreateSourcePicker: View {
                     sectionView(group, options: options)
                 }
                 if sections.isEmpty {
-                    ContentUnavailableView("没有匹配的系统", image: PhIconName.search.rawValue,
+                    ContentUnavailableView("没有匹配的系统", image: SolarIconName.search.rawValue,
                                            description: Text("换个关键词试试"))
                         .frame(maxWidth: .infinity).padding(.vertical, Space.xl)
                 }
@@ -165,7 +165,7 @@ struct CreateSourcePicker: View {
 
     private func searchField(options: CreatePickerSelection) -> some View {
         HStack(spacing: Space.sm) {
-            PhIcon(.search, size: 15).foregroundStyle(TartkitTheme.secondaryText)
+            SolarIcon(.search, size: 15).foregroundStyle(TartkitTheme.secondaryText)
                 .accessibilityHidden(true)
             TextField("搜索系统，例如 Tahoe、Ubuntu、26.1", text: $search)
                 .textFieldStyle(.plain).focused($focus, equals: .search)
@@ -188,7 +188,7 @@ struct CreateSourcePicker: View {
                     search = ""
                     focus = .search
                 } label: {
-                    PhIcon(.clear, size: 15)
+                    SolarIcon(.clear, size: 15)
                 }
                 .buttonStyle(.plain).foregroundStyle(TartkitTheme.secondaryText).pointerStyle(.link)
                 .help("清除搜索").accessibilityLabel("清除搜索")

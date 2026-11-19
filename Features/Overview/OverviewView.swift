@@ -5,9 +5,9 @@ struct OverviewView: View {
     let model: AppModel
     let vm: VM
     private let previewConfig: VMConfig?
+    @Environment(\.openWindow) private var openWindow
     @State private var configuration: VMConfig?
     @State private var loadError: String?
-    @State private var editing = false
     @State private var resolving = false
     @State private var resolver = "dhcp"
     @State private var wait = 0
@@ -52,22 +52,24 @@ struct OverviewView: View {
                             HStack(spacing: Space.xs) {
                                 if let address = resolvedIP ?? model.ips[vm.name] { Text(verbatim: address) }
                                 else { Text("等待地址").foregroundStyle(TartkitTheme.secondaryText) }
-                                Button { resolving = true } label: { PhIcon(.chevron, size: 13) }
+                                Button { resolving = true } label: { SolarIcon(.chevron, size: 13) }
                                     .buttonStyle(FlatIconButtonStyle()).accessibilityLabel("选择解析方式").help("选择解析方式")
                             }
                         } else { Text("运行后显示").foregroundStyle(TartkitTheme.secondaryText) }
                     }
                 }
                 .monospacedDigit().textSelection(.enabled)
-
-                HStack {
-                    Spacer()
-                    Button("修改配置…") { editing = true }
-                        .buttonStyle(FlatButtonStyle()).disabled(vm.state != .stopped || configuration == nil || loadError != nil)
-                        .help("虚拟机停止后可修改配置")
-                }
             } else if loadError == nil { ProgressView().controlSize(.small) }
             if let loadError { Text(verbatim: loadError).foregroundStyle(TartkitTheme.error).textSelection(.enabled) }
+            HStack {
+                Spacer()
+                Button("设置…") {
+                    model.editProfile(vm.name, temporary: false, initialTab: "hardware")
+                    openWindow(id: "profile")
+                }
+                .buttonStyle(FlatButtonStyle())
+                .disabled(model.busy.contains(vm.name))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .task(id: vm.name) {
@@ -77,11 +79,7 @@ struct OverviewView: View {
             if previewConfig == nil { await refreshSelection() }
         }
         .onChange(of: vm.state) { resolvedIP = nil }
-        .sheet(isPresented: $editing, onDismiss: readConfiguration) {
-            if let detail, let configuration {
-                HardwareEditor(model: model, vm: vm, detail: detail, configuration: configuration)
-            }
-        }
+        .onChange(of: model.hardwareSettingsRevision) { readConfiguration() }
         .sheet(isPresented: $resolving) {
             ResolverView(model: model, vm: vm, resolver: $resolver, wait: $wait, address: $resolvedIP)
         }

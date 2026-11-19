@@ -59,7 +59,7 @@ struct TartkitApp: App {
     @AppStorage("tartPath") private var tartPath = ""
 
     init() {
-        let appModel = AppModel()
+        let appModel = AppModel(offlineUpdates: DevelopmentCommand.current != nil)
         _model = State(initialValue: appModel)
         #if DEBUG
         if let command = DevelopmentCommand.current {
@@ -77,7 +77,8 @@ struct TartkitApp: App {
                     case .createWindow: try await CreateWindowCheck.run()
                     case .settings: try await FocusSettingsCheck.run()
                     case .window:
-                        let fixture = URL(filePath: "/tmp/tartkit-ui-preview/M7/fixture-profiles.json")
+                        let destination = ProcessInfo.processInfo.environment["TARTKIT_CHECK_OUTPUT"] ?? "/tmp/tartkit-ui-preview/M7"
+                        let fixture = URL(filePath: destination).appending(path: "fixture-profiles.json")
                         try await WindowCheck.run(model: AppModel(profileFile: fixture))
                     case .runVM: try await RunAcceptance.run()
                     case .m6:
@@ -109,7 +110,13 @@ struct TartkitApp: App {
             PanelView(model: model, closesOnOpen: true)
                 .task(id: tartPath) { await model.locate(tartPath); await model.refresh() }
         } label: {
-            LiveMenuBarStatusIcon(model: model).onAppear { lifecycle.model = model }
+            LiveMenuBarStatusIcon(model: model).onAppear {
+                lifecycle.model = model
+                // 等 App 启动完成再应用外观；在入口里提前访问 NSApplication 会让菜单栏面板打不开
+                AppAppearance.applySaved()
+                _ = AppLanguage.atLaunch
+                model.updates.start()
+            }
         }
         .menuBarExtraStyle(.window)
         Window("虚拟机管理", id: "manager") {
@@ -117,7 +124,7 @@ struct TartkitApp: App {
         }
         .defaultLaunchBehavior(.suppressed)
         .commands { VMCommands(model:model) }
-        Window("编辑启动配置", id:"profile") {
+        Window("虚拟机设置", id:"profile") {
             ProfileEditor(model:model)
                 .containerBackground(TartkitTheme.background, for: .window)
                 .toolbar(removing: .title)
@@ -141,7 +148,8 @@ struct TartkitApp: App {
         Settings {
             #if DEBUG
             if DevelopmentCommand.current == .settings {
-                AppSettings(model: FocusSettingsCheck.model, path: .constant(""), offline: true)
+                AppSettings(model: FocusSettingsCheck.model, path: .constant(""), offline: true,
+                            previewLanguage: FocusSettingsCheck.onlyGeneral ? (AppLanguage.atLaunch == .english ? .chinese : .english) : nil)
                     .defaultAppStorage(FocusSettingsCheck.defaults)
                     .environment(\.locale, Locale(identifier: "zh-Hans"))
             } else { AppSettings(model: model, path: $tartPath) }

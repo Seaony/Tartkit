@@ -19,32 +19,46 @@ public struct SnapshotRecord: Codable, Equatable, Identifiable, Sendable {
 }
 
 public struct VMPreferences: Codable, Equatable, Sendable {
-    public fileprivate(set) var defaultProfileID: UUID
     public fileprivate(set) var sshUser = "admin"
-    public fileprivate(set) var profiles: [Profile]
+    public fileprivate(set) var profile = Profile()
     public fileprivate(set) var snapshots: [SnapshotRecord] = []
     public fileprivate(set) var macAddress: String?
+    public fileprivate(set) var systemIcon: String?
 
-    public var defaultProfile: Profile {
-        // 读取文件时和每次修改后都保证默认配置存在。
-        profiles.first { $0.id == defaultProfileID }!
+    public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case sshUser, profile, snapshots, macAddress, systemIcon
     }
 
-    public init() {
-        let daily = Profile()
-        defaultProfileID = daily.id
-        profiles = [daily]
+    private enum LegacyKeys: String, CodingKey {
+        case defaultProfileID, profiles
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        sshUser = try values.decode(String.self, forKey: .sshUser)
+        snapshots = try values.decode([SnapshotRecord].self, forKey: .snapshots)
+        macAddress = try values.decodeIfPresent(String.self, forKey: .macAddress)
+        systemIcon = try values.decodeIfPresent(String.self, forKey: .systemIcon)
+        if values.contains(.profile) {
+            profile = try values.decode(Profile.self, forKey: .profile)
+        } else {
+            // 保留旧默认配置的标识，首次启动密码仍能从钥匙串中读出。
+            let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+            let id = try legacy.decode(UUID.self, forKey: .defaultProfileID)
+            let choices = try legacy.decode([Profile].self, forKey: .profiles)
+            guard let chosen = choices.first(where: { $0.id == id }) else { throw ProfileStoreError.invalidFile }
+            profile = chosen
+        }
     }
 }
 
 public enum ProfileStoreError: String, LocalizedError {
-    case invalidFile = "启动配置文件格式不正确"
-    case unknownVM = "找不到这台虚拟机的配置"
-    case existingVM = "目标名称已有虚拟机配置"
-    case unknownProfile = "找不到这套启动配置"
-    case lastProfile = "每台虚拟机至少需要一套启动配置"
+    case invalidFile = "虚拟机设置文件格式不正确"
+    case unknownVM = "找不到这台虚拟机的设置"
+    case existingVM = "目标名称已有保存的虚拟机设置"
     case inlinePassword = "首次启动密码请在首次启动设置中填写"
-    case emptyName = "请输入配置名称"
 
     public var errorDescription: String? {
         Bundle.main.localizedString(forKey: rawValue, value: rawValue, table: nil)
@@ -105,10 +119,8 @@ public final class ProfileStore {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             let document = try decoder.decode(Document.self, from: Data(contentsOf: fileURL))
-            guard document.version == 1, document.vms.values.allSatisfy({ preferences in
-                preferences.profiles.contains { $0.id == preferences.defaultProfileID }
-            }) else { throw ProfileStoreError.invalidFile }
-            guard !document.vms.values.contains(where: { $0.profiles.contains(where: \.containsInlineProvisioningPassword) })
+            guard document.version == 1 else { throw ProfileStoreError.invalidFile }
+            guard !document.vms.values.contains(where: { $0.profile.containsInlineProvisioningPassword })
             else { throw ProfileStoreError.inlinePassword }
             return document.vms
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
@@ -137,69 +149,61 @@ public final class ProfileStore {
     }
 
     public func save(_ profile: Profile, for vm: String) throws {
-        guard !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw ProfileStoreError.emptyName
-        }
-        guard !profile.containsInlineProvisioningPassword else { throw ProfileStoreError.inlinePassword }
-        try edit(vm) { preferences in
-            if let index = preferences.profiles.firstIndex(where: { $0.id == profile.id }) {
-                preferences.profiles[index] = profile
+        try persist(updatedProfile(profile, for: vm))
+    }
+
+    public func save(_ profile: Profile, for vm: String, password: String?, sshUser: String? = nil) throws {
+        var updated = try updatedProfile(profile, for: vm)
+        if let sshUser { updated[vm]?.sshUser = sshUser }
+        try withUpdatedPassword(password, for: profile.id) { try persist(updated) }
+    }
+
+    public func saveCreatedProfile(_ profile: Profile, for vm: String, password: String?, systemIcon: String? = nil) throws {
+        var updated = try updatedProfile(profile, for: vm, creating: true)
+        updated[vm]?.systemIcon = systemIcon
+        func saveRemovingOldPassword() throws {
+            if let previous = vms[vm]?.profile, previous.id != profile.id, previous.provisioning != nil {
+                try withUpdatedPassword(nil, for: previous.id) { try persist(updated) }
             } else {
-                preferences.profiles.append(profile)
+                try persist(updated)
             }
+        }
+        if let password {
+            try withUpdatedPassword(password, for: profile.id, then: saveRemovingOldPassword)
+        } else {
+            try saveRemovingOldPassword()
         }
     }
 
-    public func save(_ profile: Profile, for vm: String, password: String?) throws {
-        let old = try readPassword(profile.id)
+    public func saveClonedIcon(from source: String, to vm: String) throws {
+        let icon = vms[source]?.systemIcon
+        guard icon != vms[vm]?.systemIcon else { return }
+        var updated = vms
+        updated[vm, default: VMPreferences()].systemIcon = icon
+        try persist(updated)
+    }
+
+    private func updatedProfile(_ profile: Profile, for vm: String, creating: Bool = false) throws -> [String: VMPreferences] {
+        guard creating || vms[vm]?.profile.id == profile.id else { throw ProfileStoreError.unknownVM }
+        guard !profile.containsInlineProvisioningPassword else { throw ProfileStoreError.inlinePassword }
+        var updated = vms
+        updated[vm, default: VMPreferences()].profile = profile
+        return updated
+    }
+
+    private func withUpdatedPassword(_ password: String?, for id: UUID, then operation: () throws -> Void) throws {
+        let old = try readPassword(id)
         if old == password {
-            try save(profile, for: vm)
+            try operation()
             return
         }
-        try writePassword(password, profile.id)
+        try writePassword(password, id)
         do {
-            try save(profile, for: vm)
+            try operation()
         } catch {
-            try writePassword(old, profile.id)
+            try writePassword(old, id)
             throw error
         }
-    }
-
-    @discardableResult
-    public func duplicate(_ id: UUID, for vm: String, name: String) throws -> Profile {
-        guard var copy = vms[vm]?.profiles.first(where: { $0.id == id }) else {
-            throw ProfileStoreError.unknownProfile
-        }
-        copy.id = UUID()
-        copy.name = name
-        let password = copy.provisioning == nil ? nil : try readPassword(id)
-        if let password { try writePassword(password, copy.id) }
-        do {
-            try save(copy, for: vm)
-        } catch {
-            if password != nil { try writePassword(nil, copy.id) }
-            throw error
-        }
-        return copy
-    }
-
-    public func setDefault(_ id: UUID, for vm: String) throws {
-        try edit(vm) { preferences in
-            guard preferences.profiles.contains(where: { $0.id == id }) else { throw ProfileStoreError.unknownProfile }
-            preferences.defaultProfileID = id
-        }
-    }
-
-    public func deleteProfile(_ id: UUID, for vm: String) throws {
-        try edit(vm) { preferences in
-            guard let index = preferences.profiles.firstIndex(where: { $0.id == id }) else {
-                throw ProfileStoreError.unknownProfile
-            }
-            guard preferences.profiles.count > 1 else { throw ProfileStoreError.lastProfile }
-            preferences.profiles.remove(at: index)
-            if preferences.defaultProfileID == id { preferences.defaultProfileID = preferences.profiles[0].id }
-        }
-        try writePassword(nil, id)
     }
 
     public func renameVM(_ old: String, to new: String) throws {
@@ -215,7 +219,7 @@ public final class ProfileStore {
         var updated = vms
         guard let removed = updated.removeValue(forKey: vm) else { return }
         try persist(updated)
-        for profile in removed.profiles { try writePassword(nil, profile.id) }
+        try writePassword(nil, removed.profile.id)
     }
 
     public func setSSHUser(_ user: String, for vm: String) throws {

@@ -1,22 +1,6 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
-    " 副本": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " 副本"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " copy"
-          }
-        }
-      }
-    },
     "%@ · %@": {
       "localizations": {
         "en": {
@@ -105,22 +89,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%lld 台运行中": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 台运行中"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld running"
           }
         }
       }
@@ -327,6 +295,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "DHCP lease"
+          }
+        }
+      }
+    },
+    "Finder 未能打开日志目录。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder 未能打开日志目录。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder couldn’t open the logs folder."
           }
         }
       }
@@ -727,6 +711,22 @@
         }
       }
     },
+    "上次检查": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次检查"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last checked:"
+          }
+        }
+      }
+    },
     "上限": {
       "localizations": {
         "zh-Hans": {
@@ -823,6 +823,22 @@
         }
       }
     },
+    "串口可用于调试 Linux 内核，不需要时可以保持停用。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "串口可用于调试 Linux 内核，不需要时可以保持停用。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave off unless you need a serial console, for example to debug the Linux kernel."
+          }
+        }
+      }
+    },
     "串口路径": {
       "localizations": {
         "zh-Hans": {
@@ -883,6 +899,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "临时调整启动配置"
+          }
+        }
+      }
+    },
+    "为 macOS 虚拟机生成新的随机序列号。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为 macOS 虚拟机生成新的随机序列号。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate a new random serial number for the macOS virtual machine."
           }
         }
       }
@@ -1223,6 +1255,38 @@
         }
       }
     },
+    "保存时为这台虚拟机生成新的随机 MAC 地址。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存时为这台虚拟机生成新的随机 MAC 地址。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate a new random MAC address for this virtual machine when saving."
+          }
+        }
+      }
+    },
+    "保存设置时，密码会存入钥匙串。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存设置时，密码会存入钥匙串。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving these settings stores the password in Keychain."
+          }
+        }
+      }
+    },
     "保存配置时，密码会存入钥匙串。": {
       "localizations": {
         "zh-Hans": {
@@ -1292,7 +1356,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shutdown timeout"
+            "value": "Stop timeout"
           }
         },
         "zh-Hans": {
@@ -1363,6 +1427,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suspendable VMs require all input devices."
+          }
+        }
+      }
+    },
+    "允许挂起时需要启用触控板、鼠标和键盘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许挂起时需要启用触控板、鼠标和键盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Suspend requires the trackpad, mouse, and keyboard"
           }
         }
       }
@@ -1943,22 +2023,6 @@
         }
       }
     },
-    "删除配置": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "删除配置"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete profile"
-          }
-        }
-      }
-    },
     "单位": {
       "localizations": {
         "zh-Hans": {
@@ -2007,6 +2071,22 @@
         }
       }
     },
+    "发现更新后自动下载安装": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现更新后自动下载安装"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download and install updates when available"
+          }
+        }
+      }
+    },
     "取消": {
       "localizations": {
         "zh-Hans": {
@@ -2019,6 +2099,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
+          }
+        }
+      }
+    },
+    "只挂载远程镜像的磁盘，启动的仍是当前虚拟机。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只挂载远程镜像的磁盘，启动的仍是当前虚拟机。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach the remote image’s disk while starting the current VM."
+          }
+        }
+      }
+    },
+    "只能和这台 Mac 及上面的其他虚拟机通信，不能上网。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只能和这台 Mac 及上面的其他虚拟机通信，不能上网。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connects only to this Mac and its VMs, without internet access."
           }
         }
       }
@@ -2071,6 +2183,70 @@
         }
       }
     },
+    "可放行默认被隔离的私有 IPv4 网段。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可放行默认被隔离的私有 IPv4 网段。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow access to private IPv4 ranges that are blocked by default."
+          }
+        }
+      }
+    },
+    "可用 tart ip 查找地址，以便通过 SSH 等工具连接。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用 tart ip 查找地址，以便通过 SSH 等工具连接。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use tart ip to find the VM’s address and connect with tools such as SSH."
+          }
+        }
+      }
+    },
+    "可选择本机的磁盘镜像或 ISO 安装镜像。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选择本机的磁盘镜像或 ISO 安装镜像。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a local disk image or installer ISO."
+          }
+        }
+      }
+    },
+    "可限制虚拟机访问指定的 IPv4 网段。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可限制虚拟机访问指定的 IPv4 网段。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block the VM from reaching specific IPv4 ranges."
+          }
+        }
+      }
+    },
     "同一挂载标签的多个目录必须分别命名": {
       "localizations": {
         "zh-Hans": {
@@ -2083,6 +2259,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Give each folder with the same mount tag a unique name."
+          }
+        }
+      }
+    },
+    "同名虚拟机的磁盘和设置会被替换。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同名虚拟机的磁盘和设置会被替换。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This replaces the disk and settings of the virtual machine with the same name."
           }
         }
       }
@@ -2231,6 +2423,22 @@
         }
       }
     },
+    "启动选项": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动选项"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Options"
+          }
+        }
+      }
+    },
     "启动配置": {
       "localizations": {
         "zh-Hans": {
@@ -2242,7 +2450,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profiles"
+            "value": "Launch Settings"
           }
         }
       }
@@ -2259,6 +2467,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "The launch profile file is invalid."
+          }
+        }
+      }
+    },
+    "启用后可以保存运行现场供稍后恢复。虚拟机将停用音频，且需要保留输入设备。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用后可以保存运行现场供稍后恢复。虚拟机将停用音频，且需要保留输入设备。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspend and resume the running VM. Audio is disabled, and input devices must stay enabled."
+          }
+        }
+      }
+    },
+    "启用后，Command + Tab 等系统快捷键会在虚拟机里生效。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用后，Command + Tab 等系统快捷键会在虚拟机里生效。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When enabled, shortcuts such as Command–Tab act in the VM."
           }
         }
       }
@@ -2327,6 +2567,22 @@
         }
       }
     },
+    "和 Mac 共用网络上网，局域网里的其他设备连不到这台虚拟机。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和 Mac 共用网络上网，局域网里的其他设备连不到这台虚拟机。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shares your Mac’s internet connection. Other devices on the LAN can’t reach this VM."
+          }
+        }
+      }
+    },
     "在 Finder 中显示": {
       "localizations": {
         "zh-Hans": {
@@ -2343,6 +2599,54 @@
         }
       }
     },
+    "在 Linux 虚拟机中手动挂载共享目录时，用这个标签指定目录。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Linux 虚拟机中手动挂载共享目录时，用这个标签指定目录。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this tag to identify the folder when mounting it manually in Linux."
+          }
+        }
+      }
+    },
+    "在下方设置的「磁盘」页挂载 ARM64 安装 ISO。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在下方设置的「磁盘」页挂载 ARM64 安装 ISO。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach an ARM64 installation ISO in the Disks tab below."
+          }
+        }
+      }
+    },
+    "在启动配置的「磁盘」页挂载 ARM64 安装 ISO。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在启动配置的「磁盘」页挂载 ARM64 安装 ISO。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach an ARM64 installation ISO in the Disk tab of Launch Settings."
+          }
+        }
+      }
+    },
     "在基础系统上预装 Xcode 和 Flutter，镜像较大。": {
       "localizations": {
         "zh-Hans": {
@@ -2355,6 +2659,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adds Xcode and Flutter to the base system. The image is larger."
+          }
+        }
+      }
+    },
+    "在宿主机上缓存磁盘数据。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在宿主机上缓存磁盘数据。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache disk data on the host."
           }
         }
       }
@@ -2387,6 +2707,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open in Manager"
+          }
+        }
+      }
+    },
+    "在管理窗口中显示": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在管理窗口中显示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Virtual Machine Manager"
           }
         }
       }
@@ -2631,6 +2967,22 @@
         }
       }
     },
+    "复制 IP 地址": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制 IP 地址"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy IP Address"
+          }
+        }
+      }
+    },
     "复制命令": {
       "localizations": {
         "zh-Hans": {
@@ -2663,18 +3015,34 @@
         }
       }
     },
-    "复制配置": {
+    "外观": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "复制配置"
+            "value": "外观"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Duplicate profile"
+            "value": "Appearance"
+          }
+        }
+      }
+    },
+    "外观与语言": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外观与语言"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance & Language"
           }
         }
       }
@@ -2791,22 +3159,6 @@
         }
       }
     },
-    "存为新配置": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "存为新配置"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save as new profile"
-          }
-        }
-      }
-    },
     "存储": {
       "localizations": {
         "zh-Hans": {
@@ -2883,6 +3235,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "After installing, follow the guide to set the SUID bit or allow passwordless sudo for Softnet so it can create network interfaces."
+          }
+        }
+      }
+    },
+    "安装客户端代理": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装客户端代理"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Guest Agent"
           }
         }
       }
@@ -2979,6 +3347,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "W × H"
+          }
+        }
+      }
+    },
+    "宿主机和虚拟机均需 macOS 27 或更新版本，仅在首次启动时生效。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宿主机和虚拟机均需 macOS 27 或更新版本，仅在首次启动时生效。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires macOS 27 or later on the host and VM. Applies only on the VM’s first boot."
           }
         }
       }
@@ -3143,6 +3527,22 @@
         }
       }
     },
+    "尚未检查": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未检查"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not checked yet"
+          }
+        }
+      }
+    },
     "屏幕共享": {
       "localizations": {
         "zh-Hans": {
@@ -3219,22 +3619,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stopped"
-          }
-        }
-      }
-    },
-    "已分配 %lld / %lld 核 · %@ / %@ GB 内存": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已分配 %lld / %lld 核 · %@ / %@ GB 内存"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allocated %lld / %lld cores · %@ / %@ GB RAM"
           }
         }
       }
@@ -3507,22 +3891,6 @@
         }
       }
     },
-    "建好后，在启动配置中挂载 ARM64 安装 ISO。": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "建好后，在启动配置中挂载 ARM64 安装 ISO。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After creation, attach an ARM64 installer ISO in a launch profile."
-          }
-        }
-      }
-    },
     "建议将 tart 升级到 2.41 或更新版本": {
       "localizations": {
         "zh-Hans": {
@@ -3731,6 +4099,22 @@
         }
       }
     },
+    "恢复会覆盖当前虚拟机的磁盘和设置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复会覆盖当前虚拟机的磁盘和设置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring replaces this virtual machine’s current disk and settings."
+          }
+        }
+      }
+    },
     "恢复会覆盖当前虚拟机的磁盘和配置。": {
       "localizations": {
         "zh-Hans": {
@@ -3907,6 +4291,22 @@
         }
       }
     },
+    "找不到这台虚拟机的设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到这台虚拟机的设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t find the settings for this virtual machine"
+          }
+        }
+      }
+    },
     "找不到这台虚拟机的配置": {
       "localizations": {
         "zh-Hans": {
@@ -3919,22 +4319,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings for this virtual machine could not be found."
-          }
-        }
-      }
-    },
-    "找不到这套启动配置": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "找不到这套启动配置"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This launch profile could not be found."
           }
         }
       }
@@ -4115,6 +4499,22 @@
         }
       }
     },
+    "接入由其他程序创建的串口，便于和调试工具配合。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接入由其他程序创建的串口，便于和调试工具配合。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach a serial console created by another program to use it with debugging tools."
+          }
+        }
+      }
+    },
     "推送": {
       "localizations": {
         "zh-Hans": {
@@ -4211,6 +4611,22 @@
         }
       }
     },
+    "支持复制和拖放。请先在虚拟机中开启「远程登录」。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持复制和拖放。请先在虚拟机中开启「远程登录」。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports copying and drag and drop. Turn on Remote Login in the VM first."
+          }
+        }
+      }
+    },
     "新名称": {
       "localizations": {
         "zh-Hans": {
@@ -4223,22 +4639,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "New name"
-          }
-        }
-      }
-    },
-    "新增配置…": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新增配置…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New profile…"
           }
         }
       }
@@ -4271,22 +4671,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "New…"
-          }
-        }
-      }
-    },
-    "新建启动配置": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New Launch Profile"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新建启动配置"
           }
         }
       }
@@ -4355,22 +4739,6 @@
         }
       }
     },
-    "新配置": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新配置"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New profile"
-          }
-        }
-      }
-    },
     "无效的磁盘占用值 %@": {
       "localizations": {
         "zh-Hans": {
@@ -4387,18 +4755,66 @@
         }
       }
     },
-    "日常": {
+    "无法保存启动配置": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "日常"
+            "value": "无法保存启动配置"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyday"
+            "value": "Couldn’t save launch settings"
+          }
+        }
+      }
+    },
+    "无法保存设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save settings"
+          }
+        }
+      }
+    },
+    "无法保存设置。%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存设置。%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save settings. %@"
+          }
+        }
+      }
+    },
+    "无法显示日志": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法显示日志"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t Show Logs"
           }
         }
       }
@@ -4447,6 +4863,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Display mode"
+          }
+        }
+      }
+    },
+    "显示日志": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示日志"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Logs"
           }
         }
       }
@@ -4527,6 +4959,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "You may need to sign in to your Apple ID and iCloud again."
+          }
+        }
+      }
+    },
+    "更新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
           }
         }
       }
@@ -4851,6 +5299,22 @@
         }
       }
     },
+    "检查更新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查更新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates"
+          }
+        }
+      }
+    },
     "概览": {
       "localizations": {
         "zh-Hans": {
@@ -4931,18 +5395,34 @@
         }
       }
     },
-    "每台虚拟机至少需要一套启动配置": {
+    "此版本尚未配置更新服务": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每台虚拟机至少需要一套启动配置"
+            "value": "此版本尚未配置更新服务"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each virtual machine needs at least one launch profile."
+            "value": "Updates are not configured for this build"
+          }
+        }
+      }
+    },
+    "此版本暂不支持自动安装更新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本暂不支持自动安装更新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic installation is unavailable in this build"
           }
         }
       }
@@ -5087,6 +5567,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "No virtual machines"
+          }
+        }
+      }
+    },
+    "沿用 Tart 的同步设置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿用 Tart 的同步设置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Tart’s synchronization settings."
+          }
+        }
+      }
+    },
+    "沿用 Tart 的磁盘缓存设置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿用 Tart 的磁盘缓存设置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Tart’s disk cache settings."
+          }
+        }
+      }
+    },
+    "浅色": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅色"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "深色": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
           }
         }
       }
@@ -5315,18 +5859,66 @@
         }
       }
     },
-    "用启动配置启动": {
+    "用 SSH 连接": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用启动配置启动"
+            "value": "用 SSH 连接"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start with profile"
+            "value": "Connect via SSH"
+          }
+        }
+      }
+    },
+    "用临时设置启动": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用临时设置启动"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with Temporary Settings"
+          }
+        }
+      }
+    },
+    "用临时设置启动…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用临时设置启动…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with Temporary Settings…"
+          }
+        }
+      }
+    },
+    "用屏幕共享连接": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用屏幕共享连接"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect via Screen Sharing"
           }
         }
       }
@@ -5343,6 +5935,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Username"
+          }
+        }
+      }
+    },
+    "用所选文件的内容替换虚拟机磁盘，原磁盘内容会被覆盖。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用所选文件的内容替换虚拟机磁盘，原磁盘内容会被覆盖。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected file replaces the contents of the virtual machine’s disk."
+          }
+        }
+      }
+    },
+    "由系统虚拟化框架决定是否缓存磁盘数据。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由系统虚拟化框架决定是否缓存磁盘数据。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let the system virtualization framework decide whether to cache disk data."
           }
         }
       }
@@ -5395,6 +6019,22 @@
         }
       }
     },
+    "目标名称已有保存的虚拟机设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标名称已有保存的虚拟机设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual machine settings already exist for the new name"
+          }
+        }
+      }
+    },
     "目标名称已有虚拟机配置": {
       "localizations": {
         "zh-Hans": {
@@ -5407,6 +6047,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "VM settings already exist under the destination name."
+          }
+        }
+      }
+    },
+    "直接使用本机的磁盘或分区，需要该设备的访问权限。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接使用本机的磁盘或分区，需要该设备的访问权限。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a local drive or partition directly. Access to the device is required."
+          }
+        }
+      }
+    },
+    "直接接入所选网卡所在的局域网，拿到自己的 IP，局域网里的设备可以直接访问它。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接接入所选网卡所在的局域网，拿到自己的 IP，局域网里的设备可以直接访问它。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joins the selected interface’s LAN directly, gets its own IP, and is reachable from that LAN."
+          }
+        }
+      }
+    },
+    "硬件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardware"
+          }
+        }
+      }
+    },
+    "硬件和其他设置均未保存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件和其他设置均未保存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neither the hardware changes nor the other settings were saved."
+          }
+        }
+      }
+    },
+    "硬件和其他设置均未保存。%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件和其他设置均未保存。%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neither the hardware changes nor the other settings were saved. %@"
+          }
+        }
+      }
+    },
+    "硬件已保存。存储位置已更换，其他设置未保存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件已保存。存储位置已更换，其他设置未保存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardware changes were saved. The storage location changed before the other settings could be saved."
+          }
+        }
+      }
+    },
+    "硬件已保存，其他设置未保存。%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件已保存，其他设置未保存。%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardware changes were saved. Other settings were not saved. %@"
+          }
+        }
+      }
+    },
+    "硬件未能完整保存，其他设置未保存。%@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件未能完整保存，其他设置未保存。%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some hardware changes may have been applied. Other settings were not saved. %@"
           }
         }
       }
@@ -5519,6 +6287,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "The disk can only grow. Its current capacity is %lld GB."
+          }
+        }
+      }
+    },
+    "磁盘容量只能增大，当前为 %lld GB。其他设置未保存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘容量只能增大，当前为 %lld GB。其他设置未保存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk capacity can only increase from its current size of %lld GB. Other settings were not saved."
+          }
+        }
+      }
+    },
+    "磁盘容量只能调大，以免丢失数据。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘容量只能调大，以免丢失数据。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk capacity can only be increased to avoid data loss."
           }
         }
       }
@@ -5763,6 +6563,38 @@
         }
       }
     },
+    "简体中文": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "简体中文"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simplified Chinese"
+          }
+        }
+      }
+    },
+    "立即重新打开": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即重新打开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen Now"
+          }
+        }
+      }
+    },
     "等待地址": {
       "localizations": {
         "zh-Hans": {
@@ -5775,6 +6607,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Waiting for address"
+          }
+        }
+      }
+    },
+    "等待数据实际写入存储设备后再完成同步。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待数据实际写入存储设备后再完成同步。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waits until the data is written to storage before completing the sync."
           }
         }
       }
@@ -5982,7 +6830,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit launch profile"
+            "value": "Edit Launch Settings"
           }
         }
       }
@@ -5998,7 +6846,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit launch profile…"
+            "value": "Edit Launch Settings…"
           }
         }
       }
@@ -6067,6 +6915,22 @@
         }
       }
     },
+    "能上网，但默认不能访问局域网里的其他设备，隔离更严。需要先安装 Softnet。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能上网，但默认不能访问局域网里的其他设备，隔离更严。需要先安装 Softnet。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For tighter isolation, blocks LAN access by default but allows internet. Requires Softnet."
+          }
+        }
+      }
+    },
     "自动": {
       "localizations": {
         "zh-Hans": {
@@ -6079,6 +6943,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatic"
+          }
+        }
+      }
+    },
+    "自动下载并安装": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动下载并安装"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download and install automatically"
           }
         }
       }
@@ -6111,6 +6991,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Find automatically"
+          }
+        }
+      }
+    },
+    "自动检查更新": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动检查更新"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for updates automatically"
           }
         }
       }
@@ -6291,6 +7187,38 @@
         }
       }
     },
+    "虚拟机停止后才能修改硬件": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机停止后才能修改硬件"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the virtual machine to change its hardware"
+          }
+        }
+      }
+    },
+    "虚拟机停止后才能修改硬件。其他设置未保存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机停止后才能修改硬件。其他设置未保存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the virtual machine to change its hardware. Other settings were not saved."
+          }
+        }
+      }
+    },
     "虚拟机名称": {
       "localizations": {
         "zh-Hans": {
@@ -6371,6 +7299,38 @@
         }
       }
     },
+    "虚拟机用这个标签识别要挂载的共享目录。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机用这个标签识别要挂载的共享目录。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The VM uses this tag to identify the shared folder to mount."
+          }
+        }
+      }
+    },
+    "虚拟机的存储位置已更换，无法保存设置。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机的存储位置已更换，无法保存设置。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The virtual machine storage location changed. Settings were not saved."
+          }
+        }
+      }
+    },
     "虚拟机窗口": {
       "localizations": {
         "zh-Hans": {
@@ -6383,6 +7343,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Virtual machine window"
+          }
+        }
+      }
+    },
+    "虚拟机窗口大小变化时，自动调整系统分辨率。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机窗口大小变化时，自动调整系统分辨率。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically adjust the guest resolution when the virtual machine window is resized."
           }
         }
       }
@@ -6415,6 +7391,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Virtual Machine Manager"
+          }
+        }
+      }
+    },
+    "虚拟机设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Machine Settings"
+          }
+        }
+      }
+    },
+    "虚拟机设置文件格式不正确": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚拟机设置文件格式不正确"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The virtual machine settings file has an invalid format"
           }
         }
       }
@@ -6515,18 +7523,50 @@
         }
       }
     },
-    "设为默认": {
+    "让 Linux 虚拟机运行 Intel 程序，虚拟机内仍需配置 Rosetta。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "设为默认"
+            "value": "让 Linux 虚拟机运行 Intel 程序，虚拟机内仍需配置 Rosetta。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set as default"
+            "value": "Run Intel software in a Linux VM. Set up Rosetta inside the VM as well."
+          }
+        }
+      }
+    },
+    "让磁盘访问绕过宿主机的缓存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让磁盘访问绕过宿主机的缓存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bypass the host cache for disk access."
+          }
+        }
+      }
+    },
+    "让这台虚拟机也能运行使用硬件虚拟化的虚拟机。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让这台虚拟机也能运行使用硬件虚拟化的虚拟机。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run hardware-virtualized VMs inside this VM."
           }
         }
       }
@@ -6579,6 +7619,22 @@
         }
       }
     },
+    "设置…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        }
+      }
+    },
     "设置用户账户": {
       "localizations": {
         "zh-Hans": {
@@ -6591,6 +7647,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Configure user account"
+          }
+        }
+      }
+    },
+    "该名称已有保存的虚拟机设置": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该名称已有保存的虚拟机设置"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual machine settings are already saved under that name"
           }
         }
       }
@@ -6623,6 +7695,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "This name is already in use"
+          }
+        }
+      }
+    },
+    "语言": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
           }
         }
       }
@@ -6803,6 +7891,22 @@
         }
       }
     },
+    "请求将数据同步到存储设备，但无法保证已写入。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求将数据同步到存储设备，但无法保证已写入。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests a sync to storage without guaranteeing that the data has been written."
+          }
+        }
+      }
+    },
     "请输入 SSH 用户名。": {
       "localizations": {
         "zh-Hans": {
@@ -6895,22 +7999,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a remote image name"
-          }
-        }
-      }
-    },
-    "请输入配置名称": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请输入配置名称"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter a profile name."
           }
         }
       }
@@ -7071,6 +8159,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fit resolution to window"
+          }
+        }
+      }
+    },
+    "跟随系统": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随系统"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
           }
         }
       }
@@ -7251,6 +8355,22 @@
         }
       }
     },
+    "还没有可用的更新信息": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有可用的更新信息"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update information is not available yet"
+          }
+        }
+      }
+    },
     "还没有登录镜像仓库。": {
       "localizations": {
         "zh-Hans": {
@@ -7279,6 +8399,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No cached images."
+          }
+        }
+      }
+    },
+    "这些设置只用于这次启动，不会保存。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些设置只用于这次启动，不会保存。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These settings apply to this launch only and won’t be saved."
           }
         }
       }
@@ -7539,18 +8675,18 @@
         }
       }
     },
-    "配置名称": {
+    "通过网络挂载块设备，地址包含服务器和要使用的磁盘。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "配置名称"
+            "value": "通过网络挂载块设备，地址包含服务器和要使用的磁盘。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profile name"
+            "value": "Attach a network block device. Specify the server and disk in the URL."
           }
         }
       }
@@ -7603,6 +8739,22 @@
         }
       }
     },
+    "重新打开 Tartkit 后生效": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开 Tartkit 后生效"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen Tartkit to apply"
+          }
+        }
+      }
+    },
     "重新生成序列号": {
       "localizations": {
         "zh-Hans": {
@@ -7615,6 +8767,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Generate a new serial number"
+          }
+        }
+      }
+    },
+    "重试": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
           }
         }
       }
@@ -7807,6 +8975,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Randomize"
+          }
+        }
+      }
+    },
+    "需在虚拟机内安装 spice-vdagent。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需在虚拟机内安装 spice-vdagent。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install spice-vdagent inside the VM."
+          }
+        }
+      }
+    },
+    "需在虚拟机内安装 tart-guest-agent。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需在虚拟机内安装 tart-guest-agent。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install tart-guest-agent inside the VM."
           }
         }
       }

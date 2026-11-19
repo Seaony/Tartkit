@@ -10,7 +10,8 @@ import TartCore
                               diskFormat: "raw", display: "1440x900pt", macAddress: "86:44:0f:12:49:26", state: .stopped)
         let json = #"{"cpuCountMin":2,"memorySizeMin":4294967296,"displayRefit":true}"#
         let config = try JSONDecoder().decode(VMConfig.self, from: Data(json.utf8))
-        var randomDraft = HardwareDraft(detail: detail, config: config, sshUser: "admin")
+        let hardware = HardwareDraft(detail: detail, config: config, sshUser: "admin")
+        var randomDraft = hardware
         randomDraft.randomMAC = true
         model.details[vm.name] = detail
         for dark in [false, true] {
@@ -18,10 +19,12 @@ import TartCore
             try DevelopmentPreview.saveNative(OverviewView(model: model, vm: vm, configuration: config)
                 .padding(Space.xl).frame(width: 520).background(TartkitTheme.background),
                 to: directory.appending(path: "overview-\(suffix).png"), dark: dark)
-            try DevelopmentPreview.saveNative(HardwareEditor(model: model, vm: vm, detail: detail, configuration: config),
-                to: directory.appending(path: "hardware-\(suffix).png"), dark: dark)
-            try DevelopmentPreview.saveNative(HardwareEditor(model: model, vm: vm, draft: randomDraft),
-                to: directory.appending(path: "hardware-random-\(suffix).png"), dark: dark)
+            for (name, draft) in [("hardware", hardware), ("hardware-random", randomDraft)] {
+                try DevelopmentPreview.saveNative(
+                    HardwareSettingsPage(model: model, vm: vm, draft: .constant(draft), editable: true)
+                        .padding(28).frame(width: 576).background(TartkitTheme.background),
+                    to: directory.appending(path: "\(name)-\(suffix).png"), dark: dark)
+            }
             try DevelopmentPreview.saveNative(HardwareChangeConfirmation(replacesDisk: true, resetsSerial: true) {},
                 to: directory.appending(path: "hardware-confirm-\(suffix).png"), dark: dark)
             try DevelopmentPreview.saveNative(ResolverView(model: model, vm: vm, resolver: .constant("dhcp"),

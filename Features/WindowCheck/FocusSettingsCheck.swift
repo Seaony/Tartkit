@@ -20,7 +20,13 @@ enum FocusSettingsCheck {
         return model
     }()
 
-    private static let destination = URL(filePath: "/tmp/tartkit-ui-preview/fix-focus-settings", directoryHint: .isDirectory)
+    static var onlyGeneral: Bool { ProcessInfo.processInfo.environment["TARTKIT_CHECK_SCREEN"] == "general" }
+    private static var onlyUpdates: Bool { ProcessInfo.processInfo.environment["TARTKIT_CHECK_SCREEN"] == "updates" }
+    private static var destination: URL {
+        let output = ProcessInfo.processInfo.environment["TARTKIT_CHECK_OUTPUT"]
+        return URL(filePath: output ?? (onlyGeneral ? "/tmp/tartkit-ui-preview/profile-form" : "/tmp/tartkit-ui-preview/fix-focus-settings"),
+            directoryHint: .isDirectory)
+    }
 
     static func run() async throws {
         guard CommandLine.arguments.contains("--check-focus-settings") else { return }
@@ -57,7 +63,9 @@ enum FocusSettingsCheck {
             let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             NSApp.appearance = appearance
             settings.appearance = appearance
+            if let appearance = ProcessInfo.processInfo.environment["TARTKIT_CHECK_APPEARANCE"], appearance != suffix { continue }
             for (index, key) in ["general", "storage", "about"].enumerated() {
+                if (onlyGeneral && key != "general") || (onlyUpdates && key == "storage") { continue }
                 defaults.set(key, forKey: "settings.selectedTab")
                 try await Task.sleep(for: .milliseconds(280))
                 guard let toolbar = settings.toolbar, toolbar.isVisible, !toolbar.items.isEmpty else {
@@ -69,33 +77,48 @@ enum FocusSettingsCheck {
                       settings.title == labels[index], abs(settings.frame.width - 560) < 1
                 else { throw error("设置工具栏的当前选择与页面不一致：\(key)") }
                 print("原生工具栏 \(labels.joined(separator: " / "))，选中 \(settings.title)。")
+                if key == "general" { try verifyNoTextFocus(settings) }
                 try capture(settings, name: "settings-\(key)-\(suffix)", front: front)
-                if !dark && index == 0 {
-                    try await checkInitialTextFocus(settings)
-                    try checkFront(front)
-                }
             }
-            try await checkPanel(dark: dark, front: front)
+            if !onlyGeneral && !onlyUpdates { try await checkPanel(dark: dark, front: front) }
+        }
+        defaults.set("general", forKey: "settings.selectedTab")
+        try await Task.sleep(for: .milliseconds(280))
+        try await checkTextFocusByTab(settings)
+        if onlyUpdates {
+            let updates = model.updates
+            updates.setAutomaticallyChecksForUpdates(false)
+            updates.setAutomaticallyDownloadsUpdates(true)
+            updates.checkForUpdates()
+            guard !updates.automaticallyChecksForUpdates, updates.automaticallyDownloadsUpdates,
+                  updates.lastUpdateCheckDate != nil, updates.message != nil else {
+                throw error("自动更新控件或手动检查状态未更新")
+            }
+            print("离线准备状态中，更新开关和手动检查结果均可更新。")
         }
         try checkFront(front)
         print("全部截图完成，前台 PID \(front)。")
     }
 
-    private static func checkInitialTextFocus(_ window: NSWindow) async throws {
-        func isFieldEditor() -> Bool {
-            guard let editor = window.firstResponder as? NSTextView else { return false }
-            return editor.isFieldEditor
-        }
-        guard !isFieldEditor(), !(window.firstResponder is NSTextField) else {
+    private static func fieldEditor(_ window: NSWindow) -> NSTextView? {
+        guard let editor = window.firstResponder as? NSTextView, editor.isFieldEditor else { return nil }
+        return editor
+    }
+
+    private static func verifyNoTextFocus(_ window: NSWindow) throws {
+        guard fieldEditor(window) == nil, !(window.firstResponder is NSTextField) else {
             throw error("设置首次显示时已有输入框取得焦点")
         }
+    }
+
+    private static func checkTextFocusByTab(_ window: NSWindow) async throws {
         // 只让本窗口沿自己的 Tab 顺序移动，不投递键盘事件。
         var visited = Set<ObjectIdentifier>()
         while let responder = window.firstResponder, visited.insert(ObjectIdentifier(responder)).inserted {
             window.selectNextKeyView(nil)
-            if isFieldEditor() { break }
+            if fieldEditor(window) != nil { break }
         }
-        guard isFieldEditor(), let editor = window.firstResponder else { throw error("Tab 顺序未抵达路径输入框") }
+        guard let editor = fieldEditor(window) else { throw error("Tab 顺序未抵达路径输入框") }
         try await Task.sleep(for: .milliseconds(120))
         guard window.firstResponder === editor else { throw error("设置取走了主动选中的输入焦点") }
         print("通用页初开无输入焦点，Tab 顺序可进入路径输入框并保持编辑焦点。")
@@ -164,8 +187,11 @@ enum FocusSettingsCheck {
     }
 
     private static func checkFront(_ front: pid_t) throws {
-        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == front,
-              !NSApp.isActive else { throw error("验收期间前台发生变化，已停止") }
+        guard let observed = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              observed != ProcessInfo.processInfo.processIdentifier,
+              !NSApp.isActive, onlyGeneral || onlyUpdates || observed == front else {
+            throw error("验收进程成为前台或无法验证前台，已停止")
+        }
     }
 
     private static func error(_ text: String) -> NSError {

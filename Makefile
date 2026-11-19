@@ -18,4 +18,4 @@ format:
 
 run: build
 	@swift scripts/stop-development-app.swift
-	open -gj "$(APP)"
+	open -g "$(APP)"

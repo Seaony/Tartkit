@@ -19,12 +19,8 @@ enum ProfilePreview {
                                        runningMACs: [])
         model.machines = [vm]
         try model.store?.reconcile(names: [vm.name], macAddresses: [vm.name: context.macAddress])
-        var recovery = Profile()
-        recovery.name = "恢复模式"
-        recovery.recovery = true
-        try model.store?.save(recovery, for: vm.name)
         let profile = model.profile(for: vm.name)
-        model.editProfile(vm.name, profile: profile, temporary: false)
+        model.editProfile(vm.name, temporary: false)
 
         var windows: [AnyView] = [], basic: [AnyView] = [], advanced: [AnyView] = []
         func save(_ name: String, _ view: some View) throws {
@@ -42,15 +38,6 @@ enum ProfilePreview {
             }
         }
 
-        if aligned {
-            let creator = AppModel(profileFile: scratch.appending(path: "new-profiles.json"))
-            creator.machines = [vm]
-            creator.editProfile(vm.name, profile: nil, temporary: false)
-            var draft = profile
-            draft.name = "新配置"
-            try save("create", ProfileEditor(model: creator, previewProfile: draft, previewContext: context)
-                .frame(width: 576))
-        }
         try save("editor", ProfileEditor(model: model, previewProfile: profile, previewContext: context)
             .frame(width: 576))
         var conflict = profile
@@ -58,7 +45,6 @@ enum ProfilePreview {
         conflict.extraArguments = ["--vnc-experimental"]
         try save("conflict", ProfileEditor(model: model, previewProfile: conflict, previewContext: context)
             .frame(width: 576))
-        try save("profiles", ProfilesView(model: model, vm: vm).padding(Space.margin).frame(width: 560, height: 222))
         for tab in ["display", "boot", "network", "sharing", "disks", "devices", "advanced"] {
             var fixture = profile
             var host = context

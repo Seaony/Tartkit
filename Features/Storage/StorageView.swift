@@ -247,7 +247,7 @@ struct StorageConfirmation: View {
             }
             EditorActionBar(onCancel: { dismiss() }) {
                 Spacer()
-                Button(role: .destructive, action: approve) { Label { Text("清理虚拟机") } icon: { PhIcon(.trash, size: 14) } }
+                Button(role: .destructive, action: approve) { Label { Text("清理虚拟机") } icon: { SolarIcon(.trash, size: 14) } }
                     .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction)
             }
         }.frame(width: 500).frame(maxHeight: 680).fixedSize(horizontal: false, vertical: true)

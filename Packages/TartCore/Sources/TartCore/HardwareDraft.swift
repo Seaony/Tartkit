@@ -1,6 +1,6 @@
 import Foundation
 
-public struct HardwareDraft: Sendable {
+public struct HardwareDraft: Equatable, Sendable {
     public let detail: VMDetail
     public let config: VMConfig
     public var cpu: Int

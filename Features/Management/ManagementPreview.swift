@@ -59,7 +59,9 @@ import TartCore
             try AlignmentPreview.save(
                 ManagerView(model: model, offline: true, previewConfig: config).frame(width: 900, height: 620),
                 name: "manager", dark: dark)
-            let hardware = HardwareEditor(model: model, vm: vm, detail: detail, configuration: config)
+            let draft = HardwareDraft(detail: detail, config: config, sshUser: "admin")
+            let hardware = HardwareSettingsPage(model: model, vm: vm, draft: .constant(draft), editable: true)
+                .padding(28).frame(width: 576).background(TartkitTheme.background)
             let confirmed = HardwareChangeConfirmation(replacesDisk: true, resetsSerial: true) {}
             let rename = VMNameConfirmation(renaming: true, targets: [ubuntu.name], input: .constant("ubuntu-work"),
                                             context: model.commandContext, cancel: {}, approve: {})

@@ -5,6 +5,9 @@ options:
   developmentLanguage: zh-Hans
   knownRegions: [zh-Hans, en, Base]
 packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
   TartCore:
     path: Packages/TartCore
 settings:
@@ -19,6 +22,9 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     CODE_SIGN_IDENTITY: "-"
     OTHER_CODE_SIGN_FLAGS: "--options runtime"
+  configs:
+    Release:
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 targets:
   Tartkit:
     type: application
@@ -37,6 +43,7 @@ targets:
       - path: docs/THIRD_PARTY_NOTICES.md
         buildPhase: resources
     dependencies:
+      - package: Sparkle
       - package: TartCore
         product: TartCore
       - target: RunMonitor
@@ -54,10 +61,22 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.seaony.Tartkit
         CODE_SIGN_ENTITLEMENTS: App/Tartkit.entitlements
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_LSUIElement: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Tartkit
+        GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: Tartkit
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: "26.0"
+        LSUIElement: true
+        SUFeedURL: https://github.com/Seaony/Tartkit/releases/latest/download/appcast.xml
+        SUPublicEDKey: FnPUWAEY6WKwo0yvQLOBvEt7xjuhAabwNu1Y9QalNQc=
+        SURequireSignedFeed: true
+        SUVerifyUpdateBeforeExtraction: true
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
   RunMonitor:
     type: tool
     platform: macOS

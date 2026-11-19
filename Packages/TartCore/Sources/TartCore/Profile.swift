@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Profile: Identifiable, Codable, Equatable, Sendable {
+public struct Profile: Codable, Equatable, Sendable {
     public enum Display: String, Codable, CaseIterable, Sendable { case window, headless, vnc, experimental }
     public struct Network: Codable, Equatable, Sendable {
         public enum Mode: String, Codable, CaseIterable, Sendable { case nat, bridged, host, softnet }
@@ -57,7 +57,6 @@ public struct Profile: Identifiable, Codable, Equatable, Sendable {
     }
 
     public var id = UUID()
-    public var name = "日常"
     public var display = Display.window
     public var captureSystemKeys = false
     public var recovery = false

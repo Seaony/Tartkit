@@ -1,6 +1,6 @@
 # Tartkit 系统图标
 
-`src/icons.js` 包含新建虚拟机窗口的 14 个图形。macOS 和三个 Linux 发行版共用显示器底座，Ubuntu 24.04 与 22.04 共用一份资源。`manifest.json` 记录各图形的默认色，色值和深色提亮方法沿用 Diskit。引擎和原生导出适配器沿用 Diskit 类型图标的实现，版权声明见 `LICENSE`。
+`src/icons.js` 包含系统与虚拟机来源的 15 个图形。macOS、通用 Linux 和三个 Linux 发行版共用显示器底座，Ubuntu 24.04 与 22.04 共用一份资源。通用 Linux 用青瓷色底座和企鹅剪影，供未记录发行版的虚拟机使用。`manifest.json` 记录各图形的默认色，色值和深色提亮方法沿用 Diskit。引擎和原生导出适配器沿用 Diskit 类型图标的实现，版权声明见 `LICENSE`。
 
 ## 重新导出
 

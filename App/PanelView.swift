@@ -2,13 +2,13 @@ import SwiftUI
 import TartCore
 
 struct PanelIconButton: View {
-    var icon: PhIconName
+    var icon: SolarIconName
     var title: LocalizedStringKey
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            PhIcon(icon, size: 16)
+            SolarIcon(icon, size: 16)
                 .frame(width: 28, height: 28)
                 .contentShape(Rectangle())
         }
@@ -48,9 +48,6 @@ struct PanelView: View {
     var offline = false
     var layoutOverride: Bool?
     var isList: Bool { layoutOverride ?? list }
-    var running: [VM] { model.machines.filter(\.running) }
-    var allocatedCPU: Int { running.compactMap { model.details[$0.name]?.cpu }.reduce(0,+) }
-    var allocatedMemory: Int { running.compactMap { model.details[$0.name]?.memoryMB }.reduce(0,+) }
 
     private var selectedVM: VM? {
         guard let selection, visibleNames?.contains(selection) != false else { return nil }
@@ -78,12 +75,6 @@ struct PanelView: View {
                             if let selection { reader.scrollTo(selection) }
                         }
                 }
-            }
-            if !running.isEmpty {
-                Text("已分配 \(allocatedCPU) / \(model.hostCPU) 核 · \(gigabytes(allocatedMemory)) / \(gigabytes(model.hostMemory)) GB 内存")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(allocatedMemory * 4 > model.hostMemory * 3 ? TartkitTheme.warning : TartkitTheme.secondaryText)
-                    .padding(.horizontal, Space.lg).padding(.bottom, Space.sm).frame(maxWidth: .infinity, alignment: .leading)
             }
             TartkitSeparator()
             panelFooter
@@ -186,25 +177,19 @@ struct PanelView: View {
     private var panelHeader: some View {
         HStack(spacing: Space.sm) {
             TartkitAppIcon(size: 20).clipShape(.rect(cornerRadius: 5))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: "Tartkit").font(.system(size: 14, weight: .semibold))
-                if !running.isEmpty {
-                    Text("\(running.count) 台运行中")
-                        .font(.system(size: 10)).foregroundStyle(TartkitTheme.secondaryText)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(verbatim: "Tartkit").font(.system(size: 14, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
             if model.installation != nil {
                 HStack(spacing: 2) {
-                    layoutButton(listLayout: false, image: "ph-squares-four-fill", title: "卡片视图")
-                    layoutButton(listLayout: true, image: "ph-rows-fill", title: "列表视图")
+                    layoutButton(listLayout: false, icon: .grid, title: "卡片视图")
+                    layoutButton(listLayout: true, icon: .list, title: "列表视图")
                 }
                 .padding(2)
                 .background(TartkitTheme.surface, in: .rect(cornerRadius: 7))
                 .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(TartkitTheme.border, lineWidth: 0.5) }
 
                 Button { openTransfer("create") } label: {
-                    Image(decorative: "ph-plus-bold").resizable().scaledToFit().frame(width: 15, height: 15)
+                    SolarIcon(.plus, size: 15)
                         .foregroundStyle(TartkitTheme.actionText)
                         .frame(width: 26, height: 26)
                         .background(TartkitTheme.accent, in: .rect(cornerRadius: 7))
@@ -217,10 +202,10 @@ struct PanelView: View {
         .padding(.horizontal, Space.lg).padding(.top, Space.md).padding(.bottom, 10)
     }
 
-    private func layoutButton(listLayout: Bool, image: String, title: LocalizedStringKey) -> some View {
+    private func layoutButton(listLayout: Bool, icon: SolarIconName, title: LocalizedStringKey) -> some View {
         let active = isList == listLayout
         return Button { list = listLayout } label: {
-            Image(decorative: image).resizable().scaledToFit().frame(width: 13, height: 13)
+            SolarIcon(icon, size: 13)
                 .foregroundStyle(active ? TartkitTheme.primaryText : TartkitTheme.tertiaryText)
                 .frame(width: 26, height: 22)
                 .background(active ? TartkitTheme.segmentSelected : .clear, in: .rect(cornerRadius: 5))
@@ -237,9 +222,9 @@ struct PanelView: View {
                 .font(.system(size: 11)).monospacedDigit().foregroundStyle(TartkitTheme.tertiaryText)
                 .padding(.leading, Space.xs)
             Spacer(minLength: Space.xs)
-            Button { open("settings") } label: { PhIcon(.gear, size: 16) }
+            Button { open("settings") } label: { SolarIcon(.gear, size: 16) }
                 .help("设置").accessibilityLabel("设置")
-            Button { NSApp.terminate(nil) } label: { PhIcon(.power, size: 16) }
+            Button { NSApp.terminate(nil) } label: { SolarIcon(.power, size: 16) }
                 .help("退出").accessibilityLabel("退出")
         }
         .buttonStyle(FlatIconButtonStyle())
@@ -260,7 +245,7 @@ struct PanelView: View {
                 }
             } else if model.machines.isEmpty {
                 VStack(spacing: Space.sm) {
-                    PhIcon(.cube, size: 30)
+                    SolarIcon(.cube, size: 30)
                         .foregroundStyle(TartkitTheme.locationColor("blue"))
                         .frame(width: 54, height: 54)
                         .background(TartkitTheme.surface, in: .rect(cornerRadius: Radius.card))
@@ -321,37 +306,71 @@ struct PanelView: View {
     @ViewBuilder var rows: some View {
         ForEach(model.machines) { vm in
             let detail = model.details[vm.name]
-            VMPanelItem(name: vm.name, os: detail?.os ?? "", state: vm.state, busy: model.busy.contains(vm.name),
-                        failure: model.failures[vm.name], profile: model.profile(for: vm.name).name,
+            VMPanelItem(name: vm.name, iconName: model.systemIconName(for: vm.name), state: vm.state, busy: model.busy.contains(vm.name),
+                        failure: model.failures[vm.name],
                         ip: model.ips[vm.name], resources: detail.map { String(localized: "\($0.cpu) 核 \(gigabytes($0.memoryMB)) GB") },
                         grid: !isList, selected: selection == vm.name, keyboardFocused: keyboardNavigating && focusedVM == vm.name,
                         rowFocus: $focusedVM, showsDivider: vm.name != model.machines.first?.name,
                         primary: { keyboardNavigating = false; selection = vm.name; primary(vm) },
                         control: { keyboardNavigating = false; selection = vm.name; Task { if vm.running { await model.stop(vm) } else { await model.start(vm) } } })
                 .contextMenu {
-                    Menu("用启动配置启动") {
-                        ForEach(model.store?.vms[vm.name]?.profiles ?? [model.profile(for: vm.name)]) { p in
-                            Button(p.userFacingName) { Task { await model.start(vm, profile: p) } }
-                        }
-                    }.disabled(vm.running)
-                    Button("停止") { Task { await model.stop(vm) } }.disabled(!vm.running)
-                    Button("强制停止") { Task { await model.stop(vm, force: true) } }.disabled(!vm.running)
-                    Button("挂起") { Task { await model.stop(vm, suspend: true) } }
-                        .disabled(model.processes[vm.name]?.suspendable != true)
-                        .help("需用可挂起配置启动")
-                    Divider()
-                    Button("复制 IP") { if let ip = model.ips[vm.name] { AppConnections.copy(ip) } }.disabled(model.ips[vm.name] == nil)
-                    Button("SSH 连接") {
-                        if let ip = model.ips[vm.name] { model.perform { try AppConnections.ssh(user: model.store?.vms[vm.name]?.sshUser ?? "admin", ip: ip) } }
-                    }.disabled(model.ips[vm.name] == nil)
-                    Button("屏幕共享连接") {
-                        if let ip = model.ips[vm.name] { model.perform { try AppConnections.screenSharing(ip: ip) } }
-                    }.disabled(model.ips[vm.name] == nil)
-                    Divider()
-                    Button("在管理窗口中打开") { model.selected = vm.name; open("manager") }
-                    Button("编辑启动配置…") { model.selected = vm.name; model.editProfile(vm.name, profile:model.profile(for:vm.name),temporary:false); open("profile") }
+                    let groups = PanelVMAction.groups(state: vm.state, busy: model.busy.contains(vm.name),
+                        hasAddress: model.ips[vm.name] != nil, canSuspend: model.processes[vm.name]?.suspendable == true)
+                    ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
+                        if index > 0 { Divider() }
+                        ForEach(group, id: \.self) { action in vmMenuAction(action, vm: vm) }
+                    }
                 }
                 .transition(.vmPanelItem(reduceMotion: reduceMotion))
+        }
+    }
+
+    @ViewBuilder private func vmMenuAction(_ action: PanelVMAction, vm: VM) -> some View {
+        switch action {
+        case .start, .resume:
+            TartkitMenuAction(action == .start ? "启动" : "恢复", icon: .play) {
+                keyboardNavigating = false
+                selection = vm.name
+                Task { await model.start(vm) }
+            }
+        case .temporary:
+            TartkitMenuAction("用临时设置启动…", icon: .tuning) {
+                model.selected = vm.name
+                model.editProfile(vm.name, temporary: true)
+                open("profile")
+            }
+        case .stop:
+            TartkitMenuAction("停止", icon: .stop) { Task { await model.stop(vm) } }
+        case .forceStop:
+            TartkitMenuAction("强制停止", icon: .forceStop) { Task { await model.stop(vm, force: true) } }
+        case .suspend:
+            TartkitMenuAction("挂起", icon: .pause) { Task { await model.stop(vm, suspend: true) } }
+        case .copyIP:
+            TartkitMenuAction("复制 IP 地址", icon: .copy) {
+                if let ip = model.ips[vm.name] { AppConnections.copy(ip) }
+            }
+        case .ssh:
+            TartkitMenuAction("用 SSH 连接", icon: .terminal) {
+                guard let ip = model.ips[vm.name] else { return }
+                model.perform { try AppConnections.ssh(user: model.store?.vms[vm.name]?.sshUser ?? "admin", ip: ip) }
+            }
+        case .screenSharing:
+            TartkitMenuAction("用屏幕共享连接", icon: .screencast) {
+                guard let ip = model.ips[vm.name] else { return }
+                model.perform { try AppConnections.screenSharing(ip: ip) }
+            }
+        case .manager:
+            TartkitMenuAction("在管理窗口中显示", icon: .appWindow) { model.selected = vm.name; open("manager") }
+        case .settings:
+            TartkitMenuAction("设置…", icon: .gear) {
+                model.selected = vm.name
+                model.editProfile(vm.name, temporary: false)
+                open("profile")
+            }
+        case .delete:
+            TartkitMenuAction("删除…", icon: .trash, role: .destructive) {
+                if model.requestManagerDeletion(vm.name) { open("manager") }
+            }
         }
     }
 
@@ -363,6 +382,26 @@ struct PanelView: View {
     }
 
     static let installCommand = "brew install cirruslabs/cli/tart"
+}
+
+enum PanelVMAction: Hashable {
+    case start, temporary, resume, stop, forceStop, suspend, copyIP, ssh, screenSharing, manager, settings, delete
+
+    static func groups(state: VMState, busy: Bool, hasAddress: Bool, canSuspend: Bool) -> [[Self]] {
+        let power: [Self]
+        if busy {
+            power = []
+        } else {
+            switch state {
+            case .stopped: power = [.start, .temporary]
+            case .running: power = canSuspend ? [.stop, .forceStop, .suspend] : [.stop, .forceStop]
+            case .suspended: power = [.resume]
+            }
+        }
+        let connections: [Self] = state == .running && hasAddress ? [.copyIP, .ssh, .screenSharing] : []
+        let destruction: [Self] = state != .running && !busy ? [.delete] : []
+        return [power, connections, [.manager, .settings], destruction].filter { !$0.isEmpty }
+    }
 }
 
 struct PanelKeyboardAnchor: NSViewRepresentable {
@@ -464,8 +503,6 @@ enum AlignPanelPreview {
             if state != "missing" {
                 model.installation = TartInstallation(executable: URL(filePath: "/usr/bin/true"), version: "2.41.1")
             }
-            model.hostCPU = 16
-            model.hostMemory = 128 * 1024
             if state == "grid" || state == "list" || state == "failed" {
                 let examples: [(String, String, VMState)] = [
                     ("codeedge-sequoia", "darwin", .running), ("ubuntu-dev", "linux", .stopped),

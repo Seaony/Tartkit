@@ -16,7 +16,7 @@ struct CacheView: View {
                         }
                         ForEach(model.images) { image in
                             HStack(spacing: Space.md) {
-                                PhIcon(.cube, size: 24).foregroundStyle(TartkitTheme.locationColor("blue"))
+                                SolarIcon(.cube, size: 24).foregroundStyle(TartkitTheme.locationColor("blue"))
                                 VStack(alignment: .leading, spacing: Space.xs) {
                                     Text(verbatim: image.name).font(.headline).textSelection(.enabled)
                                     Text("上次使用 \(ManagerView.lastUsed(image.accessed,locale:locale))")

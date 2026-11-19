@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import TartCore
 import UniformTypeIdentifiers
+import Virtualization
 
 extension TransferKind {
     var title: LocalizedStringKey {
@@ -15,7 +16,7 @@ extension TransferKind {
         }
     }
 
-    var icon: PhIconName {
+    var icon: SolarIconName {
         switch self {
         case .create: .cube
         case .clone: .copy
@@ -57,28 +58,38 @@ struct TransferView: View {
     }
 }
 
+struct CreateLaunchSettings {
+    var profile = Profile()
+    var password = ""
+    var tab = "display"
+}
+
 struct TransferForm: View {
     let model: AppModel
     let creationSource: CreateSource?
-    var goBack: ((TransferDraft, TemplateFlavor) -> Void)?
+    var goBack: ((TransferDraft, TemplateFlavor, CreateLaunchSettings) -> Void)?
     let onHeightChange: ((CGFloat) -> Void)?
     @State private var flavor: TemplateFlavor
     @State private var draft: TransferDraft
     @State private var advanced: Bool
+    @State private var launchSettings: CreateLaunchSettings
+    @State private var localInstall: (path: String, major: Int)?
     @State private var attempted = false
     @State private var measuredFormHeight: CGFloat = 0
     @AppStorage("pruneLimit") private var inheritedPruneLimit = 100
     @Environment(\.dismissWindow) private var dismissWindow
 
     init(model: AppModel, initial: TransferDraft, advanced: Bool? = nil, creationSource: CreateSource? = nil,
-         flavor: TemplateFlavor = .base, onHeightChange: ((CGFloat) -> Void)? = nil,
-         goBack: ((TransferDraft, TemplateFlavor) -> Void)? = nil) {
+         flavor: TemplateFlavor = .base, launchSettings: CreateLaunchSettings = .init(),
+         onHeightChange: ((CGFloat) -> Void)? = nil,
+         goBack: ((TransferDraft, TemplateFlavor, CreateLaunchSettings) -> Void)? = nil) {
         self.model = model
         self.creationSource = creationSource
         self.goBack = goBack
         self.onHeightChange = onHeightChange
         _draft = State(initialValue: initial)
         _flavor = State(initialValue: flavor)
+        _launchSettings = State(initialValue: launchSettings)
         _advanced = State(initialValue: advanced ?? (initial.kind == .clone && (creationSource == nil || creationSource == .customImage)))
     }
 
@@ -92,9 +103,35 @@ struct TransferForm: View {
                     reservedNames: model.jobs.reservedNames(in: model.home))
     }
 
+    private var catalogInstallMajor: Int? {
+        if case .official(let firmware) = creationSource { return firmware.major }
+        return nil
+    }
+
+    private var launchContext: ValidationContext? {
+        guard let creationSource else { return nil }
+        switch creationSource {
+        case .macOS:
+            return model.launchContext(os: "darwin", hasMachineIdentifier: true, canProvision: false)
+        case .linux, .blankLinux:
+            return model.launchContext(os: "linux", hasMachineIdentifier: false, canProvision: false)
+        case .customImage:
+            return model.launchContext(os: model.details[draft.source]?.os ?? "", hasMachineIdentifier: false, canProvision: false)
+        case .official, .latest, .localFile, .customURL:
+            let localMajor = localInstall?.path == draft.ipswLocation ? localInstall?.major : nil
+            return model.launchContext(os: "darwin", hasMachineIdentifier: true,
+                                       canProvision: (catalogInstallMajor ?? localMajor ?? 0) >= 27)
+        }
+    }
+
     var body: some View {
         let hasMeasuredForm = measuredFormHeight > 0
         let issue = validationIssue
+        let context = launchContext
+        let profileIssue = context.flatMap {
+            ProfileValidator.validate(launchSettings.profile, context: $0, password: launchSettings.password).first
+        }
+        let profileStoreMissing = creationSource != nil && model.store == nil
         let request = draft.request(environment: model.environment)
         let commands = draft.formCommands(in: model.commandContext, environment: model.environment, namePlaceholder: String(localized: "<名称>"))
         VStack(alignment: .leading, spacing: 0) {
@@ -103,39 +140,48 @@ struct TransferForm: View {
                           subtitle: creationSource?.editorSubtitle ?? subtitle, color: headingColor,
                           systemIcon: creationSource?.systemIcon)
             EditorFormBody(onMeasured: { measuredFormHeight = $0 }) {
-                formSections(commands: commands)
+                formSections(commands: commands, launchContext: context)
             }
             .labeledContentStyle(TartkitFormRowStyle())
             EditorActionBar(onCancel: { dismissWindow(id: "transfer") }) {
                 if let goBack {
-                    Button { goBack(draft, flavor) } label: {
+                    Button { goBack(draft, flavor, launchSettings) } label: {
                         Label {
                             Text("上一步")
                         } icon: {
-                            PhIcon(.chevron, size: 14).rotationEffect(.degrees(90))
+                            SolarIcon(.chevron, size: 14).rotationEffect(.degrees(90))
                         }
                     }
                 }
                 if model.installation == nil {
                     Text("没找到 tart").font(.caption).foregroundStyle(TartkitTheme.error)
+                } else if profileStoreMissing {
+                    Text("无法保存设置").font(.caption).foregroundStyle(TartkitTheme.error)
+                } else if let profileIssue {
+                    Text(LocalizedStringKey(profileIssue.rawValue)).font(.caption).foregroundStyle(TartkitTheme.error)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else if !advanced {
                     fieldError(for: Self.advancedIssues)
                 }
                 Spacer(minLength: Space.sm)
                 Button(role: draft.kind == .clone && draft.overwrite ? .destructive : nil) {
                     attempted = true
-                    guard issue == nil, let installation = model.installation else { return }
-                    model.submitTransfer(draft, request: request, installation: installation)
+                    guard issue == nil, profileIssue == nil, !profileStoreMissing, let installation = model.installation else { return }
+                    let profile = creationSource == nil ? nil : launchSettings.profile
+                    model.submitTransfer(draft, request: request, installation: installation, launchProfile: profile,
+                                         launchPassword: profile?.provisioning == nil ? nil : launchSettings.password,
+                                         catalogInstallMajor: catalogInstallMajor, systemIcon: creationSource?.systemIcon)
                     dismissWindow(id: "transfer")
                 } label: {
                     Label {
                         Text(creationSource == nil ? draft.kind.verb : "新建")
                     } icon: {
-                        PhIcon(creationSource == nil ? draft.kind.icon : .plus, size: 14)
+                        SolarIcon(creationSource == nil ? draft.kind.icon : .plus, size: 14)
                     }
                 }
                 .buttonStyle(FlatButtonStyle(prominent: true)).keyboardShortcut(.defaultAction)
-                .disabled(model.installation == nil || (creationSource != nil && issue != nil))
+                .disabled(model.installation == nil || profileStoreMissing ||
+                          (creationSource != nil && (issue != nil || profileIssue != nil)))
             }
         }
         .font(.system(size: 13))
@@ -148,6 +194,14 @@ struct TransferForm: View {
             hasMeasuredForm ? geometry.size.height : nil
         } action: { height in
             if let height { onHeightChange?(height) }
+        }
+        .task(id: draft.ipswLocation) {
+            let path = draft.ipswLocation
+            guard creationSource == .localFile, !path.isEmpty else { return }
+            let file = URL(filePath: path).resolvingSymlinksInPath()
+            // 启动前仍会校验本地安装镜像，无法读出版本时先显示通用设置。
+            let image = try? await VZMacOSRestoreImage.image(from: file)
+            if !Task.isCancelled { localInstall = image.map { (path, $0.operatingSystemVersion.majorVersion) } }
         }
     }
 
@@ -163,13 +217,13 @@ struct TransferForm: View {
     private var subtitle: String? {
         switch draft.kind {
         case .create: draft.linux ? "Linux · ARM64" : "macOS · IPSW"
-        case .clone where draft.overwrite: String(localized: "同名虚拟机的磁盘和配置会被替换。")
+        case .clone where draft.overwrite: String(localized: "同名虚拟机的磁盘和设置会被替换。")
         case .pull: String(localized: "镜像将保存在本机缓存中。")
         default: nil
         }
     }
 
-    @ViewBuilder private func formSections(commands: (preview: String, copy: String)) -> some View {
+    @ViewBuilder private func formSections(commands: (preview: String, copy: String), launchContext: ValidationContext?) -> some View {
         if let creationSource {
             TartkitFormSection(title: "基本信息") {
                 row("名称", issues: Self.nameIssues) { TextField("", text: $draft.name).tartkitField().accessibilityLabel("虚拟机名称") }
@@ -189,7 +243,7 @@ struct TransferForm: View {
             TartkitFormSection {
                 Button { advanced.toggle() } label: {
                     HStack(spacing: Space.sm) {
-                        PhIcon(.chevron, size: 13).rotationEffect(.degrees(advanced ? 0 : -90))
+                        SolarIcon(.chevron, size: 13).rotationEffect(.degrees(advanced ? 0 : -90))
                         Text("高级").font(.system(size: 13, weight: .medium))
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())
@@ -197,6 +251,13 @@ struct TransferForm: View {
                 .buttonStyle(.plain).pointerStyle(.link)
                 .accessibilityValue(advanced ? Text("已展开") : Text("已收起"))
                 if advanced { advancedFields }
+            }
+        }
+        if let launchContext {
+            VStack(alignment: .leading, spacing: Space.sm) {
+                TartkitSectionTitle("设置")
+                ProfilePages(tab: $launchSettings.tab, profile: $launchSettings.profile,
+                             password: $launchSettings.password, context: launchContext)
             }
         }
         TartkitFormSection(title: "命令预览") {
@@ -214,26 +275,27 @@ struct TransferForm: View {
         case .base: "已安装 Homebrew 等工具，不含 Xcode。"
         case .xcode: "在基础系统上预装 Xcode 和 Flutter，镜像较大。"
         }
-        return row("种类") {
-            Picker("种类", selection: Binding(get: { flavor }, set: { value in
-                let defaultName = source.draft(flavor: flavor, existing: namePool).name
-                let replacement = source.draft(flavor: value, existing: namePool)
-                draft.source = replacement.source
-                if draft.name == defaultName { draft.name = replacement.name }
-                flavor = value
-            })) {
-                Text("纯净").tag(TemplateFlavor.vanilla)
-                Text("基础").tag(TemplateFlavor.base)
-                Text("含 Xcode").tag(TemplateFlavor.xcode)
-            }.labelsHidden().pickerStyle(.segmented).fixedSize()
-            Text(description).font(.system(size: 12)).foregroundStyle(TartkitTheme.secondaryText)
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            row("种类") {
+                Picker("种类", selection: Binding(get: { flavor }, set: { value in
+                    let defaultName = source.draft(flavor: flavor, existing: namePool).name
+                    let replacement = source.draft(flavor: value, existing: namePool)
+                    draft.source = replacement.source
+                    if draft.name == defaultName { draft.name = replacement.name }
+                    flavor = value
+                })) {
+                    Text("纯净").tag(TemplateFlavor.vanilla)
+                    Text("基础").tag(TemplateFlavor.base)
+                    Text("含 Xcode").tag(TemplateFlavor.xcode)
+                }.menuPicker()
+            }
+            Text(description).font(.system(size: 11)).foregroundStyle(TartkitTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-                .multilineTextAlignment(.trailing)
         }
     }
 
     @ViewBuilder private var createDiskFields: some View {
-        if draft.linux { hint("建好后，在启动配置中挂载 ARM64 安装 ISO。") }
+        if draft.linux { hint("在下方设置的「磁盘」页挂载 ARM64 安装 ISO。") }
         if creationSource == .localFile {
             row("IPSW 文件", issues: ["请选择 IPSW 文件"]) {
                 choose(draft.ipswLocation.isEmpty ? nil : URL(filePath: draft.ipswLocation)) {
@@ -250,7 +312,7 @@ struct TransferForm: View {
             Picker("磁盘格式", selection: $draft.diskFormat) {
                 Text(verbatim: "raw").tag("raw")
                 Text(verbatim: "asif").tag("asif")
-            }.labelsHidden()
+            }.menuPicker()
         }
         if draft.diskFormat == "asif" { hint("ASIF 性能更好，需要 macOS 26 或更新版本。") }
     }
@@ -266,9 +328,15 @@ struct TransferForm: View {
                     if !model.machines.isEmpty || !model.images.isEmpty {
                         Menu("选取") {
                             ForEach(model.machines + model.images, id: \.name) { vm in
-                                Button(vm.name) { draft.source = vm.name }
+                                TartkitMenuAction(verbatim: vm.name, icon: vm.source == "oci" ? .registry : .cube) {
+                                    draft.source = vm.name
+                                }
                             }
-                        }.fixedSize().pointerStyle(.link)
+                        }
+                        .menuStyle(.borderlessButton)
+                        .tint(TartkitTheme.primaryText)
+                        .fixedSize().padding(.trailing, -6)
+                        .pointerStyle(.link)
                     }
                 }
             }
@@ -312,8 +380,9 @@ struct TransferForm: View {
             if draft.stacked { hint("仅适用于 macOS 镜像，底盘由副本只读共享。") }
             option("覆盖同名虚拟机", isOn: $draft.overwrite)
             row("自动清理上限", issues: ["清理上限须为非负整数"]) {
-                HStack {
-                    TextField("跟随设置", text: $draft.pruneLimit, prompt: Text(verbatim: String(inheritedPruneLimit))).tartkitField().frame(width: 100).accessibilityLabel("自动清理上限")
+                HStack(spacing: Space.sm) {
+                    TextField("跟随设置", text: $draft.pruneLimit, prompt: Text(verbatim: String(inheritedPruneLimit)))
+                        .tartkitField().accessibilityLabel("自动清理上限").monospacedDigit()
                     Text(verbatim: "GB")
                 }
             }
@@ -331,7 +400,7 @@ struct TransferForm: View {
             Picker("虚拟机", selection: $draft.source) {
                 if draft.source.isEmpty { Text("请选择虚拟机").tag("") }
                 ForEach(model.machines) { vm in Text(verbatim: vm.name).tag(vm.name) }
-            }.labelsHidden()
+            }.menuPicker()
         }
     }
 
@@ -362,7 +431,7 @@ struct TransferForm: View {
 
     private func number(_ binding: Binding<String>, label: LocalizedStringKey, unit: String = "") -> some View {
         HStack(spacing: Space.sm) {
-            TextField("", text: binding).tartkitField().accessibilityLabel(Text(label)).frame(width: 72).monospacedDigit()
+            TextField("", text: binding).tartkitField().accessibilityLabel(Text(label)).monospacedDigit()
             if !unit.isEmpty { Text(verbatim: unit) }
         }
     }
@@ -392,7 +461,7 @@ struct TransferCommandLine: View {
     var body: some View {
         HStack(spacing: Space.md) {
             CommandText(preview, replay: replay).frame(maxWidth: .infinity, alignment: .leading)
-            Button { AppConnections.copy(replay) } label: { PhIcon(.copy) }
+            Button { AppConnections.copy(replay) } label: { SolarIcon(.copy) }
                 .buttonStyle(FlatIconButtonStyle()).disabled(replay.isEmpty).help("复制命令").accessibilityLabel("复制命令")
         }
     }

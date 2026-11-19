@@ -17,8 +17,7 @@ struct TartkitFormSection<Content: View, Footer: View>: View {
     let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
     VStack(alignment: .leading, spacing: Space.sm) {
       if let title {
-        Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
-          .padding(.horizontal, Space.xs)
+        TartkitSectionTitle(title)
       }
       Group(subviews: content) { rows in
         VStack(alignment: .leading, spacing: 0) {
@@ -38,6 +37,17 @@ struct TartkitFormSection<Content: View, Footer: View>: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Space.xs)
     }
+  }
+}
+
+struct TartkitSectionTitle: View {
+  let title: LocalizedStringKey
+
+  init(_ title: LocalizedStringKey) { self.title = title }
+
+  var body: some View {
+    Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(TartkitTheme.secondaryText)
+      .padding(.horizontal, Space.xs)
   }
 }
 

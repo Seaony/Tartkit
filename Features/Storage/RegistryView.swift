@@ -54,7 +54,7 @@ struct RegistryView: View {
                         }
                         ForEach(accounts) { account in
                             HStack(spacing: Space.md) {
-                                PhIcon(.registry, size: 22).foregroundStyle(TartkitTheme.locationColor("blue"))
+                                SolarIcon(.registry, size: 22).foregroundStyle(TartkitTheme.locationColor("blue"))
                                 VStack(alignment: .leading, spacing: Space.xs) {
                                     Text(verbatim: account.host).font(.headline).textSelection(.enabled)
                                     Text(verbatim: account.username).font(.callout).foregroundStyle(TartkitTheme.secondaryText)
@@ -133,7 +133,7 @@ struct RegistryLogin: View {
             }
             EditorActionBar(onCancel: { dismiss() }) {
                 Spacer()
-                Button(action: login) { Label { Text("登录") } icon: { PhIcon(.check, size: 14) } }.keyboardShortcut(.defaultAction)
+                Button(action: login) { Label { Text("登录") } icon: { SolarIcon(.check, size: 14) } }.keyboardShortcut(.defaultAction)
                     .buttonStyle(FlatButtonStyle(prominent: true))
                     .disabled(host.isEmpty || username.isEmpty || password.isEmpty || submitting || model.client == nil)
             }

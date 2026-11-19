@@ -3,11 +3,10 @@ import TartCore
 
 struct VMPanelItem: View {
     let name: String
-    let os: String
+    let iconName: String
     let state: VMState
     let busy: Bool
     let failure: String?
-    let profile: String
     let ip: String?
     let resources: String?
     let grid: Bool
@@ -115,7 +114,7 @@ struct VMPanelItem: View {
             .help(Text(verbatim: hoverText))
 
             Button(action: control) {
-                PhIcon(state == .running ? .stop : .play, size: 14).opacity(busy ? 0 : 1)
+                SolarIcon(state == .running ? .stop : .play, size: 14).opacity(busy ? 0 : 1)
             }
                 .buttonStyle(FlatIconButtonStyle())
                 .padding(.trailing, Space.xs)
@@ -135,7 +134,7 @@ struct VMPanelItem: View {
     }
 
     private var systemIcon: some View {
-        VMTypeIcon(os: os, size: 34)
+        SystemIcon(name: iconName, size: 34)
             .overlay(alignment: .bottomTrailing) {
                 Group {
                     if status == .busy {
@@ -147,18 +146,16 @@ struct VMPanelItem: View {
                 }
                 .frame(width: 11, height: 11)
                 .background { VMBadgeRing() }
-                .offset(x: 2, y: 2)
+                .offset(x: 1, y: -2.5)
             }
     }
 
     private var statusLine: some View {
-        let profileName = profile == "日常" ? Text("日常") : Text(verbatim: profile)
-        let stateAndProfile = Text("\(Text(stateTitle)) · \(profileName)")
-        return Group {
+        Group {
             if !grid, state == .running, let resources {
-                Text("\(stateAndProfile) · \(resources)").monospacedDigit()
+                Text("\(Text(stateTitle)) · \(resources)").monospacedDigit()
             } else {
-                stateAndProfile
+                Text(stateTitle)
             }
         }
         .font(.system(size: 9))
@@ -295,11 +292,11 @@ extension DevelopmentPreview {
                         Text(verbatim: "\(Int(1000 * VMPanelMotion.duration * fraction)) ms")
                             .font(.caption.monospacedDigit())
                         VStack(spacing: 0) {
-                            VMPanelItem(name: "codeedge-sequoia", os: "darwin", state: .stopped, busy: false,
-                                        failure: nil, profile: "日常", ip: nil, resources: nil, grid: false,
+                            VMPanelItem(name: "codeedge-sequoia", iconName: "SystemIcon-macos", state: .stopped, busy: false,
+                                        failure: nil, ip: nil, resources: nil, grid: false,
                                         selected: false, primary: {}, control: {})
-                            VMPanelItem(name: "ubuntu-dev", os: "linux", state: .stopped, busy: false,
-                                        failure: nil, profile: "日常", ip: nil, resources: nil, grid: false,
+                            VMPanelItem(name: "ubuntu-dev", iconName: "SystemIcon-ubuntu", state: .stopped, busy: false,
+                                        failure: nil, ip: nil, resources: nil, grid: false,
                                         selected: false, primary: {}, control: {})
                                 .padding(.top, Space.xs)
                                 .modifier(VMRowReveal(progress: progress))
@@ -321,7 +318,9 @@ extension DevelopmentPreview {
     private static func badgeFrame(progress: Double) -> some View {
         var badge = VMBadge(state: .stopped)
         badge.animatableData = VMBadge(state: .running).animatableData.scaled(by: progress)
-        return VMTypeIcon(os: "darwin", size: 34).overlay(alignment: .bottomTrailing) { badge }
+        return SystemIcon(name: "SystemIcon-macos", size: 34).overlay(alignment: .bottomTrailing) {
+            badge.offset(x: 1, y: -2.5)
+        }
     }
 }
 #endif

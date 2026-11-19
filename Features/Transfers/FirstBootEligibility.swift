@@ -28,8 +28,12 @@ enum FirstBootEligibility {
         UserDefaults.standard.set(stamps, forKey: key)
     }
 
-    static func register(_ draft: TransferDraft, home: URL, submitted: Date) async throws {
+    static func register(_ draft: TransferDraft, home: URL, submitted: Date, catalogMajor: Int? = nil) async throws {
         guard draft.kind == .create, !draft.linux, let disk = stamp(vm: draft.name, home: home) else { return }
+        if let catalogMajor {
+            if catalogMajor >= 27 { record(disk) }
+            return
+        }
         let file: URL
         if draft.ipsw == .file {
             file = URL(filePath: draft.ipswLocation)
@@ -47,6 +51,10 @@ enum FirstBootEligibility {
         }
         let image = try await VZMacOSRestoreImage.image(from: file.resolvingSymlinksInPath())
         guard image.operatingSystemVersion.majorVersion >= 27 else { return }
+        record(disk)
+    }
+
+    private static func record(_ disk: (id: String, modified: String)) {
         var entries = UserDefaults.standard.dictionary(forKey: key) ?? [:]
         entries[disk.id] = disk.modified
         UserDefaults.standard.set(entries, forKey: key)
