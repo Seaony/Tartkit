@@ -1,17 +1,31 @@
 import SwiftUI
 import TartCore
 
-extension CreateSource {
-    var icon: PhIconName {
-        switch self {
-        case .linux, .blankLinux: .linuxVM
-        case .macOS, .official, .latest, .customURL, .localFile: .macVM
-        case .customImage: .registry
-        }
+// 官方镜像按大版本对应代号，搜索代号也能找到对应的安装镜像
+enum MacRelease {
+    static func codename(_ major: Int) -> String? {
+        [27: "Golden Gate", 26: "Tahoe", 15: "Sequoia", 14: "Sonoma", 13: "Ventura", 12: "Monterey"][major]
     }
 
-    var color: Color {
-        TartkitTheme.locationColor(icon == .linuxVM ? "orange" : "blue")
+    static func icon(_ major: Int) -> String {
+        codename(major) == nil ? "SystemIcon-macos" : "SystemIcon-macos\(major)"
+    }
+}
+
+extension CreateSource {
+    var systemIcon: String {
+        switch self {
+        case .macOS(let system): MacRelease.icon(system.major)
+        case .official(let firmware): MacRelease.icon(firmware.major)
+        case .latest: "SystemIcon-macos"
+        case .linux(.ubuntu2404), .linux(.ubuntu2204): "SystemIcon-ubuntu"
+        case .linux(.debian): "SystemIcon-debian"
+        case .linux(.fedora): "SystemIcon-fedora"
+        case .blankLinux: "SystemIcon-linuxDisk"
+        case .customURL: "SystemIcon-ipswURL"
+        case .localFile: "SystemIcon-ipswFile"
+        case .customImage: "SystemIcon-registry"
+        }
     }
 
     var editorTitle: String {
@@ -37,7 +51,7 @@ extension CreateSource {
     }
 }
 
-enum CreateWizardPreview { case picker, selectedOfficial, macOS, official, customURL, emptyName }
+enum CreateWizardPreview { case picker, selectedOfficial, search, noMatch, macOS, official, customURL, emptyName }
 
 struct CreateWizard: View {
     let model: AppModel
@@ -45,6 +59,7 @@ struct CreateWizard: View {
     @State private var firmware: [IPSWFirmware]
     @State private var failed = false
     @State private var loading = false
+    @State private var search = ""
     @State private var selection: CreateSource?
     @State private var source: CreateSource?
     @State private var previousSource: CreateSource?
@@ -59,6 +74,7 @@ struct CreateWizard: View {
         self.model = model
         self.preview = preview
         _firmware = State(initialValue: previewFirmwares)
+        _search = State(initialValue: preview == .search ? "tahoe" : preview == .noMatch ? "windows" : "")
         let initial: CreateSource?
         switch preview {
         case .macOS: initial = .macOS(.tahoe)
@@ -91,7 +107,7 @@ struct CreateWizard: View {
             } else {
                 CreateSourcePicker(firmwares: firmware, failed: failed, loading: loading,
                                    hostVersion: ProcessInfo.processInfo.operatingSystemVersion,
-                                   selection: $selection, onSelect: select, onCancel: { dismissWindow(id: "transfer") })
+                                   search: $search, selection: $selection, onSelect: select, onCancel: { dismissWindow(id: "transfer") })
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                         guard source == nil else { return }

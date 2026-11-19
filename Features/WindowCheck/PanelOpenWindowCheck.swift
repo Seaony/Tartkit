@@ -73,8 +73,11 @@ enum PanelOpenWindowCheck {
             try key(36, characters: "\r", to: destination)
             try await Task.sleep(for: .milliseconds(80))
             guard selection == nil, confirmed == nil else { throw failure("初开未选择时回车进入了下一步") }
+            // 打开时焦点在搜索框：先按下键进入第一张卡片，再右移
             let moves = dark ? 2 : 1
-            for _ in 0..<moves {
+            try key(125, characters: "\u{F701}", to: destination)
+            try await Task.sleep(for: .milliseconds(80))
+            for _ in 1..<moves {
                 try key(124, characters: "\u{F703}", to: destination)
                 try await Task.sleep(for: .milliseconds(80))
             }
@@ -83,7 +86,7 @@ enum PanelOpenWindowCheck {
             try key(36, characters: "\r", to: destination)
             try await Task.sleep(for: .milliseconds(100))
             guard confirmed == expectedSource else { throw failure("回车没有确认所选来源") }
-            print("初开未选择，右移 \(moves) 次后回车：\(expectedSource.editorTitle)，前台 PID \(front)。")
+            print("初开未选择，下移进入后右移 \(moves - 1) 次再回车：\(expectedSource.editorTitle)，前台 PID \(front)。")
             destination.orderOut(nil)
         }
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == front, !NSApp.isActive else {
@@ -96,10 +99,11 @@ enum PanelOpenWindowCheck {
         let hostSystem: OperatingSystemVersion
         let changed: (CreateSource?) -> Void
         let confirmed: (CreateSource) -> Void
+        @State private var search = ""
         @State private var selection: CreateSource?
         var body: some View {
             CreateSourcePicker(firmwares: firmwares, failed: false, loading: false, hostVersion: hostSystem,
-                selection: $selection, onSelect: confirmed, onCancel: {})
+                search: $search, selection: $selection, onSelect: confirmed, onCancel: {})
                 .onChange(of: selection) { _, value in changed(value) }
         }
     }
@@ -125,7 +129,7 @@ enum PanelOpenWindowCheck {
 
     private static func key(_ code: UInt16, characters: String, to window: NSWindow) throws {
         guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero,
-            modifierFlags: code == 124 ? [.function, .numericPad] : [], timestamp: ProcessInfo.processInfo.systemUptime,
+            modifierFlags: code == 124 || code == 125 ? [.function, .numericPad] : [], timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: window.windowNumber, context: nil, characters: characters,
             charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)
         else { throw failure("未能创建窗口内方向键事件") }

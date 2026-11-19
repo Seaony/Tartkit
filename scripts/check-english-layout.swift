@@ -116,7 +116,8 @@ for key in ["已设置自动登录，未预装额外软件。", "已安装 Homeb
 let editorTitleWidth: CGFloat = 576 - 2 * 28 - 44 - 2 * 12
 fits("macOS 27 Golden Gate", font: .systemFont(ofSize: 14, weight: .semibold), width: editorTitleWidth)
 fits(localized("预装系统 · 开箱即用"), font: .systemFont(ofSize: 11), width: editorTitleWidth)
-require(localized("下一步") == "Next" && localized("上一步") == "Back", "向导的前后导航按钮译文错误")
+require(localized("上一步") == "Back", "向导的返回按钮译文错误")
+fits(localized("搜索系统，例如 Tahoe、Ubuntu、26.1"), font: .systemFont(ofSize: 13), width: 576 - 2 * 24 - 2 * 12 - 15 - 8 - 15 - 8)
 require(localized("<名称>") == "<name>", "空名称时缺少英文命令占位符")
 require(localized("需要宿主机升级到 macOS %@", "27.2.1").contains("27.2.1"), "升级说明缺少宿主机版本")
 require(localized("%lld 个版本", 1) == "1 version" && localized("%lld 个版本", 61) == "61 versions", "版本数量的单复数错误")

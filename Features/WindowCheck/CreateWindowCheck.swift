@@ -39,7 +39,7 @@ enum CreateWindowCheck {
         var clone = TransferDraft(kind: .clone, vm: "macos-sequoia-base")
         clone.name = "sequoia-dev"
         var pages: [(String, AnyView)] = [
-            ("picker", .picker), ("selected-official", .selectedOfficial), ("macos", .macOS), ("official", .official),
+            ("picker", .picker), ("selected-official", .selectedOfficial), ("search", .search), ("no-match", .noMatch), ("macos", .macOS), ("official", .official),
         ].map { (name: String, state: CreateWizardPreview) in
             (name, AnyView(CreateWizard(model: model, preview: state, previewFirmwares: firmwares)))
         }

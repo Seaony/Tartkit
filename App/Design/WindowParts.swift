@@ -70,10 +70,12 @@ struct EditorHeading: View {
     let title: LocalizedStringKey
     var subtitle: String? = nil
     var color: Color = TartkitTheme.accent
+    var systemIcon: String? = nil
 
     var body: some View {
         HStack(spacing: Space.md) {
-            PhIcon(icon, size: 44).foregroundStyle(color)
+            if let systemIcon { SystemIcon(name: systemIcon, size: 44) }
+            else { PhIcon(icon, size: 44).foregroundStyle(color) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.system(size: 14, weight: .semibold))
                 if let subtitle {

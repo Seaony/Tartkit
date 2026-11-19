@@ -1,7 +1,7 @@
 public struct CreatePickerSelection {
     public enum Direction { case left, right, up, down }
     public enum Input {
-        case click(CreateSource), doubleClick(CreateSource), move(Direction), confirm
+        case click(CreateSource), move(Direction), confirm
     }
 
     public struct Result: Equatable {
@@ -23,8 +23,6 @@ public struct CreatePickerSelection {
         let current = canAdvance(selection) ? selection : nil
         switch input {
         case .click(let source):
-            return Result(selected: canAdvance(source) ? source : current, advance: false)
-        case .doubleClick(let source):
             let valid = canAdvance(source)
             return Result(selected: valid ? source : current, advance: valid)
         case .confirm:

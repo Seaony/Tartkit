@@ -1,0 +1,28 @@
+{
+  "colors": {
+    "blue": "#427FE5",
+    "green": "#359363",
+    "orange": "#C97831",
+    "red": "#CF5960",
+    "purple": "#8863C2",
+    "pink": "#BA628E",
+    "teal": "#318F98",
+    "gray": "#748092"
+  },
+  "types": {
+    "macos27": "red",
+    "macos26": "blue",
+    "macos15": "green",
+    "macos14": "purple",
+    "macos13": "orange",
+    "macos12": "pink",
+    "macos": "blue",
+    "ubuntu": "orange",
+    "debian": "red",
+    "fedora": "blue",
+    "linuxDisk": "gray",
+    "ipswURL": "blue",
+    "ipswFile": "purple",
+    "registry": "teal"
+  }
+}

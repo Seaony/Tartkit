@@ -7,15 +7,14 @@ import Testing
         [.linux(.ubuntu2404), .linux(.debian), .blankLinux], [.customURL, .localFile],
     ])
 
-    @Test func opensNeutralAndRequiresExplicitConfirmation() {
+    @Test func opensNeutralAndClickAdvancesImmediately() {
         #expect(!picker.canAdvance(nil))
         #expect(picker.apply(.confirm, to: nil).advance == false)
         let clicked = picker.apply(.click(.localFile), to: nil)
-        #expect(clicked.selected == .localFile && !clicked.advance)
+        #expect(clicked.selected == .localFile && clicked.advance)
         #expect(picker.apply(.confirm, to: clicked.selected).advance)
-        let doubled = picker.apply(.doubleClick(.customURL), to: clicked.selected)
-        #expect(doubled.selected == .customURL && doubled.advance)
-        #expect(!picker.apply(.doubleClick(.macOS(.goldenGate)), to: clicked.selected).advance)
+        let unavailable = picker.apply(.click(.macOS(.goldenGate)), to: .localFile)
+        #expect(unavailable.selected == .localFile && !unavailable.advance)
     }
 
     @Test func horizontalMovementSkipsDisabledAndStaysInItsRow() {

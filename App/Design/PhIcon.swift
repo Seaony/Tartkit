@@ -32,6 +32,23 @@ enum PhIconName: String {
     case chevron = "ph-caret-down"
     case check = "ph-check"
     case close = "ph-x"
+    case search = "ph-magnifying-glass"
+    case clear = "ph-x-circle-fill"
+}
+
+// 新建窗口里各系统的双色图标，资源由 design/icons 导出，自带浅色和深色
+struct SystemIcon: View {
+    let name: String
+    let size: CGFloat
+
+    var body: some View {
+        Image(decorative: name)
+            .renderingMode(.original)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: .fit)
+            .frame(width: size, height: size)
+    }
 }
 
 struct PhIcon: View {

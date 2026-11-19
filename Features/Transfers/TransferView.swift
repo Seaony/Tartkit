@@ -98,9 +98,10 @@ struct TransferForm: View {
         let request = draft.request(environment: model.environment)
         let commands = draft.formCommands(in: model.commandContext, environment: model.environment, namePlaceholder: String(localized: "<名称>"))
         VStack(alignment: .leading, spacing: 0) {
-            EditorHeading(icon: creationSource?.icon ?? draft.kind.icon,
+            EditorHeading(icon: draft.kind.icon,
                           title: creationSource.map { LocalizedStringKey($0.editorTitle) } ?? draft.kind.title,
-                          subtitle: creationSource?.editorSubtitle ?? subtitle, color: creationSource?.color ?? headingColor)
+                          subtitle: creationSource?.editorSubtitle ?? subtitle, color: headingColor,
+                          systemIcon: creationSource?.systemIcon)
             EditorFormBody(onMeasured: { measuredFormHeight = $0 }) {
                 formSections(commands: commands)
             }
