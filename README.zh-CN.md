@@ -86,23 +86,25 @@ Tartkit 常驻菜单栏，不占 Dock。每台虚拟机显示系统图标和状�
 - 日志在 `~/Library/Logs/Tartkit/`。
 - Tartkit 不做任何统计。除了在本机运行 `tart`，它只访问你选的镜像仓库和下载地址、用来获取 macOS 恢复镜像列表的 ipsw.me，以及检查更新用的 Tartkit GitHub Releases。
 
-<!-- source-only -->
 ## 从源码构建
 
 需要 Xcode 27 和 XcodeGen（`brew install xcodegen`）。
 
 ```sh
-git clone https://github.com/Seaony/Tartkit-Source.git
-cd Tartkit-Source
+git clone https://github.com/Seaony/Tartkit.git
+cd Tartkit
 make run
 ```
 
 `make build` 构建 Debug 版，`make test` 运行测试，`make run` 用新构建替换正在运行的 App。发布用 `scripts/release-config.sh` 和共用发布脚本，`scripts/validate-release.sh` 检查打好的 DMG。
-<!-- /source-only -->
 
 ## 致谢
 
 Tartkit 通过 Cirrus Labs 的 [Tart](https://tart.run/) 运行每一台虚拟机，预装镜像来自 [Cirrus Labs](https://github.com/cirruslabs)。界面图标使用 480 Design 的 [Solar](https://www.figma.com/community/file/1166831539721848736)。自动更新使用 [Sparkle](https://sparkle-project.org/)。完整清单见 [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)。
+
+## 许可证
+
+Tartkit 以 [MIT 许可证](LICENSE) 开源。
 
 ---
 

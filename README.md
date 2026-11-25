@@ -86,23 +86,25 @@ Native SwiftUI and AppKit. Light and dark appearance. English and Simplified Chi
 - Logs are kept in `~/Library/Logs/Tartkit/`.
 - Tartkit has no analytics. Besides running `tart` on your Mac, it talks only to the registries and download links you choose, to ipsw.me for the list of macOS restore images, and to Tartkit's GitHub Releases feed for updates.
 
-<!-- source-only -->
 ## Build from source
 
 You need Xcode 27 and XcodeGen (`brew install xcodegen`).
 
 ```sh
-git clone https://github.com/Seaony/Tartkit-Source.git
-cd Tartkit-Source
+git clone https://github.com/Seaony/Tartkit.git
+cd Tartkit
 make run
 ```
 
 `make build` builds the Debug app, `make test` runs the tests, and `make run` replaces the running copy with the new build. Releases go through `scripts/release-config.sh` and the shared release script; `scripts/validate-release.sh` checks a built DMG.
-<!-- /source-only -->
 
 ## Acknowledgements
 
 Tartkit runs every machine through [Tart](https://tart.run/) by Cirrus Labs, and the ready-made images come from [Cirrus Labs](https://github.com/cirruslabs). Interface icons are [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design. Updates use [Sparkle](https://sparkle-project.org/). See [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) for the full list.
+
+## License
+
+Tartkit is released under the [MIT License](LICENSE).
 
 ---
 

@@ -1,6 +1,6 @@
-# 由共用 mac-release 脚本读取。公开仓库挂安装包和更新源。
+# 由共用 mac-release 脚本读取。安装包和更新源挂在本仓库的 Release 上。
 APP_NAME=Tartkit
-RELEASE_REPO=Seaony/Tartkit
+RELEASE_BRANCH=main
 RELEASE_ARCHS=arm64
 VERSION_FILES=project.yml
 DMG_SETTINGS=scripts/dmg/dmg-settings.py
@@ -38,4 +38,3 @@ release_build() {
 }
 
 release_validate() { scripts/validate-release.sh "$@"; }
-release_sync() { scripts/sync-release-repo.sh "$@"; }
