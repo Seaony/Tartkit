@@ -134,15 +134,16 @@ struct ManagerView: View {
             page = "vms"
         }
         .onChange(of: model.selected) { _, name in if let name { batch = ["vm/" + name]; page = "vms" } }
-        .onChange(of: model.pendingManagerDeletion, initial: true) { _, name in
-            guard let name else { return }
-            model.pendingManagerDeletion = nil
+        .onChange(of: model.pendingManagerNameEdit, initial: true) { _, request in
+            guard let request else { return }
+            model.pendingManagerNameEdit = nil
+            let name = request.name
             guard model.machines.contains(where: { $0.name == name && !$0.running }),
                   !model.busy.contains(name) else { return }
             model.selected = name
             batch = ["vm/" + name]
             page = "vms"
-            showNameEdit(renaming: false, targets: [name])
+            showNameEdit(renaming: request.renaming, targets: [name])
         }
         .sheet(item: $guest) { vm in GuestCommandView(model: model, vm: vm) }
         .sheet(item: $nameEdit) { edit in editSheet(edit) }
@@ -309,6 +310,11 @@ struct ManagerView: View {
                 if edit.renaming {
                     guard store.vms[new] == nil else { throw NSError(domain:"Tartkit",code:2,userInfo:[NSLocalizedDescriptionKey:String(localized:"该名称已有保存的虚拟机设置")]) }
                     try await client.rename(first,to:new); try store.renameVM(first,to:new); model.selected = new
+                    // 已打开的设置窗口和启动失败标记跟着改名；改名期间换了存储位置就不动。
+                    if edit.storage == model.runLogDirectory {
+                        if model.editorVM == first { model.editorVM = new }
+                        if let failure = model.failures.removeValue(forKey: first) { model.failures[new] = failure }
+                    }
                 } else {
                     for name in edit.targets {
                         try await client.delete([name])

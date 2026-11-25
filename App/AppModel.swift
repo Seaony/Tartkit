@@ -24,12 +24,13 @@ final class AppModel {
     var failures: [String: String] = [:]
     var processes: [String: TartRunProcess] = [:]
     var selected: String?
-    var pendingManagerDeletion: String?
+    // 面板菜单发起的重命名或删除，交给管理窗口弹出确认框。
+    var pendingManagerNameEdit: ManagerNameEditRequest?
 
-    func requestManagerDeletion(_ name: String) -> Bool {
+    func requestManagerNameEdit(_ name: String, renaming: Bool) -> Bool {
         guard machines.contains(where: { $0.name == name && !$0.running }), !busy.contains(name) else { return false }
         selected = name
-        pendingManagerDeletion = name
+        pendingManagerNameEdit = ManagerNameEditRequest(name: name, renaming: renaming)
         return true
     }
 
@@ -94,7 +95,7 @@ final class AppModel {
             machines = []; images = []; snapshots = []
             details = [:]; ips = [:]; processes = [:]
             failures = [:]; busy = []; expectedStops = []; agentVMs = []
-            selected = nil; editorVM = nil; pendingManagerDeletion = nil
+            selected = nil; editorVM = nil; pendingManagerNameEdit = nil
             editorRequest = UUID()
             errorMessage = nil
             previousNames = nil
@@ -404,4 +405,9 @@ final class AppModel {
            let app = NSRunningApplication(processIdentifier: process.pid), app.activate(options: []) { return }
         if let ip = ips[vm.name] { AppConnections.copy(ip) }
     }
+}
+
+struct ManagerNameEditRequest: Equatable {
+    let name: String
+    let renaming: Bool
 }

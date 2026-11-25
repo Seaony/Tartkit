@@ -367,9 +367,13 @@ struct PanelView: View {
                 model.editProfile(vm.name, temporary: false)
                 open("profile")
             }
+        case .rename:
+            TartkitMenuAction("重命名…", icon: .rename) {
+                if model.requestManagerNameEdit(vm.name, renaming: true) { open("manager") }
+            }
         case .delete:
             TartkitMenuAction("删除…", icon: .trash, role: .destructive) {
-                if model.requestManagerDeletion(vm.name) { open("manager") }
+                if model.requestManagerNameEdit(vm.name, renaming: false) { open("manager") }
             }
         }
     }
@@ -385,7 +389,7 @@ struct PanelView: View {
 }
 
 enum PanelVMAction: Hashable {
-    case start, temporary, resume, stop, forceStop, suspend, copyIP, ssh, screenSharing, manager, settings, delete
+    case start, temporary, resume, stop, forceStop, suspend, copyIP, ssh, screenSharing, manager, settings, rename, delete
 
     static func groups(state: VMState, busy: Bool, hasAddress: Bool, canSuspend: Bool) -> [[Self]] {
         let power: [Self]
@@ -399,8 +403,10 @@ enum PanelVMAction: Hashable {
             }
         }
         let connections: [Self] = state == .running && hasAddress ? [.copyIP, .ssh, .screenSharing] : []
-        let destruction: [Self] = state != .running && !busy ? [.delete] : []
-        return [power, connections, [.manager, .settings], destruction].filter { !$0.isEmpty }
+        // 重命名和删除都要求虚拟机已停止或挂起，和管理窗口一致。
+        let editable = state != .running && !busy
+        let manage: [Self] = editable ? [.manager, .settings, .rename] : [.manager, .settings]
+        return [power, connections, manage, editable ? [.delete] : []].filter { !$0.isEmpty }
     }
 }
 

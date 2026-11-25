@@ -241,21 +241,22 @@ enum CreateWindowCheck {
         let scratch = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let model = AppModel(profileFile: scratch.appending(path: "profiles.json"))
         model.machines = [VM(name: "running", state: .running), VM(name: "stopped"), VM(name: "suspended", state: .suspended)]
-        guard !model.requestManagerDeletion("running"), model.pendingManagerDeletion == nil,
-              model.requestManagerDeletion("stopped"), model.selected == "stopped",
-              model.pendingManagerDeletion == "stopped",
-              model.requestManagerDeletion("suspended"), model.pendingManagerDeletion == "suspended" else {
-            throw error("面板删除请求未保护运行中的虚拟机或未选中确认目标")
+        guard !model.requestManagerNameEdit("running", renaming: true), model.pendingManagerNameEdit == nil,
+              model.requestManagerNameEdit("stopped", renaming: false), model.selected == "stopped",
+              model.pendingManagerNameEdit == ManagerNameEditRequest(name: "stopped", renaming: false),
+              model.requestManagerNameEdit("suspended", renaming: true),
+              model.pendingManagerNameEdit == ManagerNameEditRequest(name: "suspended", renaming: true) else {
+            throw error("面板改名或删除请求未保护运行中的虚拟机或未选中确认目标")
         }
-        print("4 个原生菜单项均使用 13 × 13 pt 模板图标，共用资源保持 24 × 24 pt。运行中的虚拟机不能发起删除。")
+        print("4 个原生菜单项均使用 13 × 13 pt 模板图标，共用资源保持 24 × 24 pt。运行中的虚拟机不能发起改名或删除。")
     }
 
     private static func checkPanelMenuStates() throws {
         let fixtures: [(VMState, Bool, Bool, Bool, [[PanelVMAction]])] = [
-            (.stopped, false, false, false, [[.start, .temporary], [.manager, .settings], [.delete]]),
+            (.stopped, false, false, false, [[.start, .temporary], [.manager, .settings, .rename], [.delete]]),
             (.running, false, true, true, [[.stop, .forceStop, .suspend], [.copyIP, .ssh, .screenSharing], [.manager, .settings]]),
             (.running, false, false, false, [[.stop, .forceStop], [.manager, .settings]]),
-            (.suspended, false, true, true, [[.resume], [.manager, .settings], [.delete]]),
+            (.suspended, false, true, true, [[.resume], [.manager, .settings, .rename], [.delete]]),
             (.running, true, true, true, [[.copyIP, .ssh, .screenSharing], [.manager, .settings]]),
             (.stopped, true, false, false, [[.manager, .settings]]),
             (.suspended, true, false, false, [[.manager, .settings]]),
