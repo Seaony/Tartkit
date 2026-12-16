@@ -1,4 +1,4 @@
-# 由共用 mac-release 脚本读取。安装包和更新源挂在本仓库的 Release 上。
+# 由私有发版中心 Seaony/mac-release-hub 的 scripts/mac-release 读取，由 Mac mini Runner 执行。安装包和更新源挂在本仓库的 Release 上。
 APP_NAME=Tartkit
 RELEASE_BRANCH=main
 RELEASE_ARCHS=arm64
