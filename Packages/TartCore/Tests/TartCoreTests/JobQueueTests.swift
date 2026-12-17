@@ -194,4 +194,26 @@ struct JobQueueTests {
         #expect(box.queue.jobs[0].state == .failed)
         #expect(!box.queue.jobs[0].output.isEmpty)
     }
+
+    @Test func cancellationEscalatesWhenTheToolIgnoresSignals() async throws {
+        // 收到中断和 SIGTERM 只记一行继续运行；沙盒删除后自行退出，测试失败时也不留下进程。
+        let box = try Sandbox(script: """
+            trap 'echo INT' INT
+            trap 'echo TERM' TERM
+            echo started
+            while [ -e "$0" ]; do sleep 0.05; done
+            """)
+        defer { try? box.remove() }
+        let id = box.queue.enqueue(JobRequest(arguments: ["pull", "stubborn"]), executable: box.tool)
+        try await until { box.queue.jobs[0].stage == "started" }
+        let requested = ContinuousClock.now
+        box.queue.cancel(id)
+        #expect(box.queue.jobs[0].state == .cancelling)
+        try await until { box.queue.jobs[0].state == .cancelled }
+        // 信号也会发给脚本里的 sleep，shell 可能另外打印子进程被终止的提示，只核对脚本自己记下的行。
+        let records = box.queue.jobs[0].output.split(separator: "\n").filter { ["started", "INT", "TERM"].contains($0) }
+        #expect(records == ["started", "INT", "TERM"])
+        #expect(box.queue.jobs[0].exitCode == SIGKILL)
+        #expect(requested.duration(to: .now) >= .seconds(2))
+    }
 }

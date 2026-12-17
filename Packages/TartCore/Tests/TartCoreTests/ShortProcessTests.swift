@@ -58,6 +58,30 @@ import Testing
         }
     }
 
+    @Test func missingExecutableBecomesACommandError() async throws {
+        let client = ProcessTartClient(executable: URL(filePath: "/missing/tartkit-tart"), logDirectory: logs)
+        do {
+            _ = try await client.execute(["list"])
+            Issue.record("Expected launch failure")
+        } catch let error as TartCommandError {
+            #expect(error.status == -1)
+            #expect(!error.timedOut)
+            #expect(!error.output.isEmpty)
+        }
+        let record = try String(contentsOf: logs.appending(path: "tartkit.log"), encoding: .utf8)
+        #expect(record.contains("/missing/tartkit-tart list [—, "))
+    }
+
+    @Test func errorTextsCombineWhatTheUserNeeds() {
+        #expect(TartOutput(stdout: Data("list\n".utf8), stderr: Data("warning".utf8)).diagnostic == "warning\nlist\n")
+        #expect(TartOutput(stdout: Data("list".utf8), stderr: Data("warning\n".utf8)).diagnostic == "warning\nlist")
+        let timeout = NSError(domain: NSPOSIXErrorDomain, code: Int(ETIMEDOUT)).localizedDescription
+        #expect(TartCommandError(arguments: ["pull"], status: 15, output: "partial", timedOut: true).errorDescription ==
+                timeout + "\npartial")
+        #expect(TartCommandError(arguments: ["pull"], status: 15, output: "", timedOut: true).errorDescription == timeout)
+        #expect(TartCommandError(arguments: ["list"], status: 7, output: "", timedOut: false).errorDescription == "tart (7)")
+    }
+
     @Test func cancellationTerminatesProcess() async throws {
         let client = ProcessTartClient(executable: URL(filePath: "/bin/sleep"), logDirectory: logs)
         let work = Task { try await client.execute(["10"]) }

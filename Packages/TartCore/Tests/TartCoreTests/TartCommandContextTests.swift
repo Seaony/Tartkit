@@ -44,6 +44,15 @@ struct TartCommandContextTests {
         #expect(cleared.text.split(separator: "\n").map(String.init) == [tool.path, store.path, "unset", "unset", "delete", "only here"])
     }
 
+    @Test func explicitDefaultsKeepTheShortPreview() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".tart").path
+        let context = TartCommandContext(executable: nil, environment: ["TART_HOME": home, "TART_CLONE_PRUNE_LIMIT": "100"])
+        #expect(context.preview(["clone", "a", "b"]) == "tart clone a b --prune-limit 100")
+        let changed = TartCommandContext(executable: nil, environment: ["TART_CLONE_PRUNE_LIMIT": "50"])
+        #expect(changed.preview(["clone", "a", "b"]) == changed.copyCommand(["clone", "a", "b"]))
+        #expect(changed.preview(["clone", "a", "b"]).hasSuffix("tart clone a b --prune-limit 50"))
+    }
+
     @Test func explicitPruneLimitAndPasswordRedaction() {
         let context = TartCommandContext(executable: URL(filePath: "/opt/custom/tart"), environment: ["TART_CLONE_PRUNE_LIMIT": "17"], customExecutable: true)
         #expect(context.copyCommand(["clone", "a", "b", "--prune-limit", "9"]).components(separatedBy: "--prune-limit").count == 2)

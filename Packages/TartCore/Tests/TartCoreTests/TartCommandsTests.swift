@@ -47,4 +47,25 @@ import Testing
         #expect(call.arguments == ["login", "127.0.0.1", "--username", "me", "--password-stdin", "--insecure", "--no-validate"])
         #expect(call.input == Data("pa ss\n".utf8))
     }
+
+    @Test func managementCommandsKeepEachValueWhole() async throws {
+        let client = RecordingClient()
+        let name = "My VM"
+        try await client.set(name, arguments: ["--cpu", "4"])
+        try await client.rename(name, to: "Your VM")
+        try await client.delete([name, "Your VM"])
+        #expect(try await client.exec(name, command: ["uname", "-a"]).text == "127.0.0.1\n")
+        try await client.logout("registry.example.test")
+        try await client.prune(entries: "caches", olderThan: 7, spaceBudget: nil)
+        try await client.prune(entries: "vms", olderThan: nil, spaceBudget: 20)
+        try await client.prune(entries: "caches", olderThan: nil, spaceBudget: nil)
+        let calls = await client.calls
+        #expect(calls.map(\.arguments) == [
+            ["set", name, "--cpu", "4"], ["rename", name, "Your VM"], ["delete", name, "Your VM"],
+            ["exec", name, "uname", "-a"], ["logout", "registry.example.test"],
+            ["prune", "--entries", "caches", "--older-than", "7"], ["prune", "--entries", "vms", "--space-budget", "20"],
+            ["prune", "--entries", "caches"],
+        ])
+        #expect(calls.allSatisfy { $0.input == nil && $0.timeout == .seconds(30) })
+    }
 }

@@ -26,4 +26,22 @@ import Testing
         let guest = try JSONDecoder().decode(VMConfig.self, from: Data(linux.utf8))
         #expect(!guest.displayRefit && !guest.hasMachineIdentifier)
     }
+
+    @Test func configIsReadFromTheMachineDirectory() throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let machine = home.appending(path: "vms").appending(component: "dev box")
+        try FileManager.default.createDirectory(at: machine, withIntermediateDirectories: true)
+        let json = #"{"cpuCountMin":2,"memorySizeMin":4294967296,"displayRefit":false,"machineIdentifier":"id"}"#
+        try Data(json.utf8).write(to: machine.appending(component: "config.json"))
+        let config = try VMConfig.read(home: home, vm: "dev box")
+        #expect(config.minimumCPU == 2 && config.minimumMemoryMB == 4096 && !config.displayRefit && config.hasMachineIdentifier)
+        #expect(throws: CocoaError.self) { try VMConfig.read(home: home, vm: "missing") }
+    }
+
+    @Test(arguments: ["", "abc", "inf", "nan"])
+    func invalidDiskUsageIsRejected(_ size: String) {
+        let json = #"{"OS":"darwin","CPU":4,"Memory":8192,"Size":"\#(size)","Disk":50,"DiskFormat":"raw","Display":"1440x900","MACAddress":"aa","State":"stopped"}"#
+        #expect(throws: DecodingError.self) { try VMDetail.decode(Data(json.utf8)) }
+    }
 }

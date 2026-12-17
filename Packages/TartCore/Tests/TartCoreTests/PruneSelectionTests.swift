@@ -21,4 +21,8 @@ struct PruneSelectionTests {
         #expect(PruneRule.budget.select(entries, value: 0) == ["tartkit-test-small", "tartkit-test-large", "tartkit-test-old"])
         #expect(PruneRule.budget.select(entries, value: 2).isEmpty)
     }
+
+    @Test func rulesMapToTartFlags() {
+        #expect(PruneRule.allCases.map(\.flag) == ["--older-than", "--space-budget"])
+    }
 }

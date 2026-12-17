@@ -121,6 +121,113 @@ struct RunLauncherTests {
         #expect(messages.contains("error ••••"))
     }
 
+    @Test func secretsSplitAcrossReadsOrOnTheLastLineStayHidden() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let scratch = try RunScratchFile()
+        let sanitized = directory.appending(path: "output")
+        try Data().write(to: sanitized)
+        let output = try FileHandle(forWritingTo: sanitized)
+        defer { try? output.close() }
+        var filter = RunOutputFilter(secrets: ["hunter2"])
+        func written() throws -> String { try String(contentsOf: sanitized, encoding: .utf8) }
+        try scratch.writer.write(contentsOf: Data("login hun".utf8))
+        try filter.drain(scratch.reader, to: output, final: false)
+        #expect(try written() == "")
+        try scratch.writer.write(contentsOf: Data("ter2\nbye hunter2".utf8))
+        try filter.drain(scratch.reader, to: output, final: false)
+        #expect(try written() == "login ••••\n")
+        try filter.drain(scratch.reader, to: output, final: true)
+        #expect(try written() == "login ••••\nbye ••••")
+    }
+
+    @Test func provisioningPasswordNeverReachesRunLogs() async throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let launcher = RunLauncher(logDirectory: directory, monitorExecutable: monitor)
+        let (events, sender) = AsyncStream<RunExit>.makeStream()
+        let secret = "secret-" + UUID().uuidString
+        try await launcher.launch(name: "provisioned", executable: URL(filePath: "/bin/sh"),
+            arguments: ["-c", "printf '%s\\n' \"$2\"; printf 'last %s' \"$2\" >&2; exit 3",
+                        "sh", "--provisioning-opts", "username=dev,password=" + secret],
+            environment: [:], vmDirectory: directory) { sender.yield($0) }
+        var iterator = events.makeAsyncIterator()
+        let exit = try #require(await iterator.next())
+        let redacted = "username=dev,password=••••"
+        #expect(exit.status == 3)
+        #expect(exit.output == redacted + "\nlast " + redacted)
+        let run = try String(contentsOf: directory.appending(path: "provisioned.log"), encoding: .utf8)
+        #expect(run == redacted + "\nlast " + redacted)
+        let diagnostic = try String(contentsOf: directory.appending(path: "tartkit.log"), encoding: .utf8)
+        #expect(!diagnostic.contains(secret))
+        #expect(diagnostic.contains(redacted))
+    }
+
+    @Test func runningStateFollowsTheConfigLockOwner() throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let name = "locked \(UUID())"
+        func machine(in home: URL) throws -> URL {
+            let directory = home.appending(path: "vms").appending(component: name)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try Data("{}".utf8).write(to: directory.appending(component: "config.json"))
+            return directory
+        }
+        // 用 perl 扮演 tart run：参数同为 run <名称>，并像 tart 一样给 config.json 加写锁。
+        let script = """
+            use Fcntl qw(F_SETLK F_WRLCK SEEK_SET);
+            open(my $config, '+<', $ENV{TARTKIT_CONFIG}) or die $!;
+            my $lock = pack('q q l s s', 0, 0, 0, F_WRLCK, SEEK_SET);
+            fcntl($config, F_SETLK, $lock) or die $!;
+            $| = 1;
+            print "locked\\n";
+            <STDIN>;
+            """
+        try Data(script.utf8).write(to: root.appending(component: "run"))
+        let executable = URL(filePath: "/usr/bin/perl")
+        var holders: [(process: Process, input: Pipe)] = []
+        defer {
+            for holder in holders {
+                try? holder.input.fileHandleForWriting.close()
+                holder.process.waitUntilExit()
+            }
+        }
+        func hold(_ vm: URL) throws -> Int32 {
+            let process = Process()
+            let input = Pipe()
+            let output = Pipe()
+            process.executableURL = executable
+            process.arguments = ["run", name, "--no-graphics"]
+            process.currentDirectoryURL = root
+            process.environment = ["TARTKIT_CONFIG": vm.appending(component: "config.json").path]
+            process.standardInput = input
+            process.standardOutput = output
+            try process.run()
+            holders.append((process, input))
+            try #require(output.fileHandleForReading.availableData == Data("locked\n".utf8))
+            return process.processIdentifier
+        }
+        // 两个存储目录里的同名机器同时运行，查找和计数都只认本目录配置锁的持有者。
+        let first = root.appending(component: "first")
+        let second = root.appending(component: "second")
+        let idle = root.appending(component: "idle")
+        let firstVM = try machine(in: first)
+        let secondVM = try machine(in: second)
+        let idleVM = try machine(in: idle)
+        let firstPID = try hold(firstVM)
+        let secondPID = try hold(secondVM)
+
+        let match = try #require(TartRunProcess.find(name: name, executable: executable, vmDirectory: firstVM))
+        #expect(match.pid == firstPID)
+        #expect(!match.hasWindow)
+        #expect(TartRunProcess.find(name: name, executable: executable, vmDirectory: secondVM)?.pid == secondPID)
+        #expect(TartRunProcess.find(name: name, executable: executable, vmDirectory: idleVM) == nil)
+        #expect(TartRunProcess.find(name: name + "x", executable: executable, vmDirectory: firstVM) == nil)
+        #expect(TartRunProcess.runningCount(executable: executable, home: first) == 1)
+        #expect(TartRunProcess.runningCount(executable: executable, home: second) == 1)
+        #expect(TartRunProcess.runningCount(executable: executable, home: idle) == 0)
+    }
+
     @Test func prunesExpiredDiagnosticRecords() throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

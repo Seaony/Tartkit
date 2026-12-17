@@ -109,6 +109,71 @@ import Testing
         #expect(ProfileValidator.validate(profile, context: context) == [.diskArchitecture])
     }
 
+    @Test func armInstallerInOtherDiskForms() {
+        var profile = Profile()
+        var disk = Profile.Disk()
+        disk.path = "/tmp/debian-amd64.iso"
+        disk.noSync = true
+        profile.disks = [disk]
+        #expect(ProfileValidator.validate(profile, context: context) == [.diskArchitecture])
+        profile.disks = []
+        profile.extraArguments = ["--disk", "/tmp/debian-amd64.iso:ro"]
+        #expect(ProfileValidator.validate(profile, context: context) == [.diskArchitecture])
+        profile.extraArguments = ["--disk", "/tmp/debian-arm64.iso"]
+        #expect(ProfileValidator.validate(profile, context: context).isEmpty)
+    }
+
+    @Test func missingValuesAreReported() {
+        var bridged = Profile()
+        bridged.network.mode = .bridged
+        #expect(ProfileValidator.validate(bridged, context: context) == [.bridgeInterface])
+        var share = Profile()
+        share.dirs = [Profile.Directory()]
+        #expect(ProfileValidator.validate(share, context: context) == [.sharePath])
+        var disk = Profile()
+        disk.disks = [Profile.Disk()]
+        #expect(ProfileValidator.validate(disk, context: context) == [.missingDisk])
+        var serial = Profile()
+        serial.serial.mode = .path
+        #expect(ProfileValidator.validate(serial, context: context) == [.serialPath])
+        var rosetta = Profile()
+        rosetta.rosettaTag = ""
+        var linux = context
+        linux.os = "linux"
+        #expect(ProfileValidator.validate(rosetta, context: linux) == [.rosettaTag])
+    }
+
+    @Test func sharesOnOneTagNeedDistinctNames() {
+        var first = Profile.Directory()
+        first.path = "/a"
+        var second = Profile.Directory()
+        second.path = "/b"
+        var profile = Profile()
+        profile.dirs = [first, second]
+        #expect(ProfileValidator.validate(profile, context: context) == [.shareName])
+        second.tag = "other"
+        profile.dirs = [first, second]
+        #expect(ProfileValidator.validate(profile, context: context).isEmpty)
+        first.name = "same"
+        second.name = "same"
+        second.tag = ""
+        profile.dirs = [first, second]
+        #expect(ProfileValidator.validate(profile, context: context) == [.shareName])
+        second.name = "other"
+        profile.dirs = [first, second]
+        #expect(ProfileValidator.validate(profile, context: context).isEmpty)
+    }
+
+    @Test func inlinePasswordBelongsInTheKeychain() {
+        var profile = Profile()
+        for extra in [["--provisioning-opts", "username=dev, password=plain"], ["--provisioning-opts=password=plain"]] {
+            profile.extraArguments = extra
+            #expect(ProfileValidator.validate(profile, context: context) == [.inlinePassword])
+        }
+        profile.extraArguments = ["--provisioning-opts", "username=dev"]
+        #expect(ProfileValidator.validate(profile, context: context).isEmpty)
+    }
+
     @Test func macInUse() {
         var collision = context
         collision.runningMACs = ["52:54:00:12:AB:CD"]

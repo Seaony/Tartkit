@@ -76,6 +76,49 @@ struct ProfileStoreTests {
         }
     }
 
+    @Test func snapshotsAppendNewNamesAndReplaceExistingOnes() throws {
+        try withStore { store, url in
+            try store.reconcile(names: ["one"], macAddresses: [:])
+            let first = SnapshotRecord(name: "one.snap-1", createdAt: Date(timeIntervalSince1970: 1), originalMAC: "AA:BB")
+            var second = SnapshotRecord(name: "one.snap-2", createdAt: Date(timeIntervalSince1970: 2), originalMAC: "AA:BB")
+            try store.putSnapshot(first, for: "one")
+            try store.putSnapshot(second, for: "one")
+            second.note = "升级前"
+            try store.putSnapshot(second, for: "one")
+            #expect(store.vms["one"]?.snapshots == [first, second])
+            #expect(try ProfileStore(fileURL: url).vms == store.vms)
+            #expect(throws: ProfileStoreError.unknownVM) { try store.putSnapshot(first, for: "missing") }
+        }
+    }
+
+    @Test func unknownMachinesAndUnreadableDocumentsAreRejected() throws {
+        try withStore { store, url in
+            try store.reconcile(names: ["one"], macAddresses: [:])
+            #expect(throws: ProfileStoreError.unknownVM) { try store.setSSHUser("dev", for: "missing") }
+            #expect(throws: ProfileStoreError.unknownVM) { try store.renameVM("missing", to: "other") }
+            try store.renameVM("one", to: "one")
+            try store.removeVM("missing")
+            #expect(store.vms.keys.sorted() == ["one"])
+
+            let saved = try Data(contentsOf: url)
+            var document = try #require(JSONSerialization.jsonObject(with: saved) as? [String: Any])
+            document["version"] = 2
+            try JSONSerialization.data(withJSONObject: document).write(to: url)
+            #expect(throws: ProfileStoreError.invalidFile) { try store.reload() }
+
+            // 手工改过的文件里出现明文密码时拒绝载入，而不是继续传给 tart。
+            document["version"] = 1
+            var machines = try #require(document["vms"] as? [String: [String: Any]])
+            var profile = try #require(machines["one"]?["profile"] as? [String: Any])
+            profile["extraArguments"] = ["--provisioning-opts=password=plain"]
+            machines["one"]?["profile"] = profile
+            document["vms"] = machines
+            try JSONSerialization.data(withJSONObject: document).write(to: url)
+            #expect(throws: ProfileStoreError.inlinePassword) { try store.reload() }
+            #expect(store.vms["one"]?.profile.extraArguments == [])
+        }
+    }
+
     @Test func renamesFollowUniqueMACOnly() throws {
         try withStore { store, _ in
             try store.reconcile(names: ["one"], macAddresses: ["one": "AA:BB"])
