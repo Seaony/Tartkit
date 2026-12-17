@@ -32,7 +32,7 @@ struct JobQueueTests {
     @Test func streamsProgressAndRetainsErrors() async throws {
         let box = try Sandbox(script: """
             printf 'pulling disk...\n45%%\n'
-            sleep 0.25
+            while [ -d "$TART_HOME" ] && [ ! -e "$TART_HOME/go" ]; do sleep 0.02; done
             echo "$TART_HOME" >&2
             exit 19
             """)
@@ -41,6 +41,8 @@ struct JobQueueTests {
                           executable: box.tool, environment: ["TART_HOME": box.directory.path])
         try await until { box.queue.jobs[0].progress == 0.45 }
         #expect(box.queue.jobs[0].stage == "pulling disk...")
+        // 看到进度后才让脚本输出下一行；固定 sleep 的窗口在繁忙的 Runner 上会被错过，进度随即被下一行清空
+        try Data().write(to: box.directory.appending(path: "go"))
         try await until { box.queue.jobs[0].state == .failed }
         #expect(box.queue.jobs[0].exitCode == 19)
         #expect(box.queue.jobs[0].output == "pulling disk...\n45%\n\(box.directory.path)\n")
