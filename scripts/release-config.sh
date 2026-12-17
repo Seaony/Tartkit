@@ -2,6 +2,7 @@
 APP_NAME=Tartkit
 RELEASE_BRANCH=main
 RELEASE_ARCHS=arm64
+# 版本号以发版标签为准：release_set_version 只在构建时写入 project.yml，发完还原，不提交
 VERSION_FILES=project.yml
 DMG_SETTINGS=scripts/dmg/dmg-settings.py
 

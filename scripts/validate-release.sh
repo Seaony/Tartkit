@@ -56,13 +56,13 @@ require(not entitlements.get("com.apple.security.get-task-allow"), "应用带了
 if sys.argv[2]:
     feed, archive, tools = map(Path, sys.argv[2:])
     require(archive.is_file(), "必须同时提供更新压缩包")
-    key_tool = tools / "generate_keys"
     signing_tool = tools / "sign_update"
-    require(key_tool.is_file() and signing_tool.is_file(), "缺少 Sparkle 验签工具")
+    require(signing_tool.is_file(), "缺少 Sparkle 验签工具")
     account = os.getenv("SPARKLE_ACCOUNT", "com.seaony.Moni")
-    public_key = subprocess.check_output([key_tool, "--account", account, "-p"], text=True).strip()
-    require(public_key == info["SUPublicEDKey"], "验签账户公钥与应用不一致")
-    subprocess.run([signing_tool, "--account", account, "--verify", feed], check=True)
+    # Runner 后台会话里 Sparkle 工具自己读钥匙串会被拒绝（-25308），改由 security 取出私钥经标准输入传入。
+    private_key = subprocess.check_output(
+        ["security", "find-generic-password", "-a", account, "-s", "https://sparkle-project.org", "-w"], text=True)
+    subprocess.run([signing_tool, "--ed-key-file", "-", "--verify", feed], input=private_key, text=True, check=True)
     namespace = {"s": "http://www.andymatuschak.org/xml-namespaces/sparkle"}
     items = ET.parse(feed).findall("./channel/item")
     require(len(items) == 1, "appcast 必须包含一个版本")
@@ -77,8 +77,17 @@ if sys.argv[2]:
     require(int(enclosure.attrib["length"]) == archive.stat().st_size, "更新包长度不匹配")
     signature = enclosure.attrib[f"{{{namespace['s']}}}edSignature"]
     require(len(base64.b64decode(signature, validate=True)) == 64, "更新包签名格式不正确")
-    subprocess.run([signing_tool, "--account", account, "--verify", archive, signature], check=True)
     with tempfile.TemporaryDirectory(prefix="tartkit-validate-release-") as folder:
+        # 用应用内嵌的公钥验更新包，和用户端 Sparkle 的校验一致，也证明公钥与签名私钥是一对。
+        checker = Path(folder) / "verify.swift"
+        checker.write_text(
+            "import CryptoKit\nimport Foundation\n"
+            "let arguments = CommandLine.arguments\n"
+            "let key = try Curve25519.Signing.PublicKey(rawRepresentation: Data(base64Encoded: arguments[1])!)\n"
+            "let archive = try Data(contentsOf: URL(fileURLWithPath: arguments[3]), options: .alwaysMapped)\n"
+            "exit(key.isValidSignature(Data(base64Encoded: arguments[2])!, for: archive) ? 0 : 1)\n")
+        verified = subprocess.run(["xcrun", "swift", checker, info["SUPublicEDKey"], signature, archive])
+        require(verified.returncode == 0, "应用内嵌的公钥验不过更新包签名")
         subprocess.run(["ditto", "-x", "-k", archive, folder], check=True)
         packaged = Path(folder) / "Tartkit.app"
         packed_info = plistlib.loads((packaged / "Contents/Info.plist").read_bytes())
